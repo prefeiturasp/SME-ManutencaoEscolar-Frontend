@@ -2,7 +2,7 @@ import { Mensagens } from "@/constants/mensagens";
 import { z } from "zod";
 
 export const decisaoDreSchema = z.object({
-  situacao: z.enum(["aprovada_dre", "reprovada", "necessidade_revisao"], {
+  situacao: z.enum(["aprovada_dre", "reprovada"], {
     error: Mensagens.campo_obrigatorio,
   }),
 });
