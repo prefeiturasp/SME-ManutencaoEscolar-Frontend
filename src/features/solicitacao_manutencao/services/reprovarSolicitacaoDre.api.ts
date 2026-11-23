@@ -1,34 +1,8 @@
 "use server";
 
-import { requisicaoAutenticada } from "@/actions/http/requisicao-autenticada";
-import { obterMensagemErro } from "@/utils/erro";
-import axios from "axios";
-import type {
-  AnaliseDreResposta,
-  EnviarSolicitacaoGmeSmeParams,
-  EnviarSolicitacaoGmeSmeResultado,
-} from "../types/analiseDre.types";
+import type { EnviarSolicitacaoGmeSmeParams } from "../types/analiseDre.types";
+import { enviarAnaliseDre } from "./analiseDre.api";
 
-export async function reprovarSolicitacaoDreAction({
-  uuid,
-  ...dados
-}: EnviarSolicitacaoGmeSmeParams): Promise<EnviarSolicitacaoGmeSmeResultado> {
-  try {
-    const data = await requisicaoAutenticada<AnaliseDreResposta>({
-      method: "PUT",
-      url: `/solicitacoes-manutencao/reprovar-solicitacao-pela-dre/${encodeURIComponent(uuid)}`,
-      data: dados,
-    });
-    return { success: true, data };
-  } catch (error) {
-    if (!axios.isAxiosError(error)) throw error;
-    const mensagem = obterMensagemErro(error);
-    return {
-      success: false,
-      error: "api-error",
-      title: mensagem.titulo,
-      message: mensagem.descricao,
-      status: mensagem.status,
-    };
-  }
+export async function reprovarSolicitacaoDreAction(dados: EnviarSolicitacaoGmeSmeParams) {
+  return enviarAnaliseDre("reprovar-solicitacao-pela-dre", dados);
 }
