@@ -5,10 +5,13 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { EnviarSolicitacaoGmeSmeModal } from "../components/form/EnviarSolicitacaoGmeSmeModal";
 import type { EnviarSolicitacaoGmeSmeResultado } from "../types/analiseDre.types";
 
-const mocks = vi.hoisted(() => ({ enviar: vi.fn(), fechar: vi.fn() }));
+const mocks = vi.hoisted(() => ({ enviar: vi.fn(), reprovar: vi.fn(), fechar: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("../hooks/useEnviarSolicitacaoGmeSme", () => ({
   useEnviarSolicitacaoGmeSme: () => ({ mutateAsync: mocks.enviar, isPending: false }),
+}));
+vi.mock("../hooks/useReprovarSolicitacaoDre", () => ({
+  useReprovarSolicitacaoDre: () => ({ mutateAsync: mocks.reprovar, isPending: false }),
 }));
 vi.mock("@/components/ui/confirmaDialogo", () => ({
   ConfirmDialog: ({
@@ -59,6 +62,24 @@ it("usa o título do erro quando a mensagem está vazia", async () => {
   await userEvent.type(screen.getByLabelText("Observações"), "Análise concluída");
   await userEvent.click(screen.getByRole("button", { name: "Confirmar teste" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Erro do backend");
+});
+
+it("informa falha inesperada ao reprovar a solicitação", async () => {
+  mocks.reprovar.mockRejectedValueOnce(new Error("Falha inesperada"));
+  render(
+    <EnviarSolicitacaoGmeSmeModal
+      uuid="sol1"
+      decisao="reprovada_dre"
+      dataAlteracao="data"
+      onFechar={mocks.fechar}
+    />,
+  );
+  await userEvent.type(screen.getByLabelText("Justificativa"), "Justificativa necessária");
+  await userEvent.click(screen.getByRole("button", { name: "Confirmar teste" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Não foi possível reprovar a solicitação. Tente novamente.",
+  );
+  expect(mocks.fechar).not.toHaveBeenCalled();
 });
 
 it("ignora confirmação duplicada e mudança de abertura enquanto envia", async () => {
