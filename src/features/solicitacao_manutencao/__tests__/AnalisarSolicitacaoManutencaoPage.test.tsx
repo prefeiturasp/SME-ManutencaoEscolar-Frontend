@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   buscar: vi.fn(),
   enviar: vi.fn(),
   reprovar: vi.fn(),
+  revisar: vi.fn(),
   push: vi.fn(),
   toast: vi.fn(),
   perfil: "DRE",
@@ -20,6 +21,9 @@ vi.mock("../services/enviarSolicitacaoGmeSme.api", () => ({
 }));
 vi.mock("../services/reprovarSolicitacaoDre.api", () => ({
   reprovarSolicitacaoDreAction: mocks.reprovar,
+}));
+vi.mock("../services/revisarSolicitacaoDre.api", () => ({
+  revisarSolicitacaoDreAction: mocks.revisar,
 }));
 vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
   buscarSolicitacaoManutencaoAction: mocks.buscar,
@@ -49,6 +53,7 @@ beforeEach(() => {
   mocks.buscar.mockResolvedValue({ situacao: "aguardando_analise_dre" });
   mocks.enviar.mockReset();
   mocks.reprovar.mockReset();
+  mocks.revisar.mockReset();
   mocks.enviar.mockResolvedValue({
     success: false,
     error: "api-error",
@@ -114,18 +119,21 @@ it("habilita Salvar após decidir e exige observações no modal de envio", asyn
   expect(screen.getByLabelText("Data de alteração")).not.toHaveValue("");
 });
 
-it("informa que o envio para revisão ainda não está disponível", async () => {
+it("exige justificativa para devolver a solicitação à UE", async () => {
   preparar();
   await screen.findByText("Dados dos detalhes");
   const usuario = userEvent.setup();
   await usuario.click(screen.getByRole("combobox", { name: "Situação" }));
   await usuario.click(screen.getByRole("option", { name: "Necessidade de revisão (UE)" }));
   await usuario.click(screen.getByRole("button", { name: "Salvar" }));
-  expect(screen.getByRole("alertdialog", { name: "Necessidade de revisão (UE)" })).toHaveTextContent(
-    "O envio para revisão ainda não está disponível.",
+  expect(screen.getByRole("alertdialog", { name: "Solicitar revisão" })).toHaveTextContent(
+    "A solicitação será devolvida à unidade educacional para revisão.",
   );
-  await usuario.type(screen.getByRole("textbox", { name: "Observações" }), "Solicito revisão.");
-  expect(screen.getByRole("button", { name: "Enviar para revisão" })).toBeDisabled();
+  const justificativa = screen.getByRole("textbox", { name: "Justificativa" });
+  expect(justificativa).toHaveAttribute("placeholder", "Indique o que necessita ser alterado...");
+  expect(screen.getByRole("button", { name: "Devolver para UE" })).toBeDisabled();
+  await usuario.type(justificativa, "Solicito revisão.");
+  expect(screen.getByRole("button", { name: "Devolver para UE" })).toBeEnabled();
   expect(mocks.enviar).not.toHaveBeenCalled();
   expect(mocks.reprovar).not.toHaveBeenCalled();
 });
@@ -133,10 +141,16 @@ it("informa que o envio para revisão ainda não está disponível", async () =>
 it.each([
   ["Aprovada (DRE)", "aprovada_dre"],
   ["Reprovada (DRE)", "reprovada_dre"],
+  ["Necessidade de revisão (UE)", "necessidade_revisao_ue"],
 ])(
   "envia a decisão %s com observações e data ISO e atualiza a listagem",
   async (rotulo, decisao) => {
-    const acao = decisao === "reprovada_dre" ? mocks.reprovar : mocks.enviar;
+    const acao =
+      decisao === "reprovada_dre"
+        ? mocks.reprovar
+        : decisao === "necessidade_revisao_ue"
+          ? mocks.revisar
+          : mocks.enviar;
     acao.mockResolvedValue({
       success: true,
       data: {
@@ -159,13 +173,18 @@ it.each([
     await usuario.click(screen.getByRole("button", { name: "Salvar" }));
     await usuario.type(
       screen.getByRole("textbox", {
-        name: decisao === "reprovada_dre" ? "Justificativa" : "Observações",
+        name: decisao === "aprovada_dre" ? "Observações" : "Justificativa",
       }),
       "  Análise concluída.  ",
     );
     await usuario.click(
       screen.getByRole("button", {
-        name: decisao === "reprovada_dre" ? "Reprovar solicitação" : "Enviar para GME/SME",
+        name:
+          decisao === "reprovada_dre"
+            ? "Reprovar solicitação"
+            : decisao === "necessidade_revisao_ue"
+              ? "Devolver para UE"
+              : "Enviar para GME/SME",
       }),
     );
     expect(acao).toHaveBeenCalledWith(

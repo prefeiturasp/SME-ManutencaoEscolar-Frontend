@@ -13,6 +13,9 @@ vi.mock("../hooks/useEnviarSolicitacaoGmeSme", () => ({
 vi.mock("../hooks/useReprovarSolicitacaoDre", () => ({
   useReprovarSolicitacaoDre: () => ({ mutateAsync: mocks.reprovar, isPending: false }),
 }));
+vi.mock("../hooks/useRevisarSolicitacaoDre", () => ({
+  useRevisarSolicitacaoDre: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
 vi.mock("@/components/ui/confirmaDialogo", () => ({
   ConfirmDialog: ({
     description,

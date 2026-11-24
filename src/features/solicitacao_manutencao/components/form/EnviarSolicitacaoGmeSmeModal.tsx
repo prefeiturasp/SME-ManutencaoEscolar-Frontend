@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { toastSucesso } from "@/components/ui/toast-custom";
 import { useEnviarSolicitacaoGmeSme } from "@/features/solicitacao_manutencao/hooks/useEnviarSolicitacaoGmeSme";
 import { useReprovarSolicitacaoDre } from "@/features/solicitacao_manutencao/hooks/useReprovarSolicitacaoDre";
+import { useRevisarSolicitacaoDre } from "@/features/solicitacao_manutencao/hooks/useRevisarSolicitacaoDre";
 import {
   enviarSolicitacaoGmeSmeSchema,
   type EnviarSolicitacaoGmeSmeFormData,
@@ -33,9 +34,10 @@ const textosDecisao: Record<
       "A solicitação será encerrada e não poderá ser editada ou reenviada. Informe uma justificativa para a reprovação no campo justificativa.",
   },
   necessidade_revisao_ue: {
-    titulo: "Necessidade de revisão (UE)",
-    confirmacao: "Enviar para revisão",
-    descricao: "O envio para revisão ainda não está disponível.",
+    titulo: "Solicitar revisão",
+    confirmacao: "Devolver para UE",
+    descricao:
+      "A solicitação será devolvida à unidade educacional para revisão. Utilize o campo de justificativa para indicar o que necessita ser alterado.",
   },
 };
 
@@ -51,7 +53,8 @@ export function EnviarSolicitacaoGmeSmeModal({
   const router = useRouter();
   const { mutateAsync: enviarSolicitacao, isPending: enviando } = useEnviarSolicitacaoGmeSme();
   const { mutateAsync: reprovarSolicitacao, isPending: reprovando } = useReprovarSolicitacaoDre();
-  const isPending = enviando || reprovando;
+  const { mutateAsync: revisarSolicitacao, isPending: revisando } = useRevisarSolicitacaoDre();
+  const isPending = enviando || reprovando || revisando;
   const envioEmAndamento = useRef(false);
   const {
     register,
@@ -66,7 +69,7 @@ export function EnviarSolicitacaoGmeSmeModal({
   const [erro, setErro] = useState("");
 
   async function enviar(dados: EnviarSolicitacaoGmeSmeFormData) {
-    if (revisao || envioEmAndamento.current) return;
+    if (envioEmAndamento.current) return;
     envioEmAndamento.current = true;
     setErro("");
     try {
@@ -84,6 +87,9 @@ export function EnviarSolicitacaoGmeSmeModal({
         case "reprovada_dre":
           resultado = await reprovarSolicitacao(dadosEnvio);
           break;
+        case "necessidade_revisao_ue":
+          resultado = await revisarSolicitacao(dadosEnvio);
+          break;
       }
       if (!resultado.success) {
         setErro(resultado.message || resultado.title);
@@ -97,9 +103,11 @@ export function EnviarSolicitacaoGmeSmeModal({
       onFechar();
     } catch {
       setErro(
-        reprovada
-          ? "Não foi possível reprovar a solicitação. Tente novamente."
-          : "Não foi possível enviar a solicitação. Tente novamente.",
+        revisao
+          ? "Não foi possível devolver a solicitação para revisão. Tente novamente."
+          : reprovada
+            ? "Não foi possível reprovar a solicitação. Tente novamente."
+            : "Não foi possível enviar a solicitação. Tente novamente.",
       );
     } finally {
       envioEmAndamento.current = false;
@@ -114,7 +122,7 @@ export function EnviarSolicitacaoGmeSmeModal({
       cancelLabel="Voltar e revisar"
       confirmLabel={textosDecisao[decisao].confirmacao}
       confirmClassName="disabled:text-[#525252] disabled:opacity-100"
-      confirmDisabled={revisao || !isValid || isSubmitting || isPending}
+      confirmDisabled={!isValid || isSubmitting || isPending}
       loading={isPending || isSubmitting}
       loadingLabel={reprovada ? "Reprovando..." : "Enviando..."}
       closeOnConfirm={false}
@@ -127,7 +135,7 @@ export function EnviarSolicitacaoGmeSmeModal({
           <p className="text-[var(--gray)]">{textosDecisao[decisao].descricao}</p>
           <div className="mt-4 space-y-1">
             <Label htmlFor={`${id}-observacoes`} className="text-sm font-semibold">
-              {reprovada ? "Justificativa" : "Observações"}
+              {reprovada || revisao ? "Justificativa" : "Observações"}
             </Label>
             <textarea
               id={`${id}-observacoes`}
@@ -138,7 +146,11 @@ export function EnviarSolicitacaoGmeSmeModal({
                 },
               })}
               placeholder={
-                reprovada ? "Justifique o motivo da reprovação..." : "Digite as considerações..."
+                revisao
+                  ? "Indique o que necessita ser alterado..."
+                  : reprovada
+                    ? "Justifique o motivo da reprovação..."
+                    : "Digite as considerações..."
               }
               disabled={isPending || isSubmitting}
               aria-invalid={Boolean(errors.observacoes)}
