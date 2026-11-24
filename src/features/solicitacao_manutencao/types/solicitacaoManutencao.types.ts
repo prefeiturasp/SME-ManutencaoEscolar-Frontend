@@ -1,6 +1,9 @@
 import type { z } from "zod";
 import type { Opcao } from "@/components/types/opcao.types";
-import type { DiretoriaRegional, UnidadeEducacionalUsuario } from "@/features/login/types/login.types";
+import type {
+  DiretoriaRegional,
+  UnidadeEducacionalUsuario,
+} from "@/features/login/types/login.types";
 import type { servicoManutencaoSchema } from "../schemas/adicionarServicoManutencaoSchema";
 import type { dadosSolicitacaoManutencaoSchema } from "../schemas/dadosSolicitacaoManutencaoSchema";
 import type { solicitacaoManutencaoSchema } from "../schemas/solicitacaoManutencaoSchema";
@@ -143,6 +146,9 @@ export type ServicoManutencaoDetalhe = {
 export type SolicitacaoManutencaoDetalhe = SolicitacaoManutencaoResumo & {
   unidade_educacional: UnidadeEducacionalUsuario;
   informacoes_adicionais: string;
+  nome_usuario?: string | null;
+  username?: string | null;
+  observacoes?: string | null;
   servicos: ServicoManutencaoDetalhe[];
 };
 

@@ -3,6 +3,7 @@ import { AxiosError } from "axios";
 import { beforeEach, expect, it, vi } from "vitest";
 import { enviarSolicitacaoGmeSmeAction } from "../services/enviarSolicitacaoGmeSme.api";
 import { reprovarSolicitacaoDreAction } from "../services/reprovarSolicitacaoDre.api";
+import { revisarSolicitacaoDreAction } from "../services/revisarSolicitacaoDre.api";
 import type { EnviarSolicitacaoGmeSmeParams } from "../types/analiseDre.types";
 
 vi.mock("@/actions/http/requisicao-autenticada", () => ({ requisicaoAutenticada: vi.fn() }));
@@ -14,6 +15,20 @@ const dados: EnviarSolicitacaoGmeSmeParams = {
   data_alteracao: "2026-11-18T12:00:00.000Z",
 };
 beforeEach(() => vi.clearAllMocks());
+
+it("envia a revisão para o endpoint de revisão", async () => {
+  requisicao.mockResolvedValue({ detail: "Solicitação devolvida." });
+  await revisarSolicitacaoDreAction({ ...dados, decisao: "necessidade_revisao_ue" });
+  expect(requisicao).toHaveBeenCalledWith({
+    method: "PUT",
+    url: "/solicitacoes-manutencao/endpoint-da-revisao/sol%2F1",
+    data: {
+      decisao: "necessidade_revisao_ue",
+      observacoes: dados.observacoes,
+      data_alteracao: dados.data_alteracao,
+    },
+  });
+});
 
 it("envia a aprovação por PUT com UUID codificado", async () => {
   const resposta = {
@@ -88,5 +103,7 @@ it("retorna os detalhes de erro da API ao reprovar", async () => {
 it("propaga erros inesperados ao reprovar", async () => {
   const erro = new Error("Sessão expirada");
   requisicao.mockRejectedValue(erro);
-  await expect(reprovarSolicitacaoDreAction({ ...dados, decisao: "reprovada_dre" })).rejects.toBe(erro);
+  await expect(reprovarSolicitacaoDreAction({ ...dados, decisao: "reprovada_dre" })).rejects.toBe(
+    erro,
+  );
 });

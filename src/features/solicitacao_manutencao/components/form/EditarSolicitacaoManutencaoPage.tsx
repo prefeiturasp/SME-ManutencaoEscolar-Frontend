@@ -12,7 +12,9 @@ import type {
   SolicitacaoManutencaoDetalhe,
 } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 import { useFeedbackEntidade } from "@/hooks/useFeedbackEntidade";
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { useQuery } from "@tanstack/react-query";
+import { CircleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -21,6 +23,7 @@ import { DadosSolicitacaoManutencao } from "./DadosSolicitacaoManutencao";
 import { EditarServicosManutencao, type ServicoEmEdicao } from "./EditarServicosManutencao";
 import { InformacoesAdicionais } from "./InformacoesAdicionais";
 import { InformacoesUE } from "./informacoes_ue/InformacoesUE";
+import { JustificativaRevisaoModal } from "./JustificativaRevisaoModal";
 
 export function EditarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
   const { data, isPending, isFetching, isError, refetch } = useQuery({
@@ -56,6 +59,7 @@ function FormularioEdicao({
   solicitacao,
 }: Readonly<{ solicitacao: SolicitacaoManutencaoDetalhe }>) {
   const [tipo, setTipo] = useState(solicitacao.tipo_atendimento);
+  const ehUe = useUsuarioStore((state) => state.usuario?.perfil?.codigo === "UE");
   const router = useRouter();
   const { mutateAsync: editarSolicitacao, isPending } = useEditarSolicitacaoManutencao();
   const envioEmAndamento = useRef(false);
@@ -71,6 +75,7 @@ function FormularioEdicao({
     redirecionarEmErro: true,
   });
   const [confirmacaoAberta, setConfirmacaoAberta] = useState(false);
+  const [justificativaAberta, setJustificativaAberta] = useState(false);
   const [redirecionando, setRedirecionando] = useState(false);
   const [informacoes, setInformacoes] = useState(solicitacao.informacoes_adicionais ?? "");
   const [servicos, setServicos] = useState<ServicoEmEdicao[]>(() =>
@@ -178,11 +183,34 @@ function FormularioEdicao({
           </Button>
         </div>
       </div>
+      {ehUe && solicitacao.situacao === "necessidade_revisao_ue" && (
+        <div className="flex items-start gap-2 rounded-md bg-orange-100 px-4 py-3 text-sm font-bold text-primary">
+          <CircleAlert aria-hidden="true" className="size-5 shrink-0" strokeWidth={3} />
+          <p>
+            O usuário RF {solicitacao.username?.trim() || "não informado"} -{" "}
+            {solicitacao.nome_usuario?.trim() || "Nome não informado"} apontou a necessidade de
+            revisão para essa solicitação.{" "}
+            <button
+              type="button"
+              onClick={() => setJustificativaAberta(true)}
+              className="cursor-pointer text-orange-600 underline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              Clique aqui
+            </button>{" "}
+            para exibir a mensagem inserida pela DRE.
+          </p>
+        </div>
+      )}
       <InformacoesUE unidade={ue} />
       <DadosSolicitacaoManutencao valor={tipo} onChange={setTipo} />
       <EditarServicosManutencao valor={servicos} onChange={setServicos} />
       {servicos.length === 0 && <FormError message="Adicione pelo menos um serviço." />}
       <InformacoesAdicionais valor={informacoes} onChange={setInformacoes} />
+      <JustificativaRevisaoModal
+        aberto={justificativaAberta}
+        onOpenChange={setJustificativaAberta}
+        justificativa={solicitacao.observacoes}
+      />
       <ConfirmarSolicitacaoManutencaoModal
         aberto={confirmacaoAberta}
         onOpenChange={setConfirmacaoAberta}

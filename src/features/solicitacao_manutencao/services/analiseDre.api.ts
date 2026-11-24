@@ -10,7 +10,8 @@ import type {
 } from "../types/analiseDre.types";
 
 export async function enviarAnaliseDre(
-  endpoint: "aprovar-solicitacao-pela-dre" | "reprovar-solicitacao-pela-dre",
+  endpoint:
+    "aprovar-solicitacao-pela-dre" | "reprovar-solicitacao-pela-dre" | "endpoint-da-revisao",
   { uuid, ...dados }: EnviarSolicitacaoGmeSmeParams,
 ): Promise<EnviarSolicitacaoGmeSmeResultado> {
   try {
