@@ -5,6 +5,7 @@ import { ConfirmDialog } from "@/components/ui/confirmaDialogo";
 import { Label } from "@/components/ui/label";
 import { toastSucesso } from "@/components/ui/toast-custom";
 import { useEnviarSolicitacaoGmeSme } from "@/features/solicitacao_manutencao/hooks/useEnviarSolicitacaoGmeSme";
+import { useReprovarSolicitacaoDre } from "@/features/solicitacao_manutencao/hooks/useReprovarSolicitacaoDre";
 import {
   enviarSolicitacaoGmeSmeSchema,
   type EnviarSolicitacaoGmeSmeFormData,
@@ -15,6 +16,29 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
+const textosDecisao: Record<
+  DecisaoDre,
+  { titulo: string; confirmacao: string; descricao: string }
+> = {
+  aprovada_dre: {
+    titulo: "Enviar solicitação para GME/SME",
+    confirmacao: "Enviar para GME/SME",
+    descricao:
+      "Adicione um comentário no campo “observações” e confirme o envio da solicitação para aprovação da GME/SME. Após o envio, as informações não poderão mais ser editadas.",
+  },
+  reprovada_dre: {
+    titulo: "Reprovar solicitação",
+    confirmacao: "Reprovar solicitação",
+    descricao:
+      "A solicitação será encerrada e não poderá ser editada ou reenviada. Informe uma justificativa para a reprovação no campo justificativa.",
+  },
+  necessidade_revisao_ue: {
+    titulo: "Necessidade de revisão (UE)",
+    confirmacao: "Enviar para revisão",
+    descricao: "O envio para revisão ainda não está disponível.",
+  },
+};
+
 export function EnviarSolicitacaoGmeSmeModal({
   uuid,
   decisao,
@@ -22,8 +46,12 @@ export function EnviarSolicitacaoGmeSmeModal({
   onFechar,
 }: Readonly<{ uuid: string; decisao: DecisaoDre; dataAlteracao: string; onFechar: () => void }>) {
   const id = useId();
+  const reprovada = decisao === "reprovada_dre";
+  const revisao = decisao === "necessidade_revisao_ue";
   const router = useRouter();
-  const { mutateAsync: enviarSolicitacao, isPending } = useEnviarSolicitacaoGmeSme();
+  const { mutateAsync: enviarSolicitacao, isPending: enviando } = useEnviarSolicitacaoGmeSme();
+  const { mutateAsync: reprovarSolicitacao, isPending: reprovando } = useReprovarSolicitacaoDre();
+  const isPending = enviando || reprovando;
   const envioEmAndamento = useRef(false);
   const {
     register,
@@ -38,16 +66,25 @@ export function EnviarSolicitacaoGmeSmeModal({
   const [erro, setErro] = useState("");
 
   async function enviar(dados: EnviarSolicitacaoGmeSmeFormData) {
-    if (envioEmAndamento.current) return;
+    if (revisao || envioEmAndamento.current) return;
     envioEmAndamento.current = true;
     setErro("");
     try {
-      const resultado = await enviarSolicitacao({
+      const dadosEnvio = {
         uuid,
         decisao,
         observacoes: dados.observacoes,
         data_alteracao: dataAlteracao,
-      });
+      };
+      let resultado;
+      switch (decisao) {
+        case "aprovada_dre":
+          resultado = await enviarSolicitacao(dadosEnvio);
+          break;
+        case "reprovada_dre":
+          resultado = await reprovarSolicitacao(dadosEnvio);
+          break;
+      }
       if (!resultado.success) {
         setErro(resultado.message || resultado.title);
         return;
@@ -59,7 +96,11 @@ export function EnviarSolicitacaoGmeSmeModal({
       router.push("/solicitacao_manutencao");
       onFechar();
     } catch {
-      setErro("Não foi possível enviar a solicitação. Tente novamente.");
+      setErro(
+        reprovada
+          ? "Não foi possível reprovar a solicitação. Tente novamente."
+          : "Não foi possível enviar a solicitação. Tente novamente.",
+      );
     } finally {
       envioEmAndamento.current = false;
     }
@@ -69,12 +110,13 @@ export function EnviarSolicitacaoGmeSmeModal({
     <ConfirmDialog
       open
       size="md"
-      title="Enviar solicitação para GME/SME"
+      title={textosDecisao[decisao].titulo}
       cancelLabel="Voltar e revisar"
-      confirmLabel="Enviar para GME/SME"
-      confirmDisabled={!isValid || isSubmitting || isPending}
+      confirmLabel={textosDecisao[decisao].confirmacao}
+      confirmClassName="disabled:text-[#525252] disabled:opacity-100"
+      confirmDisabled={revisao || !isValid || isSubmitting || isPending}
       loading={isPending || isSubmitting}
-      loadingLabel="Enviando..."
+      loadingLabel={reprovada ? "Reprovando..." : "Enviando..."}
       closeOnConfirm={false}
       onOpenChange={(aberto) => {
         if (!aberto && !envioEmAndamento.current) onFechar();
@@ -82,13 +124,10 @@ export function EnviarSolicitacaoGmeSmeModal({
       onConfirm={() => handleSubmit(enviar)()}
       description={
         <>
-          <p className="text-[var(--gray)]">
-            Adicione um comentário no campo “observações” e confirme o envio da solicitação para
-            aprovação da GME/SME. Após o envio, as informações não poderão mais ser editadas.
-          </p>
+          <p className="text-[var(--gray)]">{textosDecisao[decisao].descricao}</p>
           <div className="mt-4 space-y-1">
             <Label htmlFor={`${id}-observacoes`} className="text-sm font-semibold">
-              Observações
+              {reprovada ? "Justificativa" : "Observações"}
             </Label>
             <textarea
               id={`${id}-observacoes`}
@@ -98,7 +137,9 @@ export function EnviarSolicitacaoGmeSmeModal({
                   void trigger("observacoes");
                 },
               })}
-              placeholder="Digite as considerações..."
+              placeholder={
+                reprovada ? "Justifique o motivo da reprovação..." : "Digite as considerações..."
+              }
               disabled={isPending || isSubmitting}
               aria-invalid={Boolean(errors.observacoes)}
               aria-describedby={errors.observacoes ? `${id}-observacoes-erro` : undefined}

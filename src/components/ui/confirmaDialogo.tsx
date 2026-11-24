@@ -31,6 +31,7 @@ type ConfirmDialogProps = {
   loading?: boolean;
   loadingLabel?: string;
   confirmDisabled?: boolean;
+  confirmClassName?: string;
   closeOnConfirm?: boolean;
 
   onOpenChange: (open: boolean) => void;
@@ -55,6 +56,7 @@ export function ConfirmDialog({
   loading = false,
   loadingLabel = "Excluindo...",
   confirmDisabled = false,
+  confirmClassName,
   closeOnConfirm = true,
   onOpenChange,
   onConfirm,
@@ -104,6 +106,7 @@ export function ConfirmDialog({
           <AlertDialogAction asChild className="cursor-pointer">
             <Button
               variant="default"
+              className={confirmClassName}
               onClick={(event) => {
                 if (!closeOnConfirm) event.preventDefault();
                 void onConfirm();

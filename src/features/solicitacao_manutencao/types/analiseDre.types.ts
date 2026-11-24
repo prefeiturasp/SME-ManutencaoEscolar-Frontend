@@ -1,4 +1,4 @@
-export type DecisaoDre = "aprovada_dre" | "reprovada" | "necessidade_revisao";
+export type DecisaoDre = "aprovada_dre" | "reprovada_dre" | "necessidade_revisao_ue";
 
 export type EnviarSolicitacaoGmeSmeParams = {
   uuid: string;

@@ -8,6 +8,7 @@ import type { EnviarSolicitacaoGmeSmeResultado } from "../types/analiseDre.types
 const mocks = vi.hoisted(() => ({
   buscar: vi.fn(),
   enviar: vi.fn(),
+  reprovar: vi.fn(),
   push: vi.fn(),
   toast: vi.fn(),
   perfil: "DRE",
@@ -16,6 +17,9 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("@/components/ui/toast-custom", () => ({ toastSucesso: mocks.toast }));
 vi.mock("../services/enviarSolicitacaoGmeSme.api", () => ({
   enviarSolicitacaoGmeSmeAction: mocks.enviar,
+}));
+vi.mock("../services/reprovarSolicitacaoDre.api", () => ({
+  reprovarSolicitacaoDreAction: mocks.reprovar,
 }));
 vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
   buscarSolicitacaoManutencaoAction: mocks.buscar,
@@ -44,6 +48,7 @@ beforeEach(() => {
   mocks.buscar.mockReset();
   mocks.buscar.mockResolvedValue({ situacao: "aguardando_analise_dre" });
   mocks.enviar.mockReset();
+  mocks.reprovar.mockReset();
   mocks.enviar.mockResolvedValue({
     success: false,
     error: "api-error",
@@ -109,14 +114,30 @@ it("habilita Salvar após decidir e exige observações no modal de envio", asyn
   expect(screen.getByLabelText("Data de alteração")).not.toHaveValue("");
 });
 
+it("informa que o envio para revisão ainda não está disponível", async () => {
+  preparar();
+  await screen.findByText("Dados dos detalhes");
+  const usuario = userEvent.setup();
+  await usuario.click(screen.getByRole("combobox", { name: "Situação" }));
+  await usuario.click(screen.getByRole("option", { name: "Necessidade de revisão (UE)" }));
+  await usuario.click(screen.getByRole("button", { name: "Salvar" }));
+  expect(screen.getByRole("alertdialog", { name: "Necessidade de revisão (UE)" })).toHaveTextContent(
+    "O envio para revisão ainda não está disponível.",
+  );
+  await usuario.type(screen.getByRole("textbox", { name: "Observações" }), "Solicito revisão.");
+  expect(screen.getByRole("button", { name: "Enviar para revisão" })).toBeDisabled();
+  expect(mocks.enviar).not.toHaveBeenCalled();
+  expect(mocks.reprovar).not.toHaveBeenCalled();
+});
+
 it.each([
   ["Aprovada (DRE)", "aprovada_dre"],
-  ["Reprovada (DRE)", "reprovada"],
-  ["Necessidade de revisão (UE)", "necessidade_revisao"],
+  ["Reprovada (DRE)", "reprovada_dre"],
 ])(
   "envia a decisão %s com observações e data ISO e atualiza a listagem",
   async (rotulo, decisao) => {
-    mocks.enviar.mockResolvedValue({
+    const acao = decisao === "reprovada_dre" ? mocks.reprovar : mocks.enviar;
+    acao.mockResolvedValue({
       success: true,
       data: {
         dados: {
@@ -137,11 +158,17 @@ it.each([
     await usuario.click(screen.getByRole("option", { name: rotulo }));
     await usuario.click(screen.getByRole("button", { name: "Salvar" }));
     await usuario.type(
-      screen.getByRole("textbox", { name: "Observações" }),
+      screen.getByRole("textbox", {
+        name: decisao === "reprovada_dre" ? "Justificativa" : "Observações",
+      }),
       "  Análise concluída.  ",
     );
-    await usuario.click(screen.getByRole("button", { name: "Enviar para GME/SME" }));
-    expect(mocks.enviar).toHaveBeenCalledWith(
+    await usuario.click(
+      screen.getByRole("button", {
+        name: decisao === "reprovada_dre" ? "Reprovar solicitação" : "Enviar para GME/SME",
+      }),
+    );
+    expect(acao).toHaveBeenCalledWith(
       {
         uuid: "sol1",
         decisao,
@@ -150,6 +177,7 @@ it.each([
       },
       expect.anything(),
     );
+    expect(decisao === "reprovada_dre" ? mocks.enviar : mocks.reprovar).not.toHaveBeenCalled();
     expect(invalidar).toHaveBeenCalledWith({
       queryKey: ["solicitacoes-manutencao"],
       refetchType: "none",
@@ -198,6 +226,14 @@ it("fecha o modal pelo X sem perder a decisão", async () => {
   await usuario.click(screen.getByRole("combobox", { name: "Situação" }));
   await usuario.click(screen.getByRole("option", { name: "Reprovada (DRE)" }));
   await usuario.click(screen.getByRole("button", { name: "Salvar" }));
+  expect(screen.getByRole("alertdialog", { name: "Reprovar solicitação" })).toHaveTextContent(
+    "A solicitação será encerrada e não poderá ser editada ou reenviada.",
+  );
+  expect(screen.getByRole("textbox", { name: "Justificativa" })).toHaveAttribute(
+    "placeholder",
+    "Justifique o motivo da reprovação...",
+  );
+  expect(screen.getByRole("button", { name: "Reprovar solicitação" })).toBeDisabled();
   await usuario.click(screen.getByRole("button", { name: "Fechar" }));
   expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   expect(screen.getByRole("combobox", { name: "Situação" })).toHaveTextContent("Reprovada (DRE)");

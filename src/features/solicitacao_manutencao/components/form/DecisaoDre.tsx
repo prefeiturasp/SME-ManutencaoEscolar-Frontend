@@ -62,8 +62,8 @@ export function DecisaoDre({
               </SelectTrigger>
               <SelectContent position="popper" align="start">
                 <SelectItem value="aprovada_dre">Aprovada (DRE)</SelectItem>
-                <SelectItem value="reprovada">Reprovada (DRE)</SelectItem>
-                <SelectItem value="necessidade_revisao">Necessidade de revisão (UE)</SelectItem>
+                <SelectItem value="reprovada_dre">Reprovada (DRE)</SelectItem>
+                <SelectItem value="necessidade_revisao_ue">Necessidade de revisão (UE)</SelectItem>
               </SelectContent>
             </Select>
             {erro && (
