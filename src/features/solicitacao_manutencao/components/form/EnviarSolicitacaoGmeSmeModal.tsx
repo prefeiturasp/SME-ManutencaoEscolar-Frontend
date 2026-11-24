@@ -19,23 +19,29 @@ import { useForm } from "react-hook-form";
 
 const textosDecisao: Record<
   DecisaoDre,
-  { titulo: string; confirmacao: string; descricao: string }
+  { titulo: string; confirmacao: string; descricao: string; placeholder: string; erro: string }
 > = {
   aprovada_dre: {
     titulo: "Enviar solicitação para GME/SME",
     confirmacao: "Enviar para GME/SME",
+    placeholder: "Digite as considerações...",
+    erro: "Não foi possível enviar a solicitação. Tente novamente.",
     descricao:
       "Adicione um comentário no campo “observações” e confirme o envio da solicitação para aprovação da GME/SME. Após o envio, as informações não poderão mais ser editadas.",
   },
   reprovada_dre: {
     titulo: "Reprovar solicitação",
     confirmacao: "Reprovar solicitação",
+    placeholder: "Justifique o motivo da reprovação...",
+    erro: "Não foi possível reprovar a solicitação. Tente novamente.",
     descricao:
       "A solicitação será encerrada e não poderá ser editada ou reenviada. Informe uma justificativa para a reprovação no campo justificativa.",
   },
   necessidade_revisao_ue: {
     titulo: "Solicitar revisão",
     confirmacao: "Devolver para UE",
+    placeholder: "Indique o que necessita ser alterado...",
+    erro: "Não foi possível devolver a solicitação para revisão. Tente novamente.",
     descricao:
       "A solicitação será devolvida à unidade educacional para revisão. Utilize o campo de justificativa para indicar o que necessita ser alterado.",
   },
@@ -102,13 +108,7 @@ export function EnviarSolicitacaoGmeSmeModal({
       router.push("/solicitacao_manutencao");
       onFechar();
     } catch {
-      setErro(
-        revisao
-          ? "Não foi possível devolver a solicitação para revisão. Tente novamente."
-          : reprovada
-            ? "Não foi possível reprovar a solicitação. Tente novamente."
-            : "Não foi possível enviar a solicitação. Tente novamente.",
-      );
+      setErro(textosDecisao[decisao].erro);
     } finally {
       envioEmAndamento.current = false;
     }
@@ -145,13 +145,7 @@ export function EnviarSolicitacaoGmeSmeModal({
                   void trigger("observacoes");
                 },
               })}
-              placeholder={
-                revisao
-                  ? "Indique o que necessita ser alterado..."
-                  : reprovada
-                    ? "Justifique o motivo da reprovação..."
-                    : "Digite as considerações..."
-              }
+              placeholder={textosDecisao[decisao].placeholder}
               disabled={isPending || isSubmitting}
               aria-invalid={Boolean(errors.observacoes)}
               aria-describedby={errors.observacoes ? `${id}-observacoes-erro` : undefined}
