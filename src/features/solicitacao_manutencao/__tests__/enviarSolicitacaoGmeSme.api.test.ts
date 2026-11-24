@@ -21,7 +21,7 @@ it("envia a revisão para o endpoint de revisão", async () => {
   await revisarSolicitacaoDreAction({ ...dados, decisao: "necessidade_revisao_ue" });
   expect(requisicao).toHaveBeenCalledWith({
     method: "PUT",
-    url: "/solicitacoes-manutencao/revisao-solicitacao-pela-dre/sol%2F1",
+    url: "/solicitacoes-manutencao/endpoint-da-revisao/sol%2F1",
     data: {
       decisao: "necessidade_revisao_ue",
       observacoes: dados.observacoes,
