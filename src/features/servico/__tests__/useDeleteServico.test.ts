@@ -111,6 +111,21 @@ describe("useExcluirServico", () => {
     expect(mockExcluirServico).toHaveBeenCalledWith("servico-123");
   });
 
+  it("lança o resultado completo quando o serviço está vinculado a uma ordem de serviço", async () => {
+    const resultadoApi = {
+      success: false,
+      status: 400,
+      title: "Não é possível excluir o serviço",
+      message: "Serviço vinculado a uma ordem de serviço.",
+    };
+
+    mockExcluirServico.mockResolvedValue(resultadoApi);
+
+    renderHook(() => useExcluirServico("servico-123"));
+
+    await expect(obterOpcoesMutation().mutationFn()).rejects.toBe(resultadoApi);
+  });
+
   it("invalida a listagem e os detalhes do serviço após o sucesso", async () => {
     renderHook(() => useExcluirServico("servico-123"));
 

@@ -9,6 +9,10 @@ export function useExcluirServico(uuid: string) {
       const resultado = await excluirServico(uuid);
 
       if (!resultado.success) {
+        if (resultado.status === 400) {
+          throw resultado;
+        }
+
         throw new Error(resultado.message);
       }
 
