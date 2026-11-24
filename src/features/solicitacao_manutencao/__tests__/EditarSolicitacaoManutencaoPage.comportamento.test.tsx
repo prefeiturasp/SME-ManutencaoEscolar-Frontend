@@ -121,6 +121,15 @@ it("exibe a justificativa e o responsável da revisão para a UE", () => {
   expect(screen.queryByRole("button", { name: "Clique aqui" })).not.toBeInTheDocument();
 });
 
+it("informa quando o RF e o nome do responsável não estão disponíveis", () => {
+  mocks.consulta.data.username = null;
+  mocks.consulta.data.nome_usuario = " ";
+  render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(
+    screen.getByText(/O usuário RF não informado - Nome não informado apontou/),
+  ).toBeInTheDocument();
+});
+
 it("exibe falha na consulta e permite tentar novamente", () => {
   mocks.consulta.isError = true;
   render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
