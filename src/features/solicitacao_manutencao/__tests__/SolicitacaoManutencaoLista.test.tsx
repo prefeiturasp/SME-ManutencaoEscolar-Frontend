@@ -56,6 +56,7 @@ vi.mock("../components/list/EnviarSolicitacaoDreModal", () => ({
 const solicitacao: SolicitacaoManutencaoResumo = {
   uuid: "s1",
   codigo: "0012345",
+  solicitante: "UE",
   tipo_atendimento: "urgente",
   data_envio: "2026-07-21T10:00:00-03:00",
   fase: "execucao",

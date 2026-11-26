@@ -2,6 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { criarColunasSolicitacaoManutencao } from "../components/list/ColunasSolicitacaoManutencao";
 
+it.each([[true], [false]])("exibe a coluna solicitante apenas para DRE: %s", (ehGestorDre) => {
+  const colunas = criarColunasSolicitacaoManutencao({ fases: [], situacoes: [], tipos: [], ehGestorDre });
+  expect(colunas.some((coluna) => coluna.id === "solicitante")).toBe(ehGestorDre);
+});
+
 it.each([
   [true, "aguardando_analise_dre", true],
   [true, "nao_enviado_dre", false],
@@ -21,6 +26,7 @@ it.each([
         {colunas.find((coluna) => coluna.id === "acoes")!.renderizar!({
           uuid: "sol1",
           codigo: "0001",
+          solicitante: "UE",
           situacao,
           fase: "solicitacao",
           tipo_atendimento: "comum",
@@ -55,6 +61,7 @@ it.each(["necessidade_revisao_ue", "nao_enviado_dre"])(
         {acoes.renderizar!({
           uuid: "sol1",
           codigo: "0001",
+          solicitante: "UE",
           situacao,
           fase: "solicitacao",
           tipo_atendimento: "comum",

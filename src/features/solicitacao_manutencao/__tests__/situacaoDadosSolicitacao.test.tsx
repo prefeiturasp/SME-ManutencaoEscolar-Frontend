@@ -51,10 +51,16 @@ it("exibe o código quando a situação não consta nas opções", () => {
   expect(screen.getByText("situacao_desconhecida")).toBeInTheDocument();
 });
 
+it("exibe a situação não enviada para DRE mesmo sem o catálogo", () => {
+  render(<DadosSolicitacaoManutencao situacao="nao_enviado_dre" />);
+  expect(screen.getByText("Não enviada para a DRE")).toBeInTheDocument();
+});
+
 it("exibe a situação nos detalhes quando solicitado", () => {
   const solicitacao: SolicitacaoManutencaoDetalhe = {
     uuid: "sol1",
     codigo: "001",
+    solicitante: "UE",
     data_envio: null,
     fase: "solicitacao",
     situacao: "aguardando_analise_dre",
