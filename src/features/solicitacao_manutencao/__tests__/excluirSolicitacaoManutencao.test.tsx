@@ -21,7 +21,7 @@ it("envia DELETE com UUID codificado para a rota da UE", async () => {
   await excluirSolicitacaoManutencaoAction("sol/1");
   expect(requisicaoAutenticada).toHaveBeenCalledWith({
     method: "DELETE",
-    url: "/solicitacao-manutencao/deletar-solicitacao-ue/sol%2F1/",
+    url: "/solicitacoes-manutencao/deletar-solicitacao-ue/sol%2F1/",
   });
 });
 
