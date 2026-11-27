@@ -36,7 +36,7 @@ it.each([
     );
     const nome = `${ehGestorDre ? "Enviar para GME/SME" : "Enviar para DRE"} 0001`;
     if (permitido) {
-      expect(screen.getByRole("link", { name: "Editar solicitação 0001" })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: "Analisar solicitação 0001" })).toHaveAttribute(
         "href",
         "/solicitacao_manutencao/analisar/sol1",
       );

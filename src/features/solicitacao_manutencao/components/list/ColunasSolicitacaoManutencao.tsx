@@ -106,7 +106,7 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
                           ? `/solicitacao_manutencao/analisar/${solicitacao.uuid}`
                           : `/solicitacao_manutencao/${solicitacao.uuid}/editar`
                       }
-                      aria-label={`Editar solicitação ${solicitacao.codigo}`}
+                      aria-label={`${podeAnalisar ? "Analisar" : "Editar"} solicitação ${solicitacao.codigo}`}
                     >
                       {podeAnalisar ? (
                         <DetalhesSolicitacaoIcon aria-hidden="true" className="size-4" />
@@ -128,7 +128,7 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
                   </Button>
                 )}
               </TooltipTrigger>
-              <TooltipContent>Editar solicitação</TooltipContent>
+              <TooltipContent>{podeAnalisar ? "Analisar solicitação" : "Editar solicitação"}</TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>

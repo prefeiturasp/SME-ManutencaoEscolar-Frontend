@@ -3,11 +3,13 @@
 import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { DetalhesSolicitacaoManutencao } from "./DetalhesSolicitacaoManutencao";
 
 export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
+  const ehDre = useUsuarioStore((state) => state.usuario?.perfil?.codigo === "DRE");
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["solicitacoes-manutencao", "detalhe", uuid],
     queryFn: () => buscarSolicitacaoManutencaoAction(uuid),
@@ -49,7 +51,11 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
         </div>
       )}
       {data && !isError && (
-        <DetalhesSolicitacaoManutencao solicitacao={data} hrefEditar={hrefEditar} />
+        <DetalhesSolicitacaoManutencao
+          solicitacao={data}
+          hrefEditar={hrefEditar}
+          exibirSituacao={ehDre && data.situacao === "aguardando_analise_dre"}
+        />
       )}
     </div>
   );
