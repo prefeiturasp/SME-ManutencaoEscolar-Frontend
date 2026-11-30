@@ -19,6 +19,7 @@ const SOLICITANTES = [
 
 export function SolicitacaoManutencaoFiltros({
   ehGestorDre,
+  ehGestorSme = false,
   values,
   onChange,
   onSearch,
@@ -27,6 +28,7 @@ export function SolicitacaoManutencaoFiltros({
   const fases = useOpcoesSolicitacaoManutencao("fases");
   const situacoes = useOpcoesSolicitacaoManutencao("situacoes");
   const tipos = useOpcoesSolicitacaoManutencao("tipos-atendimento");
+  const comSolicitanteEServico = ehGestorDre || ehGestorSme;
   const situacoesDisponiveis = filtrarSituacoesPorFase(situacoes.data ?? {}, values.fase);
 
   function alterarFases(fasesSelecionadas: string[]) {
@@ -77,7 +79,7 @@ export function SolicitacaoManutencaoFiltros({
             onChange={(event) => onChange("codigo", event.target.value)}
           />
         </div>
-        {ehGestorDre && (
+        {comSolicitanteEServico && (
           <FiltroMultiSelectField
             id="solicitante-solicitacao"
             label="Solicitante"
@@ -107,21 +109,21 @@ export function SolicitacaoManutencaoFiltros({
         />
         <FiltroMultiSelectField
           id="atendimento-solicitacao"
-          className={ehGestorDre ? "md:col-span-2" : "md:col-span-3"}
+          className={comSolicitanteEServico ? "md:col-span-2" : "md:col-span-3"}
           label="Tipo de atendimento"
           value={values.tipo_atendimento}
           options={tipos.data ?? []}
           disabled={tipos.isPending || tipos.isError}
           onChange={(value) => onChange("tipo_atendimento", value)}
         />
-        {ehGestorDre && (
+        {comSolicitanteEServico && (
           <FiltroServicoGestorDre
             value={values.servico}
             onChange={(value) => onChange("servico", value)}
           />
         )}
         <div
-          className={`${ehGestorDre ? "md:col-span-2" : "md:col-span-3"} [&>div]:block [&>div]:space-y-1 [&_label]:leading-none [&_label]:text-gray`}
+          className={`${comSolicitanteEServico ? "md:col-span-2" : "md:col-span-3"} [&>div]:block [&>div]:space-y-1 [&_label]:leading-none [&_label]:text-gray`}
         >
           <DateRangeField
             id="data-envio-solicitacao"

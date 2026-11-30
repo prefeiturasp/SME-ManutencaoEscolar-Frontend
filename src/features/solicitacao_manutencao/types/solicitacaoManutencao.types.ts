@@ -127,6 +127,7 @@ export type SolicitacaoManutencaoResumo = {
   uuid: string;
   codigo: string | number;
   tipo_atendimento: TipoAtendimento;
+  solicitante?: string;
   data_envio: string | null;
   fase: string;
   situacao: string;
@@ -189,6 +190,7 @@ export type SolicitacaoManutencaoListParams = Partial<
 
 export type SolicitacaoManutencaoFiltrosProps = Readonly<{
   ehGestorDre: boolean;
+  ehGestorSme?: boolean;
   values: SolicitacaoManutencaoFiltrosValues;
   onChange: <Campo extends keyof SolicitacaoManutencaoFiltrosValues>(
     campo: Campo,
