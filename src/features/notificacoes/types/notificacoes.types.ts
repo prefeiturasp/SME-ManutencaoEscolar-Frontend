@@ -45,4 +45,3 @@ export type OpcoesNotificacoes = {
 };
 
 export type QuantidadeNotificacoes = { quantidade: number };
-export type QuantidadeNotificacoesNaoLidas = QuantidadeNotificacoes;

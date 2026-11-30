@@ -6,7 +6,6 @@ import type {
   NotificacaoListParams,
   OpcoesNotificacoes,
   QuantidadeNotificacoes,
-  QuantidadeNotificacoesNaoLidas,
   RespostaNotificacoes,
 } from "../types/notificacoes.types";
 
@@ -45,8 +44,8 @@ export async function excluirNotificacoesAction(uuids: string[]): Promise<Quanti
   });
 }
 
-export async function contarNotificacoesNaoLidasAction(): Promise<QuantidadeNotificacoesNaoLidas> {
-  return requisicaoAutenticada<QuantidadeNotificacoesNaoLidas>({
+export async function contarNotificacoesNaoLidasAction(): Promise<QuantidadeNotificacoes> {
+  return requisicaoAutenticada<QuantidadeNotificacoes>({
     method: "GET",
     url: "/notificacoes/nao-lidas/",
   });
