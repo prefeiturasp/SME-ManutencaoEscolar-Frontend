@@ -31,24 +31,27 @@ function preparar() {
 }
 
 describe("Detalhes da solicitação", () => {
-  it("exibe a situação aguardando análise na visualização da DRE", async () => {
-    useUsuarioStore.setState({ usuario: { perfil: { codigo: "DRE" } } as LoginUser });
-    buscar.mockResolvedValue({
-      uuid: "s1",
-      situacao: "aguardando_analise_dre",
-      fase: "solicitacao",
-      tipo_atendimento: "comum",
-      unidade_educacional: { nome: "Escola" },
-      informacoes_adicionais: "",
-      servicos: [],
-    });
-    try {
-      preparar();
-      expect(await screen.findByText("Aguardando análise da DRE")).toBeInTheDocument();
-    } finally {
-      useUsuarioStore.setState({ usuario: null });
-    }
-  });
+  it.each(["DRE", "UE"])(
+    "exibe a situação aguardando análise na visualização da %s",
+    async (perfil) => {
+      useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
+      buscar.mockResolvedValue({
+        uuid: "s1",
+        situacao: "aguardando_analise_dre",
+        fase: "solicitacao",
+        tipo_atendimento: "comum",
+        unidade_educacional: { nome: "Escola" },
+        informacoes_adicionais: "",
+        servicos: [],
+      });
+      try {
+        preparar();
+        expect(await screen.findByText("Aguardando análise da DRE")).toBeInTheDocument();
+      } finally {
+        useUsuarioStore.setState({ usuario: null });
+      }
+    },
+  );
   it.each([
     ["necessidade_revisao_ue", true],
     ["nao_enviado_dre", true],
