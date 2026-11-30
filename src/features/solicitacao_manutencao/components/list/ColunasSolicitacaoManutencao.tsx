@@ -1,4 +1,5 @@
 import type { ColunaTabela } from "@/components/shared/TabelaDeDados/types/TabelaDeDados.type";
+import { DetalhesSolicitacaoIcon } from "@/components/icons/DetalhesSolicitacaoIcon";
 import type { Opcao } from "@/components/types/opcao.types";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -71,17 +72,13 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
   onEnviar?: (solicitacao: SolicitacaoManutencaoResumo) => void;
 }): ColunaTabela<SolicitacaoManutencaoResumo>[] {
   const rotuloEnviar = opcoes.ehGestorDre ? "Enviar para GME/SME" : "Enviar para DRE";
-  const colunaSolicitante: ColunaTabela<SolicitacaoManutencaoResumo>[] = opcoes.ehGestorSme
-    ? [
-        {
-          id: "solicitante",
-          titulo: "Solicitante",
-          classNameCabecalho: "w-[10%] border-l text-left font-bold text-gray",
-          classNameCelula: "border-l",
-          renderizar: (solicitacao) => solicitacao.solicitante || "—",
-        },
-      ]
-    : [];
+  const colunaSolicitante: ColunaTabela<SolicitacaoManutencaoResumo> = {
+    id: "solicitante",
+    titulo: "Solicitante",
+    classNameCabecalho: "w-[15%] border-l text-left font-bold text-gray",
+    classNameCelula: "border-l",
+    renderizar: (solicitacao) => String(solicitacao.solicitante),
+  };
   return [
     {
       id: "codigo",
@@ -96,7 +93,7 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
       classNameCelula: "border-l",
       renderizar: (solicitacao) => obterRotulo(solicitacao.tipo_atendimento, opcoes.tipos),
     },
-    ...colunaSolicitante,
+    ...(opcoes.ehGestorDre ? [colunaSolicitante] : []),
     {
       id: "data_envio",
       titulo: "Data de envio",
@@ -156,9 +153,13 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
                           ? `/solicitacao_manutencao/analisar/${solicitacao.uuid}`
                           : `/solicitacao_manutencao/${solicitacao.uuid}/editar`
                       }
-                      aria-label={`Editar solicitação ${solicitacao.codigo}`}
+                      aria-label={`${podeAnalisar ? "Analisar" : "Editar"} solicitação ${solicitacao.codigo}`}
                     >
-                      <Pencil className="size-4" />
+                      {podeAnalisar ? (
+                        <DetalhesSolicitacaoIcon aria-hidden="true" className="size-4" />
+                      ) : (
+                        <Pencil aria-hidden="true" className="size-4" />
+                      )}
                     </Link>
                   </Button>
                 ) : (
@@ -174,7 +175,7 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
                   </Button>
                 )}
               </TooltipTrigger>
-              <TooltipContent>Editar solicitação</TooltipContent>
+              <TooltipContent>{podeAnalisar ? "Analisar solicitação" : "Editar solicitação"}</TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>

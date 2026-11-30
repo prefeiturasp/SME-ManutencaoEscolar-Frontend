@@ -104,10 +104,16 @@ export function DadosSolicitacaoManutencao({
 
 function SituacaoSolicitacao({ valor }: Readonly<{ valor: string }>) {
   const { data } = useOpcoesSolicitacaoManutencao("situacoes");
-  const rotulo = Object.values(data ?? {}).flat().find((opcao) => opcao.value === valor)?.label;
+  const rotulo = Object.values(data ?? {})
+    .flat()
+    .find((opcao) => opcao.value === valor)?.label;
+  const rotulosPadrao: Record<string, string> = {
+    aguardando_analise_dre: "Aguardando análise da DRE",
+    nao_enviado_dre: "Não enviada para a DRE",
+  };
   return (
     <span className="rounded-md bg-orange-500 px-2 py-1 text-xs font-medium text-white">
-      {rotulo ?? (valor === "aguardando_analise_dre" ? "Aguardando análise da DRE" : valor)}
+      {rotulo ?? rotulosPadrao[valor] ?? valor}
     </span>
   );
 }

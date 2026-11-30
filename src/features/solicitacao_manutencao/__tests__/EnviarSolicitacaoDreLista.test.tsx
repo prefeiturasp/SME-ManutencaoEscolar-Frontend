@@ -44,6 +44,7 @@ function detalhe(): SolicitacaoManutencaoDetalhe {
   return {
     uuid: "sol1",
     codigo: "0000018",
+    solicitante: "UE",
     situacao: "nao_enviado_dre",
     fase: "solicitacao",
     tipo_atendimento: "comum",

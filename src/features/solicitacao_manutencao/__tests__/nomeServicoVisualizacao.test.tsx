@@ -56,10 +56,10 @@ describe("VisualizarServicosManutencao — nome do serviço", () => {
           ]}
         />,
       );
-      expect(screen.getByText("Os serviços que precisam ser executados.")).toBeInTheDocument();
+      expect(screen.getByText("Adicione o serviço que precisa ser executado.")).toBeInTheDocument();
       expect(screen.getByText("Não informado")).toBeInTheDocument();
       await userEvent.click(
-        screen.getByRole("button", { name: "Exibir detalhes do serviço de Pátio" }),
+        screen.getByRole("button", { name: "Visualizar serviço de Pátio" }),
       );
       expect(within(screen.getByRole("dialog")).getByLabelText("Qual o serviço?")).toHaveValue(
         "Não informado",

@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { VisualizarServicosManutencao } from "../components/form/VisualizarServicosManutencao";
 import { VisualizarSolicitacaoManutencaoPage } from "../components/form/VisualizarSolicitacaoManutencaoPage";
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
+import type { LoginUser } from "@/features/login/types/login.types";
 
 const buscar = vi.hoisted(() => vi.fn());
 vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
@@ -29,6 +31,24 @@ function preparar() {
 }
 
 describe("Detalhes da solicitação", () => {
+  it("exibe a situação aguardando análise na visualização da DRE", async () => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: "DRE" } } as LoginUser });
+    buscar.mockResolvedValue({
+      uuid: "s1",
+      situacao: "aguardando_analise_dre",
+      fase: "solicitacao",
+      tipo_atendimento: "comum",
+      unidade_educacional: { nome: "Escola" },
+      informacoes_adicionais: "",
+      servicos: [],
+    });
+    try {
+      preparar();
+      expect(await screen.findByText("Aguardando análise da DRE")).toBeInTheDocument();
+    } finally {
+      useUsuarioStore.setState({ usuario: null });
+    }
+  });
   it.each([
     ["necessidade_revisao_ue", true],
     ["nao_enviado_dre", true],
