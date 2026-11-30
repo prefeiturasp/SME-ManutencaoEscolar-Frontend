@@ -1,13 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { VisualizarServicosManutencao } from "../components/form/VisualizarServicosManutencao";
 import { VisualizarSolicitacaoManutencaoPage } from "../components/form/VisualizarSolicitacaoManutencaoPage";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import type { LoginUser } from "@/features/login/types/login.types";
 
 const buscar = vi.hoisted(() => vi.fn());
+afterEach(() => useUsuarioStore.setState({ usuario: null }));
 vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
   buscarSolicitacaoManutencaoAction: buscar,
 }));
@@ -56,12 +57,17 @@ describe("Detalhes da solicitação", () => {
     },
   );
   it.each([
-    ["necessidade_revisao_ue", true],
-    ["nao_enviado_dre", true],
-    ["aguardando_analise_dre", false],
-    ["execucao_agendada", false],
-    [undefined, false],
-  ])("controla edição pela situação %s", async (situacao, permitido) => {
+    ["UE", "necessidade_revisao_ue", true],
+    ["UE", "nao_enviado_dre", true],
+    ["UE", "aguardando_analise_dre", false],
+    ["UE", "execucao_agendada", false],
+    ["UE", undefined, false],
+    ["DRE", "necessidade_revisao_ue", false],
+    ["DRE", "nao_enviado_dre", false],
+    ["DRE", "aguardando_analise_dre", false],
+    ["SME", "nao_enviado_dre", false],
+  ])("controla edição para %s na situação %s", async (perfil, situacao, permitido) => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
     buscar.mockResolvedValue({
       uuid: "s1",
       situacao,
@@ -89,7 +95,9 @@ describe("Detalhes da solicitação", () => {
       .click(screen.getByRole("button", { name: "Visualizar serviço de Sala" }));
     const modal = within(screen.getByRole("dialog"));
     expect(Boolean(modal.queryByRole("link", { name: "Editar" }))).toBe(permitido);
-    if (!permitido) expect(modal.getByRole("button", { name: "Editar" })).toBeDisabled();
+    if (!permitido && perfil !== "DRE")
+      expect(modal.getByRole("button", { name: "Editar" })).toBeDisabled();
+    if (perfil === "DRE") expect(modal.queryByRole("button", { name: "Editar" })).toBeNull();
   });
   it("renderiza serviços sem UUID sem aviso de chave do React", () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -132,6 +140,7 @@ describe("Detalhes da solicitação", () => {
     }
   });
   it("carrega os detalhes e permite consultar sem editar nem salvar", async () => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE" } } as LoginUser });
     buscar.mockResolvedValue({
       uuid: "s1",
       codigo: 123,

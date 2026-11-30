@@ -19,6 +19,7 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
     refetchOnWindowFocus: false,
   });
   const podeEditar =
+    perfil === "UE" &&
     !isError &&
     (data?.situacao === "necessidade_revisao_ue" || data?.situacao === "nao_enviado_dre");
   const hrefEditar = podeEditar ? `/solicitacao_manutencao/${uuid}/editar` : undefined;
