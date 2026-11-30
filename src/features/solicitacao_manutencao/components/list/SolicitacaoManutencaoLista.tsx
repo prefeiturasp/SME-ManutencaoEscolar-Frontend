@@ -37,6 +37,7 @@ const ROTA_CADASTRO = "/solicitacao_manutencao/nova-solicitacao";
 export function SolicitacaoManutencaoLista() {
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
   const ehGestorDre = perfil === "DRE";
+  const ehGestorSme = perfil === "SME";
   const ehUe = perfil === "UE";
   const fases = useOpcoesSolicitacaoManutencao("fases");
   const situacoes = useOpcoesSolicitacaoManutencao("situacoes");
@@ -48,6 +49,7 @@ export function SolicitacaoManutencaoLista() {
     situacoes: Object.values(situacoes.data ?? {}).flat(),
     tipos: tipos.data ?? [],
     ehGestorDre,
+    ehGestorSme,
     onEnviar: ehUe ? setSolicitacaoParaEnviar : undefined,
   });
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS);
@@ -61,10 +63,14 @@ export function SolicitacaoManutencaoLista() {
     tipo_atendimento: aplicados.tipo_atendimento.join(",") || undefined,
     data_envio_before: aplicados.data_envio_before || undefined,
     data_envio_after: aplicados.data_envio_after || undefined,
-    ...(ehGestorDre
+    ...(ehGestorDre || ehGestorSme
       ? {
           solicitante: aplicados.solicitante.join(",") || undefined,
           servico: aplicados.servico.join(",") || undefined,
+        }
+      : {}),
+    ...(ehGestorDre
+      ? {
           unidade_educacional: aplicados.unidade_educacional || undefined,
           servidor_responsavel: aplicados.servidor_responsavel.trim() || undefined,
         }
@@ -82,9 +88,22 @@ export function SolicitacaoManutencaoLista() {
     data_envio_after: aplicados.data_envio_after,
     data_envio_before: aplicados.data_envio_before,
   };
-  const possuiFiltros = Object.values(ehGestorDre ? aplicados : filtrosComuns).some(
-    (valor) => valor.length > 0,
-  );
+  const filtrosSme = {
+    ...filtrosComuns,
+    solicitante: aplicados.solicitante,
+    servico: aplicados.servico,
+  };
+  let filtrosVisiveis = filtrosComuns;
+  if (ehGestorDre) filtrosVisiveis = aplicados;
+  else if (ehGestorSme) filtrosVisiveis = filtrosSme;
+  const possuiFiltros = Object.values(filtrosVisiveis).some((valor) => valor.length > 0);
+
+  const semFiltroDescricao = ehGestorSme
+    ? "Ainda não há solicitações enviadas para análise."
+    : "Que tal cadastrar a primeira solicitação agora?";
+  const descricaoListaVazia = possuiFiltros
+    ? "Experimente remover alguns filtros ou selecionar outros critérios de busca."
+    : semFiltroDescricao;
 
   function buscar() {
     const normalizados = {
@@ -107,16 +126,19 @@ export function SolicitacaoManutencaoLista() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-xl font-semibold text-gray">Solicitações de manutenção</h1>
-        <Button asChild variant="default" size="big-lg">
-          <Link href={ROTA_CADASTRO} className="flex items-center gap-2">
-            <PlusIcon />
-            Nova solicitação
-          </Link>
-        </Button>
+        {!ehGestorSme && (
+          <Button asChild variant="default" size="big-lg">
+            <Link href={ROTA_CADASTRO} className="flex items-center gap-2">
+              <PlusIcon />
+              Nova solicitação
+            </Link>
+          </Button>
+        )}
       </div>
       <Card className="gap-4 p-6">
         <SolicitacaoManutencaoFiltros
           ehGestorDre={ehGestorDre}
+          ehGestorSme={ehGestorSme}
           values={filtros}
           onChange={(campo, valor) => setFiltros((atuais) => ({ ...atuais, [campo]: valor }))}
           onSearch={buscar}
@@ -144,12 +166,8 @@ export function SolicitacaoManutencaoLista() {
                     ? "Não encontramos dados para esta busca"
                     : "Não há solicitações cadastradas"
                 }
-                descricao={
-                  possuiFiltros
-                    ? "Experimente remover alguns filtros ou selecionar outros critérios de busca."
-                    : "Que tal cadastrar a primeira solicitação agora?"
-                }
-                textoBotao={possuiFiltros ? "" : "Nova solicitação"}
+                descricao={descricaoListaVazia}
+                textoBotao={possuiFiltros || ehGestorSme ? "" : "Nova solicitação"}
                 href={ROTA_CADASTRO}
               />
             ) : (

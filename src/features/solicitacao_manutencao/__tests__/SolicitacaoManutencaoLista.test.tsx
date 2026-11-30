@@ -56,7 +56,6 @@ vi.mock("../components/list/EnviarSolicitacaoDreModal", () => ({
 const solicitacao: SolicitacaoManutencaoResumo = {
   uuid: "s1",
   codigo: "0012345",
-  solicitante: "UE",
   tipo_atendimento: "urgente",
   data_envio: "2026-07-21T10:00:00-03:00",
   fase: "execucao",
@@ -506,7 +505,7 @@ function definirCargo(cargo: string, codigoPerfil = "DRE") {
   });
 }
 
-it.each([null, "UE", "DRE", "SME", "EMPRESA"])(
+it.each([null, "UE", "DRE", "EMPRESA"])(
   "mantém envio visível e habilita somente para UE, perfil atual: %s",
   (codigoPerfil) => {
     if (codigoPerfil) definirCargo("Mesmo cargo", codigoPerfil);
@@ -524,7 +523,7 @@ it.each([null, "UE", "DRE", "SME", "EMPRESA"])(
 );
 
 it.each([["DRE", "aguardando_analise_dre"]])(
-  "permite analisar pelo botão de edição para perfil %s e situação %s",
+  "habilita Enviar para GME/SME para perfil %s e situação %s",
   (perfil, situacao) => {
     definirCargo("Gestor DRE", perfil);
     mocks.consultar.mockReturnValue({
@@ -533,9 +532,10 @@ it.each([["DRE", "aguardando_analise_dre"]])(
       isError: false,
     });
     preparar();
-    const editar = screen.getByRole("link", { name: "Analisar solicitação 0012345" });
-    expect(editar).toHaveAttribute("href", "/solicitacao_manutencao/analisar/s1");
-    expect(screen.getByRole("button", { name: "Enviar para GME/SME 0012345" })).toBeDisabled();
+    const enviar = screen.getByRole("link", { name: "Enviar para GME/SME 0012345" });
+    expect(enviar).toHaveAttribute("href", "/solicitacao_manutencao/analisar/s1");
+    expect(enviar).not.toHaveAttribute("disabled");
+    expect(enviar).not.toHaveAttribute("aria-disabled", "true");
   },
 );
 
@@ -556,7 +556,7 @@ it("abre e fecha o modal de envio para uma solicitação elegível de perfil UE"
   expect(screen.queryByRole("button", { name: "Fechar envio s1" })).not.toBeInTheDocument();
 });
 
-it.each([null, "UE", "SME", "EMPRESA"])(
+it.each([null, "UE", "EMPRESA"])(
   "não mostra nem consulta os catálogos exclusivos para perfil %s",
   (codigoPerfil) => {
     if (codigoPerfil) definirCargo("Gestor DRE", codigoPerfil);
@@ -723,4 +723,35 @@ it("deixa de enviar filtros exclusivos quando o usuário muda para outro perfil"
   expect(mocks.consultar.mock.lastCall![0]).not.toHaveProperty("unidade_educacional");
   expect(mocks.consultar.mock.lastCall![0]).not.toHaveProperty("servidor_responsavel");
   expect(screen.getByText("Não há solicitações cadastradas")).toBeInTheDocument();
+});
+
+it("perfil GME/SME lista sem situação padrão, sem 'Nova solicitação' e sem filtro de unidade", async () => {
+  definirCargo("Gestor SME", "SME");
+  const user = preparar();
+  expect(mocks.consultar.mock.lastCall![0].situacao).toBeUndefined();
+  expect(screen.queryByRole("link", { name: /Nova solicitação/ })).not.toBeInTheDocument();
+  expect(screen.queryByText("Unidade Educacional")).not.toBeInTheDocument();
+  expect(screen.getByRole("columnheader", { name: "Solicitante" })).toBeInTheDocument();
+  await escolher(user, "Solicitante", "UE");
+  await escolher(user, "Serviço", "Pintura");
+  await user.click(screen.getByRole("button", { name: "Buscar solicitação" }));
+  expect(mocks.consultar).toHaveBeenLastCalledWith(
+    expect.objectContaining({ solicitante: "ue", servico: "s-pintura", page: 1 }),
+  );
+  expect(mocks.consultar.mock.lastCall![0]).not.toHaveProperty("unidade_educacional");
+});
+
+it("perfil GME/SME vazio não oferece cadastro e considera filtros de solicitante e serviço", async () => {
+  definirCargo("Gestor SME", "SME");
+  mocks.consultar.mockReturnValue({
+    data: { count: 0, results: [] },
+    isLoading: false,
+    isError: false,
+  });
+  const user = preparar();
+  expect(screen.getByText("Ainda não há solicitações enviadas para análise.")).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /Nova solicitação/ })).not.toBeInTheDocument();
+  await escolher(user, "Serviço", "Pintura");
+  await user.click(screen.getByRole("button", { name: "Buscar solicitação" }));
+  expect(screen.getByText("Não encontramos dados para esta busca")).toBeInTheDocument();
 });

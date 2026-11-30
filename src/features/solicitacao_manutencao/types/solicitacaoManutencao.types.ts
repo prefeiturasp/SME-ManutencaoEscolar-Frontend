@@ -1,9 +1,9 @@
+import type { z } from "zod";
 import type { Opcao } from "@/components/types/opcao.types";
 import type {
   DiretoriaRegional,
   UnidadeEducacionalUsuario,
 } from "@/features/login/types/login.types";
-import type { z } from "zod";
 import type { servicoManutencaoSchema } from "../schemas/adicionarServicoManutencaoSchema";
 import type { dadosSolicitacaoManutencaoSchema } from "../schemas/dadosSolicitacaoManutencaoSchema";
 import type { solicitacaoManutencaoSchema } from "../schemas/solicitacaoManutencaoSchema";
@@ -127,10 +127,10 @@ export type SolicitacaoManutencaoResumo = {
   uuid: string;
   codigo: string | number;
   tipo_atendimento: TipoAtendimento;
+  solicitante?: string;
   data_envio: string | null;
   fase: string;
   situacao: string;
-  solicitante: string;
 };
 
 export type ServicoManutencaoDetalhe = {
@@ -190,6 +190,7 @@ export type SolicitacaoManutencaoListParams = Partial<
 
 export type SolicitacaoManutencaoFiltrosProps = Readonly<{
   ehGestorDre: boolean;
+  ehGestorSme?: boolean;
   values: SolicitacaoManutencaoFiltrosValues;
   onChange: <Campo extends keyof SolicitacaoManutencaoFiltrosValues>(
     campo: Campo,
