@@ -592,11 +592,11 @@ it.each(["Gestor DRE ", "Diretor de Escola", "Administrador"])(
   },
 );
 
-it("inicia com análise pendente e aplica a situação escolhida pela DRE", async () => {
+it("inicia sem situação e aplica a situação escolhida pela DRE", async () => {
   definirCargo("Gestor DRE");
   const user = preparar();
   expect(mocks.consultar).toHaveBeenLastCalledWith(
-    expect.objectContaining({ situacao: "aguardando_analise_dre" }),
+    expect.objectContaining({ situacao: undefined }),
   );
   await escolher(user, "Fase", "Execução");
   await escolher(user, "Situação", "Execução agendada");
@@ -606,12 +606,12 @@ it("inicia com análise pendente e aplica a situação escolhida pela DRE", asyn
   );
 });
 
-it("envia as situações selecionadas pela DRE ao buscar e restaura o padrão ao limpar", async () => {
+it("envia as situações selecionadas pela DRE ao buscar e limpa o filtro", async () => {
   definirCargo("Gestor DRE");
   const user = preparar();
   await escolher(user, "Situação", ["Não enviada para DRE", "Aguardando Analise DRE"]);
   expect(mocks.consultar).toHaveBeenLastCalledWith(
-    expect.objectContaining({ situacao: "aguardando_analise_dre" }),
+    expect.objectContaining({ situacao: undefined }),
   );
   await user.click(screen.getByRole("button", { name: "Buscar solicitação" }));
   expect(mocks.consultar).toHaveBeenLastCalledWith(
@@ -619,7 +619,7 @@ it("envia as situações selecionadas pela DRE ao buscar e restaura o padrão ao
   );
   await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
   expect(mocks.consultar).toHaveBeenLastCalledWith(
-    expect.objectContaining({ situacao: "aguardando_analise_dre", page: 1 }),
+    expect.objectContaining({ situacao: undefined, page: 1 }),
   );
 });
 
@@ -640,7 +640,7 @@ it("aplica os filtros DRE somente na busca, preserva ao paginar e limpa todos", 
   );
   await user.click(screen.getByRole("button", { name: "Buscar solicitação" }));
   const filtros = {
-    situacao: "aguardando_analise_dre",
+    situacao: undefined,
     solicitante: "ue,dre",
     servico: "s-pintura,s-hidraulica",
     unidade_educacional: "ue1",
@@ -655,7 +655,7 @@ it("aplica os filtros DRE somente na busca, preserva ao paginar e limpa todos", 
   await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
   expect(mocks.consultar).toHaveBeenLastCalledWith(
     expect.objectContaining({
-      situacao: "aguardando_analise_dre",
+      situacao: undefined,
       solicitante: undefined,
       servico: undefined,
       unidade_educacional: undefined,
