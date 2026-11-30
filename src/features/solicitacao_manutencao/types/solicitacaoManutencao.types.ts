@@ -133,6 +133,16 @@ export type SolicitacaoManutencaoResumo = {
   situacao: string;
 };
 
+export type HistoricoSituacaoSolicitacao = {
+  uuid: string;
+  situacao: string;
+  fase: string;
+  data_hora: string;
+  nome: string | null;
+  registro_funcional: string | null;
+  observacoes: string;
+};
+
 export type ServicoManutencaoDetalhe = {
   uuid?: string;
   id?: string | number;
