@@ -123,7 +123,7 @@ export function SolicitacaoManutencaoFiltros({
           />
         )}
         <div
-          className={`${comSolicitanteEServico ? "md:col-span-2" : "md:col-span-3"} [&>div]:block [&>div]:space-y-1 [&_label]:leading-none [&_label]:text-gray`}
+          className={`${ehGestorSme && !ehGestorDre ? "md:col-span-2" : "md:col-span-3"} [&>div]:block [&>div]:space-y-1 [&_label]:leading-none [&_label]:text-gray`}
         >
           <DateRangeField
             id="data-envio-solicitacao"

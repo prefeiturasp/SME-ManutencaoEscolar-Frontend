@@ -28,7 +28,7 @@ it.each([
         })}
       </>,
     );
-    const nome = `${ehGestorDre ? "Enviar para GME/SME" : "Enviar para DRE"} 0001`;
+    const nome = "Analisar solicitação 0001";
     if (permitido) {
       expect(screen.getByRole("link", { name: nome })).toHaveAttribute(
         "href",
@@ -38,9 +38,13 @@ it.each([
         "href",
         "/solicitacao_manutencao/visualizar/sol1",
       );
-    } else {
-      expect(screen.getByRole("button", { name: nome })).toBeDisabled();
-    }
+    } else expect(screen.queryByRole("link", { name: nome })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: `${ehGestorDre ? "Enviar para GME/SME" : "Enviar para DRE"} 0001`,
+      }),
+    ).toBeDisabled();
+    expect(colunas.some((coluna) => coluna.id === "solicitante")).toBe(ehGestorDre);
   },
 );
 
@@ -75,36 +79,39 @@ it.each(["necessidade_revisao_ue", "nao_enviado_dre"])(
 it.each([
   ["aguardando_analise_gme_sme", true],
   ["aprovada_gme_sme", false],
-] as const)("perfil SME: ação Analisar solicitação em %s (habilitada=%s)", (situacao, habilitada) => {
-  const colunas = criarColunasSolicitacaoManutencao({
-    fases: [],
-    situacoes: [],
-    tipos: [],
-    ehGestorSme: true,
-  });
-  expect(colunas.map((coluna) => coluna.id)).toContain("solicitante");
-  const solicitacao = {
-    uuid: "sol1",
-    codigo: "0001",
-    situacao,
-    fase: "solicitacao",
-    tipo_atendimento: "comum" as const,
-    solicitante: "UE",
-    data_envio: null,
-  };
-  render(
-    <>
-      {colunas.find((coluna) => coluna.id === "solicitante")!.renderizar!(solicitacao)}
-      {colunas.find((coluna) => coluna.id === "acoes")!.renderizar!(solicitacao)}
-    </>,
-  );
-  expect(screen.getByText("UE")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Detalhes da solicitação 0001" })).toHaveAttribute(
-    "href",
-    "/solicitacao_manutencao/visualizar/sol1",
-  );
-  expect(screen.queryByRole("link", { name: /Editar/ })).not.toBeInTheDocument();
-  const nome = "Analisar solicitação 0001";
-  if (habilitada) expect(screen.getByRole("link", { name: nome })).toBeInTheDocument();
-  else expect(screen.getByRole("button", { name: nome })).toBeDisabled();
-});
+] as const)(
+  "perfil SME: ação Analisar solicitação em %s (habilitada=%s)",
+  (situacao, habilitada) => {
+    const colunas = criarColunasSolicitacaoManutencao({
+      fases: [],
+      situacoes: [],
+      tipos: [],
+      ehGestorSme: true,
+    });
+    expect(colunas.map((coluna) => coluna.id)).toContain("solicitante");
+    const solicitacao = {
+      uuid: "sol1",
+      codigo: "0001",
+      situacao,
+      fase: "solicitacao",
+      tipo_atendimento: "comum" as const,
+      solicitante: "UE",
+      data_envio: null,
+    };
+    render(
+      <>
+        {colunas.find((coluna) => coluna.id === "solicitante")!.renderizar!(solicitacao)}
+        {colunas.find((coluna) => coluna.id === "acoes")!.renderizar!(solicitacao)}
+      </>,
+    );
+    expect(screen.getByText("UE")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Detalhes da solicitação 0001" })).toHaveAttribute(
+      "href",
+      "/solicitacao_manutencao/visualizar/sol1",
+    );
+    expect(screen.queryByRole("link", { name: /Editar/ })).not.toBeInTheDocument();
+    const nome = "Analisar solicitação 0001";
+    if (habilitada) expect(screen.getByRole("link", { name: nome })).toBeInTheDocument();
+    else expect(screen.getByRole("button", { name: nome })).toBeDisabled();
+  },
+);
