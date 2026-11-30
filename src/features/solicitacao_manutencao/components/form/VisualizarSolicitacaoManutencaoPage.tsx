@@ -3,20 +3,21 @@
 import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import Link from "next/link";
-import { DadosSolicitacaoManutencao } from "./DadosSolicitacaoManutencao";
-import { InformacoesAdicionais } from "./InformacoesAdicionais";
-import { VisualizarServicosManutencao } from "./VisualizarServicosManutencao";
-import { InformacoesUE } from "./informacoes_ue/InformacoesUE";
+import { DetalhesSolicitacaoManutencao } from "./DetalhesSolicitacaoManutencao";
+import { HistoricoSolicitacaoManutencao } from "./HistoricoSolicitacaoManutencao";
 
 export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
+  const [historicoAberto, setHistoricoAberto] = useState(false);
+  const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["solicitacoes-manutencao", "detalhe", uuid],
     queryFn: () => buscarSolicitacaoManutencaoAction(uuid),
     refetchOnWindowFocus: false,
   });
-  const ue = data?.unidade_educacional;
   const podeEditar =
     !isError &&
     (data?.situacao === "necessidade_revisao_ue" || data?.situacao === "nao_enviado_dre");
@@ -29,6 +30,15 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" size="big-xxs">
             <Link href="/solicitacao_manutencao">Voltar</Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="big-lg"
+            className="w-[210px]"
+            onClick={() => setHistoricoAberto(true)}
+          >
+            Histórico da solicitação
           </Button>
           {hrefEditar ? (
             <Button asChild variant="default" size="big-md">
@@ -53,28 +63,19 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
         </div>
       )}
       {data && !isError && (
-        <>
-          <InformacoesUE
-            dados={{
-              codesc: ue?.codigo_eol,
-              tipoEscola: ue?.tipo_escola?.sigla,
-              dre: ue?.diretoria_regional?.nome_curto ?? ue?.diretoria_regional?.nome,
-              unidadeEducacional: ue?.nome,
-              subprefeitura: ue?.subprefeitura?.nome,
-              lote: ue?.lote?.nome,
-              cep: ue?.dados?.cep,
-              logradouro: ue?.dados?.logradouro,
-              numero: ue?.dados?.numero,
-              bairro: ue?.dados?.bairro,
-              cidade: ue?.dados?.municipio,
-              estado: ue?.dados?.uf,
-            }}
-          />
-          <DadosSolicitacaoManutencao valor={data.tipo_atendimento} somenteLeitura />
-          <VisualizarServicosManutencao servicos={data.servicos} hrefEditar={hrefEditar} />
-          <InformacoesAdicionais valor={data.informacoes_adicionais} somenteLeitura />
-        </>
+        <DetalhesSolicitacaoManutencao
+          solicitacao={data}
+          hrefEditar={hrefEditar}
+          exibirSituacao={
+            (perfil === "DRE" || perfil === "UE") && data.situacao === "aguardando_analise_dre"
+          }
+        />
       )}
+      <HistoricoSolicitacaoManutencao
+        uuid={uuid}
+        aberto={historicoAberto}
+        onAbertoChange={setHistoricoAberto}
+      />
     </div>
   );
 }

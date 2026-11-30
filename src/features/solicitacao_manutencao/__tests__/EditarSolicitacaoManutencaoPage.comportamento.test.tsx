@@ -20,6 +20,11 @@ const mocks = vi.hoisted(() => ({
   sucesso: vi.fn(),
   erro: vi.fn(),
   isPending: false,
+  perfil: "UE",
+}));
+vi.mock("@/stores/useUsuarioStore", () => ({
+  useUsuarioStore: (selector: (state: unknown) => unknown) =>
+    selector({ usuario: { perfil: { codigo: mocks.perfil } } }),
 }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => mocks.consulta }));
 vi.mock("@/components/shared/LoadingGlobal/LoadingGlobal", () => ({
@@ -32,6 +37,9 @@ vi.mock("@/components/ui/toast-custom", () => ({
 }));
 vi.mock("../hooks/useEditarSolicitacaoManutencao", () => ({
   useEditarSolicitacaoManutencao: () => ({ mutateAsync: mocks.editar, isPending: mocks.isPending }),
+}));
+vi.mock("../hooks/useExcluirSolicitacaoManutencao", () => ({
+  useExcluirSolicitacaoManutencao: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
   buscarSolicitacaoManutencaoAction: mocks.buscar,
@@ -70,11 +78,15 @@ beforeEach(() => {
   vi.clearAllMocks();
   useSolicitacaoManutencaoEnviadaStore.getState().fechar();
   mocks.isPending = false;
+  mocks.perfil = "UE";
   mocks.consulta.isPending = false;
   mocks.consulta.isError = false;
   mocks.consulta.data = {
     uuid: "sol1",
     situacao: "necessidade_revisao_ue",
+    username: "26755818011",
+    nome_usuario: "DRE ADMIN",
+    observacoes: "Deve alterar algo logo",
     tipo_atendimento: "comum",
     informacoes_adicionais: null,
     unidade_educacional: {
@@ -93,6 +105,46 @@ function modal() {
 function itens() {
   return vi.mocked(EditarServicosManutencao).mock.lastCall![0];
 }
+
+it("mostra a exclusão somente para a UE quando a solicitação não foi enviada à DRE", () => {
+  mocks.consulta.data.situacao = "nao_enviado_dre";
+  const { rerender } = render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(screen.getByRole("button", { name: "Excluir solicitação" })).toBeEnabled();
+  mocks.consulta.data.situacao = "necessidade_revisao_ue";
+  rerender(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(screen.queryByRole("button", { name: "Excluir solicitação" })).not.toBeInTheDocument();
+  mocks.consulta.data.situacao = "nao_enviado_dre";
+  mocks.perfil = "DRE";
+  rerender(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(screen.queryByRole("button", { name: "Excluir solicitação" })).not.toBeInTheDocument();
+});
+
+it("exibe a justificativa e o responsável da revisão para a UE", () => {
+  const { rerender } = render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(screen.getByText(/O usuário RF 26755818011 - DRE ADMIN apontou/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
+  expect(screen.getByRole("dialog", { name: "Necessidade de revisão" })).toHaveTextContent(
+    "Deve alterar algo logo",
+  );
+  fireEvent.click(screen.getAllByRole("button", { name: "Fechar" })[1]);
+  expect(screen.queryByRole("dialog", { name: "Necessidade de revisão" })).not.toBeInTheDocument();
+  mocks.consulta.data.situacao = "nao_enviado_dre";
+  rerender(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(screen.queryByRole("button", { name: "Clique aqui" })).not.toBeInTheDocument();
+  mocks.consulta.data.situacao = "necessidade_revisao_ue";
+  mocks.perfil = "DRE";
+  rerender(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(screen.queryByRole("button", { name: "Clique aqui" })).not.toBeInTheDocument();
+});
+
+it("informa quando o RF e o nome do responsável não estão disponíveis", () => {
+  mocks.consulta.data.username = null;
+  mocks.consulta.data.nome_usuario = " ";
+  render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(
+    screen.getByText(/O usuário RF não informado - Nome não informado apontou/),
+  ).toBeInTheDocument();
+});
 
 it("exibe falha na consulta e permite tentar novamente", () => {
   mocks.consulta.isError = true;

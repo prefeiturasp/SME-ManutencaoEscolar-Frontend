@@ -1,6 +1,9 @@
 import type { z } from "zod";
 import type { Opcao } from "@/components/types/opcao.types";
-import type { UnidadeEducacionalUsuario } from "@/features/login/types/login.types";
+import type {
+  DiretoriaRegional,
+  UnidadeEducacionalUsuario,
+} from "@/features/login/types/login.types";
 import type { servicoManutencaoSchema } from "../schemas/adicionarServicoManutencaoSchema";
 import type { dadosSolicitacaoManutencaoSchema } from "../schemas/dadosSolicitacaoManutencaoSchema";
 import type { solicitacaoManutencaoSchema } from "../schemas/solicitacaoManutencaoSchema";
@@ -26,6 +29,7 @@ export type DadosSolicitacaoManutencaoProps = Readonly<{
   onBlur?: () => void;
   erro?: string;
   className?: string;
+  situacao?: string;
 }>;
 
 export type InformacoesAdicionaisProps = Readonly<{
@@ -51,7 +55,8 @@ export type DadosInformacoesUE = {
 };
 
 export type InformacoesUEProps = Readonly<{
-  dados: Partial<DadosInformacoesUE>;
+  unidade?: UnidadeEducacionalUsuario | string | null;
+  diretoriaRegional?: DiretoriaRegional | string | null;
   className?: string;
 }>;
 
@@ -122,9 +127,20 @@ export type SolicitacaoManutencaoResumo = {
   uuid: string;
   codigo: string | number;
   tipo_atendimento: TipoAtendimento;
+  solicitante?: string;
   data_envio: string | null;
   fase: string;
   situacao: string;
+};
+
+export type HistoricoSituacaoSolicitacao = {
+  uuid: string;
+  situacao: string;
+  fase: string;
+  data_hora: string;
+  nome: string | null;
+  registro_funcional: string | null;
+  observacoes: string;
 };
 
 export type ServicoManutencaoDetalhe = {
@@ -141,6 +157,9 @@ export type ServicoManutencaoDetalhe = {
 export type SolicitacaoManutencaoDetalhe = SolicitacaoManutencaoResumo & {
   unidade_educacional: UnidadeEducacionalUsuario;
   informacoes_adicionais: string;
+  nome_usuario?: string | null;
+  username?: string | null;
+  observacoes?: string | null;
   servicos: ServicoManutencaoDetalhe[];
 };
 
@@ -181,6 +200,7 @@ export type SolicitacaoManutencaoListParams = Partial<
 
 export type SolicitacaoManutencaoFiltrosProps = Readonly<{
   ehGestorDre: boolean;
+  ehGestorSme?: boolean;
   values: SolicitacaoManutencaoFiltrosValues;
   onChange: <Campo extends keyof SolicitacaoManutencaoFiltrosValues>(
     campo: Campo,

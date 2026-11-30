@@ -48,13 +48,9 @@ vi.mock("../hooks/useSolicitacoesManutencao", () => ({
   useSolicitacoesManutencao: mocks.consultar,
 }));
 vi.mock("../components/list/EnviarSolicitacaoDreModal", () => ({
-  EnviarSolicitacaoDreModal: ({
-    uuid,
-    onFechar,
-  }: {
-    uuid: string;
-    onFechar: () => void;
-  }) => <button onClick={onFechar}>Fechar envio {uuid}</button>,
+  EnviarSolicitacaoDreModal: ({ uuid, onFechar }: { uuid: string; onFechar: () => void }) => (
+    <button onClick={onFechar}>Fechar envio {uuid}</button>
+  ),
 }));
 
 const solicitacao: SolicitacaoManutencaoResumo = {
@@ -509,7 +505,7 @@ function definirCargo(cargo: string, codigoPerfil = "DRE") {
   });
 }
 
-it.each([null, "UE", "DRE", "SME", "EMPRESA"])(
+it.each([null, "UE", "DRE", "EMPRESA"])(
   "mantém envio visível e habilita somente para UE, perfil atual: %s",
   (codigoPerfil) => {
     if (codigoPerfil) definirCargo("Mesmo cargo", codigoPerfil);
@@ -523,6 +519,22 @@ it.each([null, "UE", "DRE", "SME", "EMPRESA"])(
     const enviar = screen.getByRole("button", { name: `${rotuloEnviar} 0012345` });
     if (codigoPerfil === "UE") expect(enviar).toBeEnabled();
     else expect(enviar).toBeDisabled();
+  },
+);
+
+it.each([["DRE", "aguardando_analise_dre"]])(
+  "habilita análise para perfil %s e situação %s",
+  (perfil, situacao) => {
+    definirCargo("Gestor DRE", perfil);
+    mocks.consultar.mockReturnValue({
+      data: { count: 1, results: [{ ...solicitacao, situacao }] },
+      isLoading: false,
+      isError: false,
+    });
+    preparar();
+    const analisar = screen.getByRole("link", { name: "Analisar solicitação 0012345" });
+    expect(analisar).toHaveAttribute("href", "/solicitacao_manutencao/analisar/s1");
+    expect(screen.getByRole("button", { name: "Enviar para GME/SME 0012345" })).toBeDisabled();
   },
 );
 
@@ -543,7 +555,7 @@ it("abre e fecha o modal de envio para uma solicitação elegível de perfil UE"
   expect(screen.queryByRole("button", { name: "Fechar envio s1" })).not.toBeInTheDocument();
 });
 
-it.each([null, "UE", "SME", "EMPRESA", "dre"])(
+it.each([null, "UE", "EMPRESA"])(
   "não mostra nem consulta os catálogos exclusivos para perfil %s",
   (codigoPerfil) => {
     if (codigoPerfil) definirCargo("Gestor DRE", codigoPerfil);
@@ -579,6 +591,37 @@ it.each(["Gestor DRE ", "Diretor de Escola", "Administrador"])(
   },
 );
 
+it("inicia sem situação e aplica a situação escolhida pela DRE", async () => {
+  definirCargo("Gestor DRE");
+  const user = preparar();
+  expect(mocks.consultar).toHaveBeenLastCalledWith(
+    expect.objectContaining({ situacao: undefined }),
+  );
+  await escolher(user, "Fase", "Execução");
+  await escolher(user, "Situação", "Execução agendada");
+  await user.click(screen.getByRole("button", { name: "Buscar solicitação" }));
+  expect(mocks.consultar).toHaveBeenLastCalledWith(
+    expect.objectContaining({ fase: "execucao", situacao: "execucao_agendada" }),
+  );
+});
+
+it("envia as situações selecionadas pela DRE ao buscar e limpa o filtro", async () => {
+  definirCargo("Gestor DRE");
+  const user = preparar();
+  await escolher(user, "Situação", ["Não enviada para DRE", "Aguardando Analise DRE"]);
+  expect(mocks.consultar).toHaveBeenLastCalledWith(
+    expect.objectContaining({ situacao: undefined }),
+  );
+  await user.click(screen.getByRole("button", { name: "Buscar solicitação" }));
+  expect(mocks.consultar).toHaveBeenLastCalledWith(
+    expect.objectContaining({ situacao: "nao_enviado_dre,aguardando_analise_dre", page: 1 }),
+  );
+  await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
+  expect(mocks.consultar).toHaveBeenLastCalledWith(
+    expect.objectContaining({ situacao: undefined, page: 1 }),
+  );
+});
+
 it("aplica os filtros DRE somente na busca, preserva ao paginar e limpa todos", async () => {
   definirCargo("Gestor DRE ");
   const user = preparar();
@@ -596,6 +639,7 @@ it("aplica os filtros DRE somente na busca, preserva ao paginar e limpa todos", 
   );
   await user.click(screen.getByRole("button", { name: "Buscar solicitação" }));
   const filtros = {
+    situacao: undefined,
     solicitante: "ue,dre",
     servico: "s-pintura,s-hidraulica",
     unidade_educacional: "ue1",
@@ -610,6 +654,7 @@ it("aplica os filtros DRE somente na busca, preserva ao paginar e limpa todos", 
   await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
   expect(mocks.consultar).toHaveBeenLastCalledWith(
     expect.objectContaining({
+      situacao: undefined,
       solicitante: undefined,
       servico: undefined,
       unidade_educacional: undefined,
@@ -677,4 +722,35 @@ it("deixa de enviar filtros exclusivos quando o usuário muda para outro perfil"
   expect(mocks.consultar.mock.lastCall![0]).not.toHaveProperty("unidade_educacional");
   expect(mocks.consultar.mock.lastCall![0]).not.toHaveProperty("servidor_responsavel");
   expect(screen.getByText("Não há solicitações cadastradas")).toBeInTheDocument();
+});
+
+it("perfil GME/SME lista sem situação padrão, sem 'Nova solicitação' e sem filtro de unidade", async () => {
+  definirCargo("Gestor SME", "SME");
+  const user = preparar();
+  expect(mocks.consultar.mock.lastCall![0].situacao).toBeUndefined();
+  expect(screen.queryByRole("link", { name: /Nova solicitação/ })).not.toBeInTheDocument();
+  expect(screen.queryByText("Unidade Educacional")).not.toBeInTheDocument();
+  expect(screen.getByRole("columnheader", { name: "Solicitante" })).toBeInTheDocument();
+  await escolher(user, "Solicitante", "UE");
+  await escolher(user, "Serviço", "Pintura");
+  await user.click(screen.getByRole("button", { name: "Buscar solicitação" }));
+  expect(mocks.consultar).toHaveBeenLastCalledWith(
+    expect.objectContaining({ solicitante: "ue", servico: "s-pintura", page: 1 }),
+  );
+  expect(mocks.consultar.mock.lastCall![0]).not.toHaveProperty("unidade_educacional");
+});
+
+it("perfil GME/SME vazio não oferece cadastro e considera filtros de solicitante e serviço", async () => {
+  definirCargo("Gestor SME", "SME");
+  mocks.consultar.mockReturnValue({
+    data: { count: 0, results: [] },
+    isLoading: false,
+    isError: false,
+  });
+  const user = preparar();
+  expect(screen.getByText("Ainda não há solicitações enviadas para análise.")).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /Nova solicitação/ })).not.toBeInTheDocument();
+  await escolher(user, "Serviço", "Pintura");
+  await user.click(screen.getByRole("button", { name: "Buscar solicitação" }));
+  expect(screen.getByText("Não encontramos dados para esta busca")).toBeInTheDocument();
 });

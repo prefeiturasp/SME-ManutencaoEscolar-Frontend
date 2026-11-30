@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { VisualizarServicosManutencao } from "../components/form/VisualizarServicosManutencao";
 import { VisualizarSolicitacaoManutencaoPage } from "../components/form/VisualizarSolicitacaoManutencaoPage";
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
+import type { LoginUser } from "@/features/login/types/login.types";
 
 const buscar = vi.hoisted(() => vi.fn());
 vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
@@ -14,6 +16,9 @@ vi.mock("../hooks/useOpcoesSolicitacaoManutencao", () => ({
     data: [{ value: "comum", label: "Comum" }],
     isPending: false,
   }),
+}));
+vi.mock("../hooks/useHistoricoSolicitacaoManutencao", () => ({
+  useHistoricoSolicitacaoManutencao: () => ({ isPending: false, isError: false, data: [] }),
 }));
 vi.mock("@/features/servico/hooks/useOpcoesServicos", () => ({
   useOpcoesServicos: () => ({ data: [] }),
@@ -29,6 +34,27 @@ function preparar() {
 }
 
 describe("Detalhes da solicitação", () => {
+  it.each(["DRE", "UE"])(
+    "exibe a situação aguardando análise na visualização da %s",
+    async (perfil) => {
+      useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
+      buscar.mockResolvedValue({
+        uuid: "s1",
+        situacao: "aguardando_analise_dre",
+        fase: "solicitacao",
+        tipo_atendimento: "comum",
+        unidade_educacional: { nome: "Escola" },
+        informacoes_adicionais: "",
+        servicos: [],
+      });
+      try {
+        preparar();
+        expect(await screen.findByText("Aguardando análise da DRE")).toBeInTheDocument();
+      } finally {
+        useUsuarioStore.setState({ usuario: null });
+      }
+    },
+  );
   it.each([
     ["necessidade_revisao_ue", true],
     ["nao_enviado_dre", true],
@@ -157,6 +183,8 @@ describe("Detalhes da solicitação", () => {
       expect(campo).toHaveValue(inicial);
     }
     expect(modal.getByLabelText("Breve descrição do serviço")).toHaveValue("Parede danificada");
+    expect(modal.getByLabelText("Breve descrição do serviço")).toHaveAttribute("readonly");
+    expect(modal.getByLabelText("Breve descrição do serviço")).toBeEnabled();
     expect(modal.getByRole("img")).toHaveAttribute("src", "https://example.com/foto.jpg");
     expect(modal.getByRole("button", { name: "Anexo anterior" })).toBeDisabled();
     await user.click(modal.getByRole("button", { name: "Próximo anexo" }));
@@ -208,5 +236,22 @@ describe("Detalhes da solicitação", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(await screen.findByText("Escola recuperada")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
+
+describe("Histórico da solicitação", () => {
+  it("abre o painel pelo botão do cabeçalho", async () => {
+    buscar.mockResolvedValue({
+      uuid: "s1",
+      situacao: "aguardando_analise_dre",
+      tipo_atendimento: "comum",
+      unidade_educacional: { nome: "Escola" },
+      informacoes_adicionais: "",
+      servicos: [],
+    });
+    preparar();
+    await screen.findByText("Escola");
+    await userEvent.click(screen.getByRole("button", { name: "Histórico da solicitação" }));
+    expect(await screen.findByText(/Confira o histórico de movimentações/)).toBeInTheDocument();
   });
 });
