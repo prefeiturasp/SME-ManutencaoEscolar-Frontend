@@ -3,6 +3,7 @@ import type { Key, ReactNode } from "react";
 export type ColunaTabela<T> = {
   id: string;
   titulo?: string;
+  cabecalho?: ReactNode;
   tituloAcessivel?: string;
   classNameCabecalho?: string;
   classNameCelula?: string | ((item: T) => string);

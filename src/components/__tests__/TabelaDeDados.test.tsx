@@ -256,3 +256,24 @@ describe("TabelaDeDados", () => {
     expect(screen.queryByText("Elétrica")).not.toBeInTheDocument();
   });
 });
+
+describe("TabelaDeDados com cabeçalho personalizado", () => {
+  it("renderiza o conteúdo de `cabecalho` no lugar do título", () => {
+    render(
+      <TabelaDeDados
+        dados={[{ id: 1 }]}
+        obterChave={(item) => item.id}
+        colunas={[
+          {
+            id: "selecao",
+            cabecalho: <input type="checkbox" aria-label="Selecionar todas" />,
+            tituloAcessivel: "Seleção",
+            renderizar: () => "linha",
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("checkbox", { name: "Selecionar todas" })).toBeInTheDocument();
+  });
+});

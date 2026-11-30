@@ -23,7 +23,8 @@ export function TabelaDeDados<T>({
                 scope="col"
                 className={cn("border-b border-gray-light px-2 py-4", coluna.classNameCabecalho)}
               >
-                {coluna.titulo ?? <span className="sr-only">{coluna.tituloAcessivel}</span>}
+                {coluna.cabecalho ??
+                  coluna.titulo ?? <span className="sr-only">{coluna.tituloAcessivel}</span>}
               </th>
             ))}
           </tr>

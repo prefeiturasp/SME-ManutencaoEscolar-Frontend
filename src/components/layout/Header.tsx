@@ -3,7 +3,7 @@
 import Image from "next/image";
 
 import logo from "@/assets/images/logo.png";
-import { BellIcon } from "@/components/icons/BellIcon";
+import { BotaoNotificacoes } from "@/features/notificacoes/components/BotaoNotificacoes";
 import { PowerIcon } from "@/components/icons/PowerIcon";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { useRouter } from "next/navigation";
@@ -74,22 +74,7 @@ export function PageHeader({ abrirSidebar }: PageHeaderProps) {
           </p>
         </div>
 
-        {/* Notificações */}
-        <button
-          type="button"
-          className="flex h-full min-w-15.5 flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-600 mr-4 cursor-pointer mr-8"
-          aria-label="Abrir notificações"
-        >
-          <span className="relative">
-            <BellIcon className="size-7 fill-blue-800 text-blue-800" />
-
-            {/* <span className="absolute -right-1.5 -top-1.25 flex size-3.5 items-center justify-center rounded-full bg-red-600 text-[8px] font-bold leading-none text-white">
-              23
-            </span> */}
-          </span>
-
-          <span className="text-[14px] leading-none">Notificações</span>
-        </button>
+        <BotaoNotificacoes />
 
         {/* Sair */}
         <button
