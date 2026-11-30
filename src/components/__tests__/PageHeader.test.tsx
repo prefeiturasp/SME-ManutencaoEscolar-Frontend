@@ -69,6 +69,10 @@ vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ removeQueries: removeQueriesMock }),
 }));
 
+vi.mock("@/features/notificacoes/hooks/useNotificacoes", () => ({
+  useQuantidadeNotificacoesNaoLidas: () => ({ data: { quantidade: 3 } }),
+}));
+
 vi.mock("@/features/login/hooks/logout", () => ({
   logout: logoutMock,
 }));
@@ -155,10 +159,15 @@ describe("PageHeader", () => {
     ).toBeInTheDocument();
   });
 
-  it("deve exibir a quantidade de notificações", () => {
+  it("deve exibir a quantidade de notificações não lidas e abrir a lista", async () => {
     render(<PageHeader abrirSidebar={false} />);
 
     expect(screen.getByText("Notificações")).toBeInTheDocument();
+    expect(screen.getByTestId("quantidade-notificacoes")).toHaveTextContent("3");
+
+    await userEvent.click(screen.getByRole("button", { name: /abrir notificações/i }));
+
+    expect(pushMock).toHaveBeenCalledWith("/notificacoes");
   });
 
   it("deve aplicar left-[250px] quando a sidebar estiver aberta", () => {

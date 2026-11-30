@@ -15,6 +15,9 @@ vi.mock("../hooks/useOpcoesSolicitacaoManutencao", () => ({
     isPending: false,
   }),
 }));
+vi.mock("../hooks/useHistoricoSolicitacaoManutencao", () => ({
+  useHistoricoSolicitacaoManutencao: () => ({ isPending: false, isError: false, data: [] }),
+}));
 vi.mock("@/features/servico/hooks/useOpcoesServicos", () => ({
   useOpcoesServicos: () => ({ data: [] }),
 }));
@@ -210,5 +213,22 @@ describe("Detalhes da solicitação", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(await screen.findByText("Escola recuperada")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
+
+describe("Histórico da solicitação", () => {
+  it("abre o painel pelo botão do cabeçalho", async () => {
+    buscar.mockResolvedValue({
+      uuid: "s1",
+      situacao: "aguardando_analise_dre",
+      tipo_atendimento: "comum",
+      unidade_educacional: { nome: "Escola" },
+      informacoes_adicionais: "",
+      servicos: [],
+    });
+    preparar();
+    await screen.findByText("Escola");
+    await userEvent.click(screen.getByRole("button", { name: "Histórico da solicitação" }));
+    expect(await screen.findByText(/Confira o histórico de movimentações/)).toBeInTheDocument();
   });
 });

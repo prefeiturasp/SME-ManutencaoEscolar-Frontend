@@ -4,10 +4,13 @@ import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import Link from "next/link";
 import { DetalhesSolicitacaoManutencao } from "./DetalhesSolicitacaoManutencao";
+import { HistoricoSolicitacaoManutencao } from "./HistoricoSolicitacaoManutencao";
 
 export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
+  const [historicoAberto, setHistoricoAberto] = useState(false);
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["solicitacoes-manutencao", "detalhe", uuid],
     queryFn: () => buscarSolicitacaoManutencaoAction(uuid),
@@ -25,6 +28,15 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" size="big-xxs">
             <Link href="/solicitacao_manutencao">Voltar</Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="big-lg"
+            className="w-[210px]"
+            onClick={() => setHistoricoAberto(true)}
+          >
+            Histórico da solicitação
           </Button>
           {hrefEditar ? (
             <Button asChild variant="default" size="big-md">
@@ -51,6 +63,11 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
       {data && !isError && (
         <DetalhesSolicitacaoManutencao solicitacao={data} hrefEditar={hrefEditar} />
       )}
+      <HistoricoSolicitacaoManutencao
+        uuid={uuid}
+        aberto={historicoAberto}
+        onAbertoChange={setHistoricoAberto}
+      />
     </div>
   );
 }
