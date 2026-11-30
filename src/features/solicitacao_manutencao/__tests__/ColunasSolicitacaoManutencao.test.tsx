@@ -30,7 +30,7 @@ it.each([
     );
     const nome = `${ehGestorDre ? "Enviar para GME/SME" : "Enviar para DRE"} 0001`;
     if (permitido) {
-      expect(screen.getByRole("link", { name: nome })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: "Editar solicitação 0001" })).toHaveAttribute(
         "href",
         "/solicitacao_manutencao/analisar/sol1",
       );
@@ -39,8 +39,9 @@ it.each([
         "/solicitacao_manutencao/visualizar/sol1",
       );
     } else {
-      expect(screen.getByRole("button", { name: nome })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Editar solicitação 0001" })).toBeDisabled();
     }
+    expect(screen.getByRole("button", { name: nome })).toBeDisabled();
   },
 );
 
