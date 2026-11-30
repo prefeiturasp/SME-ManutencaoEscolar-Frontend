@@ -125,9 +125,12 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
       classNameCelula: "w-px border-l whitespace-nowrap",
       renderizar: (solicitacao) => {
         if (opcoes.ehGestorSme) return renderizarAcoesSme(solicitacao);
+        const podeAnalisar =
+          opcoes.ehGestorDre && solicitacao.situacao === "aguardando_analise_dre";
         const podeEditar =
-          solicitacao.situacao === "necessidade_revisao_ue" ||
-          solicitacao.situacao === "nao_enviado_dre";
+          !opcoes.ehGestorDre &&
+          (solicitacao.situacao === "necessidade_revisao_ue" ||
+            solicitacao.situacao === "nao_enviado_dre");
         return (
           <div className="flex w-max gap-2">
             <Tooltip>
@@ -145,10 +148,14 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
-                {podeEditar ? (
+                {podeEditar || podeAnalisar ? (
                   <Button asChild variant="outline" size="icon">
                     <Link
-                      href={`/solicitacao_manutencao/${solicitacao.uuid}/editar`}
+                      href={
+                        podeAnalisar
+                          ? `/solicitacao_manutencao/analisar/${solicitacao.uuid}`
+                          : `/solicitacao_manutencao/${solicitacao.uuid}/editar`
+                      }
                       aria-label={`Editar solicitação ${solicitacao.codigo}`}
                     >
                       <Pencil className="size-4" />
@@ -172,28 +179,21 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="inline-flex">
-                  {opcoes.ehGestorDre && solicitacao.situacao === "aguardando_analise_dre" ? (
-                    <Button asChild variant="outline" size="icon">
-                      <Link
-                        href={`/solicitacao_manutencao/analisar/${solicitacao.uuid}`}
-                        aria-label={`${rotuloEnviar} ${solicitacao.codigo}`}
-                      >
-                        <Send className="size-4" />
-                      </Link>
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      aria-label={`${rotuloEnviar} ${solicitacao.codigo}`}
-                      disabled={!opcoes.onEnviar || solicitacao.situacao !== "nao_enviado_dre"}
-                      onClick={() => opcoes.onEnviar?.(solicitacao)}
-                      className="disabled:pointer-events-auto disabled:cursor-not-allowed"
-                    >
-                      <Send className="size-4" />
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={`${rotuloEnviar} ${solicitacao.codigo}`}
+                    disabled={
+                      opcoes.ehGestorDre ||
+                      !opcoes.onEnviar ||
+                      solicitacao.situacao !== "nao_enviado_dre"
+                    }
+                    onClick={() => opcoes.onEnviar?.(solicitacao)}
+                    className="disabled:pointer-events-auto disabled:cursor-not-allowed"
+                  >
+                    <Send className="size-4" />
+                  </Button>
                 </span>
               </TooltipTrigger>
               <TooltipContent>{rotuloEnviar}</TooltipContent>
