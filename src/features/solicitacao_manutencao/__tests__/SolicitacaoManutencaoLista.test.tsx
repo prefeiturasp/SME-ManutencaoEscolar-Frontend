@@ -523,7 +523,7 @@ it.each([null, "UE", "DRE", "EMPRESA"])(
 );
 
 it.each([["DRE", "aguardando_analise_dre"]])(
-  "habilita Enviar para GME/SME para perfil %s e situação %s",
+  "habilita análise para perfil %s e situação %s",
   (perfil, situacao) => {
     definirCargo("Gestor DRE", perfil);
     mocks.consultar.mockReturnValue({
@@ -532,10 +532,9 @@ it.each([["DRE", "aguardando_analise_dre"]])(
       isError: false,
     });
     preparar();
-    const enviar = screen.getByRole("link", { name: "Enviar para GME/SME 0012345" });
-    expect(enviar).toHaveAttribute("href", "/solicitacao_manutencao/analisar/s1");
-    expect(enviar).not.toHaveAttribute("disabled");
-    expect(enviar).not.toHaveAttribute("aria-disabled", "true");
+    const analisar = screen.getByRole("link", { name: "Analisar solicitação 0012345" });
+    expect(analisar).toHaveAttribute("href", "/solicitacao_manutencao/analisar/s1");
+    expect(screen.getByRole("button", { name: "Enviar para GME/SME 0012345" })).toBeDisabled();
   },
 );
 
