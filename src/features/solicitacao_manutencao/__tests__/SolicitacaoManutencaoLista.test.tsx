@@ -56,7 +56,6 @@ vi.mock("../components/list/EnviarSolicitacaoDreModal", () => ({
 const solicitacao: SolicitacaoManutencaoResumo = {
   uuid: "s1",
   codigo: "0012345",
-  solicitante: "UE",
   tipo_atendimento: "urgente",
   data_envio: "2026-07-21T10:00:00-03:00",
   fase: "execucao",
@@ -524,7 +523,7 @@ it.each([null, "UE", "DRE", "EMPRESA"])(
 );
 
 it.each([["DRE", "aguardando_analise_dre"]])(
-  "permite analisar pelo botão de edição para perfil %s e situação %s",
+  "habilita Enviar para GME/SME para perfil %s e situação %s",
   (perfil, situacao) => {
     definirCargo("Gestor DRE", perfil);
     mocks.consultar.mockReturnValue({
@@ -533,9 +532,10 @@ it.each([["DRE", "aguardando_analise_dre"]])(
       isError: false,
     });
     preparar();
-    const editar = screen.getByRole("link", { name: "Analisar solicitação 0012345" });
-    expect(editar).toHaveAttribute("href", "/solicitacao_manutencao/analisar/s1");
-    expect(screen.getByRole("button", { name: "Enviar para GME/SME 0012345" })).toBeDisabled();
+    const enviar = screen.getByRole("link", { name: "Enviar para GME/SME 0012345" });
+    expect(enviar).toHaveAttribute("href", "/solicitacao_manutencao/analisar/s1");
+    expect(enviar).not.toHaveAttribute("disabled");
+    expect(enviar).not.toHaveAttribute("aria-disabled", "true");
   },
 );
 

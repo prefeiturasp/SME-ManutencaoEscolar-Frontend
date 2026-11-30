@@ -2,11 +2,6 @@ import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { criarColunasSolicitacaoManutencao } from "../components/list/ColunasSolicitacaoManutencao";
 
-it.each([[true], [false]])("exibe a coluna solicitante apenas para DRE: %s", (ehGestorDre) => {
-  const colunas = criarColunasSolicitacaoManutencao({ fases: [], situacoes: [], tipos: [], ehGestorDre });
-  expect(colunas.some((coluna) => coluna.id === "solicitante")).toBe(ehGestorDre);
-});
-
 it.each([
   [true, "aguardando_analise_dre", true],
   [true, "nao_enviado_dre", false],
@@ -26,7 +21,6 @@ it.each([
         {colunas.find((coluna) => coluna.id === "acoes")!.renderizar!({
           uuid: "sol1",
           codigo: "0001",
-          solicitante: "UE",
           situacao,
           fase: "solicitacao",
           tipo_atendimento: "comum",
@@ -36,7 +30,7 @@ it.each([
     );
     const nome = `${ehGestorDre ? "Enviar para GME/SME" : "Enviar para DRE"} 0001`;
     if (permitido) {
-      expect(screen.getByRole("link", { name: "Analisar solicitação 0001" })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: nome })).toHaveAttribute(
         "href",
         "/solicitacao_manutencao/analisar/sol1",
       );
@@ -45,9 +39,8 @@ it.each([
         "/solicitacao_manutencao/visualizar/sol1",
       );
     } else {
-      expect(screen.getByRole("button", { name: "Editar solicitação 0001" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: nome })).toBeDisabled();
     }
-    expect(screen.getByRole("button", { name: nome })).toBeDisabled();
   },
 );
 
@@ -61,7 +54,6 @@ it.each(["necessidade_revisao_ue", "nao_enviado_dre"])(
         {acoes.renderizar!({
           uuid: "sol1",
           codigo: "0001",
-          solicitante: "UE",
           situacao,
           fase: "solicitacao",
           tipo_atendimento: "comum",
