@@ -38,6 +38,9 @@ vi.mock("@/components/ui/toast-custom", () => ({
 vi.mock("../hooks/useEditarSolicitacaoManutencao", () => ({
   useEditarSolicitacaoManutencao: () => ({ mutateAsync: mocks.editar, isPending: mocks.isPending }),
 }));
+vi.mock("../hooks/useExcluirSolicitacaoManutencao", () => ({
+  useExcluirSolicitacaoManutencao: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
 vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
   buscarSolicitacaoManutencaoAction: mocks.buscar,
 }));
@@ -102,6 +105,19 @@ function modal() {
 function itens() {
   return vi.mocked(EditarServicosManutencao).mock.lastCall![0];
 }
+
+it("mostra a exclusão somente para a UE quando a solicitação não foi enviada à DRE", () => {
+  mocks.consulta.data.situacao = "nao_enviado_dre";
+  const { rerender } = render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(screen.getByRole("button", { name: "Excluir solicitação" })).toBeEnabled();
+  mocks.consulta.data.situacao = "necessidade_revisao_ue";
+  rerender(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(screen.queryByRole("button", { name: "Excluir solicitação" })).not.toBeInTheDocument();
+  mocks.consulta.data.situacao = "nao_enviado_dre";
+  mocks.perfil = "DRE";
+  rerender(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(screen.queryByRole("button", { name: "Excluir solicitação" })).not.toBeInTheDocument();
+});
 
 it("exibe a justificativa e o responsável da revisão para a UE", () => {
   const { rerender } = render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);

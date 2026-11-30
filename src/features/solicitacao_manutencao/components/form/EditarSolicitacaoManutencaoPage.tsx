@@ -21,6 +21,7 @@ import { useRef, useState } from "react";
 import { ConfirmarSolicitacaoManutencaoModal } from "./ConfirmarSolicitacaoManutencaoModal";
 import { DadosSolicitacaoManutencao } from "./DadosSolicitacaoManutencao";
 import { EditarServicosManutencao, type ServicoEmEdicao } from "./EditarServicosManutencao";
+import { ExcluirSolicitacaoManutencaoModal } from "./ExcluirSolicitacaoManutencaoModal";
 import { InformacoesAdicionais } from "./InformacoesAdicionais";
 import { InformacoesUE } from "./informacoes_ue/InformacoesUE";
 import { JustificativaRevisaoModal } from "./JustificativaRevisaoModal";
@@ -164,6 +165,9 @@ function FormularioEdicao({
           <Button asChild variant="outline">
             <Link href={`/solicitacao_manutencao/`}>Cancelar</Link>
           </Button>
+          {ehUe && solicitacao.situacao === "nao_enviado_dre" && (
+            <ExcluirSolicitacaoManutencaoModal uuid={solicitacao.uuid} />
+          )}
           <Button
             type="submit"
             disabled={botaoDesabilitado}
