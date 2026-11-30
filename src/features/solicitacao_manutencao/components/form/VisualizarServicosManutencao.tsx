@@ -6,11 +6,11 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { SolicitacaoManutencaoDetalhe } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { Download, Pencil, Search, X } from "lucide-react";
 import Link from "next/link";
 import { Dialog } from "radix-ui";
 import { useId, useState } from "react";
-import { useUsuarioStore } from "@/stores/useUsuarioStore";
 
 type Servico = SolicitacaoManutencaoDetalhe["servicos"][number];
 
@@ -32,11 +32,7 @@ export function VisualizarServicosManutencao({
       <section aria-label="Serviços de manutenção" className="space-y-4 p-2 text-gray">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold">Serviços de manutenção</h2>
-          <p className="text-sm">
-            {ehDre
-              ? "Os serviços que precisam ser executados."
-              : "Adicione o serviço que precisa ser executado."}
-          </p>
+          <p className="text-sm">Adicione o serviço que precisa ser executado.</p>
         </div>
         {servicos.length === 0 ? (
           <p className="text-sm">Nenhum serviço foi adicionado.</p>
@@ -81,15 +77,11 @@ export function VisualizarServicosManutencao({
                       <Button
                         type="button"
                         variant="outline"
-                        size={ehDre ? "default" : "icon"}
-                        aria-label={
-                          ehDre
-                            ? `Exibir detalhes do serviço de ${servico.local_reparo}`
-                            : `Visualizar serviço de ${servico.local_reparo}`
-                        }
+                        size="icon"
+                        aria-label={`Visualizar serviço de ${servico.local_reparo}`}
                         onClick={() => setSelecionado(servico)}
                       >
-                        {ehDre ? "Exibir detalhes" : <Search className="size-4" />}
+                        <Search className="size-4" />
                       </Button>
                     </td>
                   </tr>

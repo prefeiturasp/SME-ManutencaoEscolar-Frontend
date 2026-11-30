@@ -1,6 +1,7 @@
 import type { SolicitacaoManutencaoDetalhe } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 import { DadosSolicitacaoManutencao } from "./DadosSolicitacaoManutencao";
 import { InformacoesAdicionais } from "./InformacoesAdicionais";
+import { FasesSolicitacaoManutencao } from "./FasesSolicitacaoManutencao";
 import { VisualizarServicosManutencao } from "./VisualizarServicosManutencao";
 import { InformacoesUE } from "./informacoes_ue/InformacoesUE";
 
@@ -16,9 +17,14 @@ export function DetalhesSolicitacaoManutencao({
   return (
     <>
       <InformacoesUE unidade={solicitacao.unidade_educacional} />
+      <FasesSolicitacaoManutencao fase={solicitacao.fase} />
       <DadosSolicitacaoManutencao
         valor={solicitacao.tipo_atendimento}
-        situacao={exibirSituacao ? solicitacao.situacao : undefined}
+        situacao={
+          exibirSituacao || solicitacao.situacao === "nao_enviado_dre"
+            ? solicitacao.situacao
+            : undefined
+        }
         somenteLeitura
       />
       <VisualizarServicosManutencao servicos={solicitacao.servicos} hrefEditar={hrefEditar} />
