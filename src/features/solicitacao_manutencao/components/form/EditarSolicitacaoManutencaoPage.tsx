@@ -21,7 +21,9 @@ import { useRef, useState } from "react";
 import { ConfirmarSolicitacaoManutencaoModal } from "./ConfirmarSolicitacaoManutencaoModal";
 import { DadosSolicitacaoManutencao } from "./DadosSolicitacaoManutencao";
 import { EditarServicosManutencao, type ServicoEmEdicao } from "./EditarServicosManutencao";
+import { ExcluirSolicitacaoManutencaoModal } from "./ExcluirSolicitacaoManutencaoModal";
 import { InformacoesAdicionais } from "./InformacoesAdicionais";
+import { FasesSolicitacaoManutencao } from "./FasesSolicitacaoManutencao";
 import { InformacoesUE } from "./informacoes_ue/InformacoesUE";
 import { JustificativaRevisaoModal } from "./JustificativaRevisaoModal";
 
@@ -164,6 +166,9 @@ function FormularioEdicao({
           <Button asChild variant="outline">
             <Link href={`/solicitacao_manutencao/`}>Cancelar</Link>
           </Button>
+          {ehUe && solicitacao.situacao === "nao_enviado_dre" && (
+            <ExcluirSolicitacaoManutencaoModal uuid={solicitacao.uuid} />
+          )}
           <Button
             type="submit"
             disabled={botaoDesabilitado}
@@ -202,7 +207,12 @@ function FormularioEdicao({
         </div>
       )}
       <InformacoesUE unidade={ue} />
-      <DadosSolicitacaoManutencao valor={tipo} onChange={setTipo} />
+      <FasesSolicitacaoManutencao fase={solicitacao.fase} />
+      <DadosSolicitacaoManutencao
+        valor={tipo}
+        onChange={setTipo}
+        situacao={solicitacao.situacao === "nao_enviado_dre" ? solicitacao.situacao : undefined}
+      />
       <EditarServicosManutencao valor={servicos} onChange={setServicos} />
       {servicos.length === 0 && <FormError message="Adicione pelo menos um serviço." />}
       <InformacoesAdicionais valor={informacoes} onChange={setInformacoes} />

@@ -10,6 +10,7 @@ import { toastErro, toastSucesso } from "@/components/ui/toast-custom";
 
 type ExcluirEntidadeModalProps = Readonly<{
   titulo: string;
+  descricao?: string;
   textoBotao: string;
   mensagemSucesso: string;
   mensagemErro: string;
@@ -33,6 +34,7 @@ function obterStatus(valor: unknown): number | undefined {
 
 export function ExcluirEntidadeModal({
   titulo,
+  descricao = "A ação não poderá ser desfeita. Tem certeza que deseja continuar?",
   textoBotao,
   mensagemSucesso,
   mensagemErro,
@@ -91,7 +93,7 @@ export function ExcluirEntidadeModal({
         open={modalAberto}
         loading={loading}
         title={titulo}
-        description="A ação não poderá ser desfeita. Tem certeza que deseja continuar?"
+        description={descricao}
         confirmLabel={textoBotao}
         onConfirm={confirmarExclusao}
         onOpenChange={setModalAberto}

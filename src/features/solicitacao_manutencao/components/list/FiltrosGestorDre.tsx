@@ -65,7 +65,7 @@ export function FiltroUnidadeEducacionalGestorDre({
       label: unidade.nome || unidade.codigo_eol,
     })) ?? [];
   return (
-    <div className="space-y-1 md:col-span-2">
+    <div className="space-y-1 md:col-span-3">
       <Label htmlFor="unidade-solicitacao">Unidade Educacional</Label>
       <FiltroComboBoxField
         id="unidade-solicitacao"

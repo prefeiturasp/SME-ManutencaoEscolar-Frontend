@@ -10,5 +10,6 @@ export function useSolicitacoesManutencao(params: SolicitacaoManutencaoListParam
     queryFn: () => listarSolicitacoesManutencaoAction(params),
     placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
+    refetchInterval: 30_000,
   });
 }
