@@ -18,7 +18,7 @@ export function useLogin() {
 
       definirUsuario(resultado.user);
 
-      window.location.replace("/");
+      globalThis.location.replace("/");
     },
 
     onError: (error) => {
