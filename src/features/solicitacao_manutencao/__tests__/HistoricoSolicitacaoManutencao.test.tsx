@@ -49,7 +49,7 @@ describe("HistoricoSolicitacaoManutencao", () => {
     expect(screen.getByText("Fase: Solicitação")).toBeInTheDocument();
     expect(screen.getByText("20/11/2026")).toBeInTheDocument();
     expect(screen.getByText("14:30h")).toBeInTheDocument();
-    expect(screen.getByText("Maria [123]")).toBeInTheDocument();
+    expect(screen.getByText("Maria - 123")).toBeInTheDocument();
     expect(screen.getByText("Ajustar fotos")).toBeInTheDocument();
   });
 
