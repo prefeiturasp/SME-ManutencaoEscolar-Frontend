@@ -11,10 +11,10 @@ export function TabelaDeDados<T>({
 }: Readonly<DataTableProps<T>>) {
   return (
     <div
-      className="overflow-hidden rounded-lg border border-b-0 border-gray-light"
+      className="w-full min-w-0 overflow-x-auto rounded-lg border border-b-0 border-gray-light"
       aria-busy={atualizando}
     >
-      <table className="w-full border-collapse text-sm text-gray">
+      <table className="w-full min-w-max border-collapse text-sm text-gray">
         <thead className="border-b bg-white-smoke">
           <tr>
             {colunas.map((coluna) => (
@@ -23,8 +23,9 @@ export function TabelaDeDados<T>({
                 scope="col"
                 className={cn("border-b border-gray-light px-2 py-4", coluna.classNameCabecalho)}
               >
-                {coluna.cabecalho ??
-                  coluna.titulo ?? <span className="sr-only">{coluna.tituloAcessivel}</span>}
+                {coluna.cabecalho ?? coluna.titulo ?? (
+                  <span className="sr-only">{coluna.tituloAcessivel}</span>
+                )}
               </th>
             ))}
           </tr>
