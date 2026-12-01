@@ -2,6 +2,7 @@
 
 import axios from "axios";
 
+import { otimizarImagem } from "@/actions/arquivos/otimizar-imagem";
 import { requisicaoAutenticada } from "@/actions/http/requisicao-autenticada";
 import { obterMensagemErro } from "@/utils/erro";
 import type {
@@ -31,7 +32,8 @@ async function criarSolicitacao(
   payload.append("tipo_atendimento", dados.tipo_atendimento);
   payload.append("informacoes_adicionais", dados.informacoes_adicionais ?? "");
 
-  dados.servicos.forEach((servico, indice) => {
+  // dados.servicos.forEach((servico, indice) => {
+  for (const [indice, servico] of dados.servicos.entries()) {
     const prefixo = `servicos[${indice}]`;
     if (servico.servico === "outros") {
       payload.append(`${prefixo}servico_especifico`, servico.servico_especifico ?? "");
@@ -40,11 +42,13 @@ async function criarSolicitacao(
     }
     payload.append(`${prefixo}local_reparo`, servico.local_reparo);
     payload.append(`${prefixo}descricao`, servico.descricao);
-    servico.arquivos.forEach((arquivo, indiceArquivo) => {
-      const anexo = arquivo.arquivo[0];
+    for (const [indiceArquivo, arquivo] of servico.arquivos.entries()) {
+      const anexo = await otimizarImagem(arquivo.arquivo[0]);
       payload.append(`${prefixo}arquivos[${indiceArquivo}]arquivo`, anexo, anexo.name);
-    });
-  });
+    }
+    //});
+  }
+  //});
 
   try {
     const url = enviar
