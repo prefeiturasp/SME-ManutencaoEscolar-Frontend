@@ -36,7 +36,7 @@ function obterRotulo(valor: string, opcoes: readonly { value: string; label: str
 function formatarUsuario(registro: HistoricoSituacaoSolicitacao) {
   if (!registro.nome) return "—";
   return registro.registro_funcional
-    ? `${registro.nome} [${registro.registro_funcional}]`
+    ? `${registro.nome} - ${registro.registro_funcional}`
     : registro.nome;
 }
 
