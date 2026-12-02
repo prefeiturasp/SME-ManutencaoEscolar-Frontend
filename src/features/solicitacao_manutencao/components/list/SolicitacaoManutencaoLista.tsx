@@ -15,10 +15,12 @@ import type {
 } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { criarColunasSolicitacaoManutencao } from "./ColunasSolicitacaoManutencao";
 import { SolicitacaoManutencaoFiltros } from "./SolicitacaoManutencaoFiltros";
 import { EnviarSolicitacaoDreModal } from "./EnviarSolicitacaoDreModal";
+import { SelecionarSolicitanteModal } from "./SelecionarSolicitanteModal";
 
 const FILTROS_INICIAIS: SolicitacaoManutencaoFiltrosValues = {
   codigo: "",
@@ -35,6 +37,7 @@ const FILTROS_INICIAIS: SolicitacaoManutencaoFiltrosValues = {
 const ROTA_CADASTRO = "/solicitacao_manutencao/nova-solicitacao";
 
 export function SolicitacaoManutencaoLista() {
+  const [selecionarSolicitante, setSelecionarSolicitante] = useState(false);
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
   const ehGestorDre = perfil === "DRE";
   const ehGestorSme = perfil === "SME";
@@ -126,19 +129,31 @@ export function SolicitacaoManutencaoLista() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-xl font-semibold text-gray">Solicitações de manutenção</h1>
-        {!ehGestorSme && (
-          <Button asChild variant="default" size="big-lg">
-            <Link href={ROTA_CADASTRO} className="flex items-center gap-2">
-              <PlusIcon />
-              Nova solicitação
-            </Link>
+        {ehGestorDre ? (
+          <Button
+            type="button"
+            variant="default"
+            size="big-lg"
+            onClick={() => setSelecionarSolicitante(true)}
+          >
+            <PlusIcon /> Nova solicitação
           </Button>
+        ) : (
+          !ehGestorSme && (
+            <Button asChild variant="default" size="big-lg">
+              <Link href={ROTA_CADASTRO} className="flex items-center gap-2">
+                <PlusIcon />
+                Nova solicitação
+              </Link>
+            </Button>
+          )
         )}
       </div>
       <Card className="gap-4 p-6">
         <SolicitacaoManutencaoFiltros
           ehGestorDre={ehGestorDre}
           ehGestorSme={ehGestorSme}
+          habilitarConsultaUnidades={!isLoading}
           values={filtros}
           onChange={(campo, valor) => setFiltros((atuais) => ({ ...atuais, [campo]: valor }))}
           onSearch={buscar}
@@ -160,16 +175,27 @@ export function SolicitacaoManutencaoLista() {
           {!isLoading &&
             !isError &&
             (total === 0 ? (
-              <ListaVazio
-                titulo={
-                  possuiFiltros
-                    ? "Não encontramos dados para esta busca"
-                    : "Não há solicitações cadastradas"
-                }
-                descricao={descricaoListaVazia}
-                textoBotao={possuiFiltros || ehGestorSme ? "" : "Nova solicitação"}
-                href={ROTA_CADASTRO}
-              />
+              <div className="text-center">
+                <ListaVazio
+                  titulo={
+                    possuiFiltros
+                      ? "Não encontramos dados para esta busca"
+                      : "Não há solicitações cadastradas"
+                  }
+                  descricao={descricaoListaVazia}
+                  textoBotao={possuiFiltros || ehGestorSme || ehGestorDre ? "" : "Nova solicitação"}
+                  href={ROTA_CADASTRO}
+                />
+                {!possuiFiltros && ehGestorDre && (
+                  <Button
+                    type="button"
+                    className="mt-4"
+                    onClick={() => setSelecionarSolicitante(true)}
+                  >
+                    <PlusIcon /> Nova solicitação
+                  </Button>
+                )}
+              </div>
             ) : (
               <>
                 <div className="overflow-x-auto">
@@ -196,6 +222,9 @@ export function SolicitacaoManutencaoLista() {
             ))}
         </CardContent>
       </Card>
+      {selecionarSolicitante && ehGestorDre && (
+        <SelecionarSolicitanteComNavegacao onFechar={() => setSelecionarSolicitante(false)} />
+      )}
       {ehUe && solicitacaoParaEnviar && (
         <EnviarSolicitacaoDreModal
           key={solicitacaoParaEnviar.uuid}
@@ -204,5 +233,15 @@ export function SolicitacaoManutencaoLista() {
         />
       )}
     </div>
+  );
+}
+
+function SelecionarSolicitanteComNavegacao({ onFechar }: Readonly<{ onFechar: () => void }>) {
+  const router = useRouter();
+  return (
+    <SelecionarSolicitanteModal
+      onFechar={onFechar}
+      onContinuar={(tipo) => router.push(`${ROTA_CADASTRO}/${tipo}`)}
+    />
   );
 }

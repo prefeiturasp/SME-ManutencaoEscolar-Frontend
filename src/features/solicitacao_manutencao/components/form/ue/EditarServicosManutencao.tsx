@@ -4,7 +4,7 @@ import type {
   ServicoManutencao,
   ServicoManutencaoDetalhe,
 } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
-import { ServicosManutencao } from "./ServicosManutencao";
+import { ServicosManutencao } from "../compartilhados/ServicosManutencao";
 
 export type ServicoEmEdicao = ServicoManutencaoDetalhe & { chave: string; novosArquivos: File[] };
 

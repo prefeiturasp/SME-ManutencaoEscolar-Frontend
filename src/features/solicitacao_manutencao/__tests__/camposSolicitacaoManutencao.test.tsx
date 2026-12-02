@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DadosSolicitacaoManutencao } from "../components/form/DadosSolicitacaoManutencao";
-import { InformacoesAdicionais } from "../components/form/InformacoesAdicionais";
-import { InformacoesUE } from "../components/form/informacoes_ue/InformacoesUE";
+import { DadosSolicitacaoManutencao } from "../components/form/compartilhados/DadosSolicitacaoManutencao";
+import { InformacoesAdicionais } from "../components/form/compartilhados/InformacoesAdicionais";
+import { InformacoesUE } from "../components/form/ue/InformacoesUE";
 
 const consulta = vi.hoisted(() => ({
   data: undefined as { value: string; label: string }[] | undefined,

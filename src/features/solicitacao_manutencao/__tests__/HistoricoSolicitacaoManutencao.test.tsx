@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { HistoricoSolicitacaoManutencao } from "../components/form/HistoricoSolicitacaoManutencao";
+import { HistoricoSolicitacaoManutencao } from "../components/form/compartilhados/HistoricoSolicitacaoManutencao";
 
 const hook = vi.hoisted(() => vi.fn());
 vi.mock("../hooks/useHistoricoSolicitacaoManutencao", () => ({

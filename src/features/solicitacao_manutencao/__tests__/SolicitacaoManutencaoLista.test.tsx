@@ -11,6 +11,7 @@ import { useOpcoesServicos } from "@/features/servico/hooks/useOpcoesServicos";
 import { useTodasUnidadesEducacionais } from "@/features/unidade_educacional/hooks/useUnidadesEducacionais";
 
 const mocks = vi.hoisted(() => ({
+  push: vi.fn(),
   consultar: vi.fn(),
   semOpcoes: false,
   semSituacoes: false,
@@ -37,6 +38,7 @@ const mocks = vi.hoisted(() => ({
     refetch: vi.fn(),
   },
 }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("@/features/servico/hooks/useOpcoesServicos", () => ({
   useOpcoesServicos: vi.fn(() => mocks.servicos),
 }));
@@ -521,6 +523,56 @@ it.each([null, "UE", "DRE", "EMPRESA"])(
     else expect(enviar).toBeDisabled();
   },
 );
+
+it.each([
+  ["Unidade Educacional", "ue"],
+  ["Diretoria Regional de Educação", "dre"],
+] as const)("abre a escolha de solicitante para DRE e navega para %s", async (rotulo, tipo) => {
+  definirCargo("Gestor DRE");
+  const user = preparar();
+  await user.click(screen.getByRole("button", { name: "Nova solicitação" }));
+  await user.click(screen.getByRole("radio", { name: rotulo }));
+  await user.click(screen.getByRole("button", { name: "Continuar" }));
+  expect(mocks.push).toHaveBeenCalledWith(`/solicitacao_manutencao/nova-solicitacao/${tipo}`);
+});
+
+it("libera a consulta de unidades depois da listagem e exibe a tabela enquanto carrega", () => {
+  definirCargo("Gestor DRE");
+  mocks.consultar.mockReturnValue({
+    data: undefined,
+    isLoading: true,
+    isFetching: true,
+    isError: false,
+  });
+  mocks.unidades.isPending = true;
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const { rerender } = render(
+    <QueryClientProvider client={client}>
+      <SolicitacaoManutencaoLista />
+    </QueryClientProvider>,
+  );
+  expect(useTodasUnidadesEducacionais).toHaveBeenLastCalledWith(
+    { diretoria_regional: "3" },
+    { enabled: false },
+  );
+  mocks.consultar.mockReturnValue({
+    data: { count: 1, results: [solicitacao] },
+    isLoading: false,
+    isFetching: false,
+    isError: false,
+  });
+  rerender(
+    <QueryClientProvider client={client}>
+      <SolicitacaoManutencaoLista />
+    </QueryClientProvider>,
+  );
+  expect(useTodasUnidadesEducacionais).toHaveBeenLastCalledWith(
+    { diretoria_regional: "3" },
+    { enabled: true },
+  );
+  expect(screen.getByRole("table")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Unidade Educacional" })).toBeDisabled();
+});
 
 it.each([["DRE", "aguardando_analise_dre"]])(
   "habilita análise para perfil %s e situação %s",

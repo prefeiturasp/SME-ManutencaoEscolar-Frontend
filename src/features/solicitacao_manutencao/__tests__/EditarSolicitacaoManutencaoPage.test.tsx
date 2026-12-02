@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
-import { EditarSolicitacaoManutencaoPage } from "../components/form/EditarSolicitacaoManutencaoPage";
+import { EditarSolicitacaoManutencaoPage } from "../components/form/ue/EditarSolicitacaoManutencaoPage";
 import {
   editarEEnviarSolicitacaoManutencaoAction,
   editarSolicitacaoManutencaoAction,

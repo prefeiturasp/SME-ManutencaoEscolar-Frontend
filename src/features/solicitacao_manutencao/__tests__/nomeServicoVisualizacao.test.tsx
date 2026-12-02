@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { VisualizarServicosManutencao } from "../components/form/VisualizarServicosManutencao";
+import { VisualizarServicosManutencao } from "../components/form/compartilhados/VisualizarServicosManutencao";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import type { LoginUser } from "@/features/login/types/login.types";
 

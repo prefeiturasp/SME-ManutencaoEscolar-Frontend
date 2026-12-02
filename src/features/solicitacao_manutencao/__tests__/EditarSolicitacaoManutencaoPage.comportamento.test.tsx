@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
-import { EditarSolicitacaoManutencaoPage } from "../components/form/EditarSolicitacaoManutencaoPage";
-import { EditarServicosManutencao } from "../components/form/EditarServicosManutencao";
-import { ConfirmarSolicitacaoManutencaoModal } from "../components/form/ConfirmarSolicitacaoManutencaoModal";
-import { DadosSolicitacaoManutencao } from "../components/form/DadosSolicitacaoManutencao";
+import { EditarSolicitacaoManutencaoPage } from "../components/form/ue/EditarSolicitacaoManutencaoPage";
+import { EditarServicosManutencao } from "../components/form/ue/EditarServicosManutencao";
+import { ConfirmarSolicitacaoManutencaoModal } from "../components/form/ue/ConfirmarSolicitacaoManutencaoModal";
+import { DadosSolicitacaoManutencao } from "../components/form/compartilhados/DadosSolicitacaoManutencao";
 import { useSolicitacaoManutencaoEnviadaStore } from "../stores/useSolicitacaoManutencaoEnviadaStore";
 
 const mocks = vi.hoisted(() => ({
@@ -44,13 +44,13 @@ vi.mock("../hooks/useExcluirSolicitacaoManutencao", () => ({
 vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
   buscarSolicitacaoManutencaoAction: mocks.buscar,
 }));
-vi.mock("../components/form/EditarServicosManutencao", () => ({
+vi.mock("../components/form/ue/EditarServicosManutencao", () => ({
   EditarServicosManutencao: vi.fn(() => null),
 }));
-vi.mock("../components/form/DadosSolicitacaoManutencao", () => ({
+vi.mock("../components/form/compartilhados/DadosSolicitacaoManutencao", () => ({
   DadosSolicitacaoManutencao: vi.fn(() => null),
 }));
-vi.mock("../components/form/ConfirmarSolicitacaoManutencaoModal", () => ({
+vi.mock("../components/form/ue/ConfirmarSolicitacaoManutencaoModal", () => ({
   ConfirmarSolicitacaoManutencaoModal: vi.fn(
     (props: ComponentProps<typeof ConfirmarSolicitacaoManutencaoModal>) =>
       props.aberto ? (

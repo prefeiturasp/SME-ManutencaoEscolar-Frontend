@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ServicosManutencao } from "../components/form/ServicosManutencao";
+import { ServicosManutencao } from "../components/form/compartilhados/ServicosManutencao";
 import type { ServicoManutencao } from "../types/solicitacaoManutencao.types";
 import type { ComponentProps } from "react";
-import type { AdicionarServicoManutencaoModal } from "../components/form/AdicionarServicoManutencaoModal";
+import type { AdicionarServicoManutencaoModal } from "../components/form/compartilhados/AdicionarServicoManutencaoModal";
 
 const consulta = vi.hoisted(() => ({
   data: undefined as { value: string; label: string }[] | undefined,
@@ -14,7 +14,7 @@ const consulta = vi.hoisted(() => ({
 vi.mock("@/features/servico/hooks/useOpcoesServicos", () => ({
   useOpcoesServicos: () => consulta,
 }));
-vi.mock("../components/form/AdicionarServicoManutencaoModal", () => ({
+vi.mock("../components/form/compartilhados/AdicionarServicoManutencaoModal", () => ({
   AdicionarServicoManutencaoModal: ({
     onAdicionar,
     onOpenChange,

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { DadosSolicitacaoManutencao } from "../components/form/DadosSolicitacaoManutencao";
-import { DetalhesSolicitacaoManutencao } from "../components/form/DetalhesSolicitacaoManutencao";
+import { DadosSolicitacaoManutencao } from "../components/form/compartilhados/DadosSolicitacaoManutencao";
+import { DetalhesSolicitacaoManutencao } from "../components/form/compartilhados/DetalhesSolicitacaoManutencao";
 import type { SolicitacaoManutencaoDetalhe } from "../types/solicitacaoManutencao.types";
 
 const mocks = vi.hoisted(() => ({ semSituacoes: false }));
@@ -22,11 +22,11 @@ vi.mock("../hooks/useOpcoesSolicitacaoManutencao", () => ({
     isError: false,
   }),
 }));
-vi.mock("../components/form/informacoes_ue/InformacoesUE", () => ({ InformacoesUE: () => null }));
-vi.mock("../components/form/VisualizarServicosManutencao", () => ({
+vi.mock("../components/form/ue/InformacoesUE", () => ({ InformacoesUE: () => null }));
+vi.mock("../components/form/compartilhados/VisualizarServicosManutencao", () => ({
   VisualizarServicosManutencao: () => null,
 }));
-vi.mock("../components/form/InformacoesAdicionais", () => ({ InformacoesAdicionais: () => null }));
+vi.mock("../components/form/compartilhados/InformacoesAdicionais", () => ({ InformacoesAdicionais: () => null }));
 
 it("exibe no cabeçalho o rótulo da situação retornado pelo backend", () => {
   render(<DadosSolicitacaoManutencao somenteLeitura situacao="aguardando_analise_dre" />);

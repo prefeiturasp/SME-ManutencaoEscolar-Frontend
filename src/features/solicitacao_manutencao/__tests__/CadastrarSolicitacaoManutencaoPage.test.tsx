@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import CadastrarSolicitacaoManutencaoPage from "../components/form/CadastrarSolicitacaoManutencaoPage";
+import CadastrarSolicitacaoManutencaoPage from "../components/form/ue/CadastrarSolicitacaoManutencaoPage";
 import { useSolicitacaoManutencaoEnviadaStore } from "../stores/useSolicitacaoManutencaoEnviadaStore";
 import type {
   CriarSolicitacaoManutencaoParams,
@@ -28,7 +28,7 @@ vi.mock("@/components/ui/toast-custom", () => ({
   toastSucesso: mocks.toast,
   toastErro: mocks.toastErro,
 }));
-vi.mock("../components/form/ServicosManutencao", () => ({
+vi.mock("../components/form/compartilhados/ServicosManutencao", () => ({
   ServicosManutencao: ({ onChange }: { onChange: (itens: ServicoManutencao[]) => void }) => (
     <>
       <button

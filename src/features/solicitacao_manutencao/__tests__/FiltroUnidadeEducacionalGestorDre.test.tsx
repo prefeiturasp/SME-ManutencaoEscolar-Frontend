@@ -48,6 +48,28 @@ afterEach(() => {
   clientes.splice(0).forEach((client) => client.clear());
 });
 
+it("aguarda a liberação da consulta antes de carregar as unidades", async () => {
+  definirUsuario();
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  clientes.push(client);
+  const { rerender } = render(
+    <QueryClientProvider client={client}>
+      <FiltroUnidadeEducacionalGestorDre value="" onChange={vi.fn()} habilitarConsulta={false} />
+    </QueryClientProvider>,
+  );
+  expect(requisicao).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Unidade Educacional" })).toBeDisabled();
+  rerender(
+    <QueryClientProvider client={client}>
+      <FiltroUnidadeEducacionalGestorDre value="" onChange={vi.fn()} habilitarConsulta />
+    </QueryClientProvider>,
+  );
+  await waitFor(() => expect(requisicao).toHaveBeenCalledTimes(1));
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Unidade Educacional" })).toBeEnabled(),
+  );
+});
+
 it("envia o ID da DRE do usuário na consulta e habilita o campo ao receber as unidades", async () => {
   definirUsuario();
   preparar();

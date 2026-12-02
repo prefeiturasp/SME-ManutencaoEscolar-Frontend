@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import Page from "./page";
-import { AnalisarSolicitacaoManutencaoPage } from "@/features/solicitacao_manutencao/components/form/AnalisarSolicitacaoManutencaoPage";
+import { AnalisarSolicitacaoManutencaoPage } from "@/features/solicitacao_manutencao/components/form/dre/AnalisarSolicitacaoManutencaoPage";
 
 it("encaminha o UUID da rota para a página de análise", async () => {
   const resultado = await Page({ params: Promise.resolve({ uuid: "sol-123" }) });

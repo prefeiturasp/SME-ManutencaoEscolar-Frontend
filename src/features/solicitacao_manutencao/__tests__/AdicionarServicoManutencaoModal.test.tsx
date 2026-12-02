@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
-import { AdicionarServicoManutencaoModal } from "../components/form/AdicionarServicoManutencaoModal";
+import { AdicionarServicoManutencaoModal } from "../components/form/compartilhados/AdicionarServicoManutencaoModal";
 import type { ServicoManutencao } from "../types/solicitacaoManutencao.types";
 
 const opcoes = [{ value: "pintura", label: "Pintura" }];

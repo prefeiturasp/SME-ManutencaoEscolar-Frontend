@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
-import { AnalisarSolicitacaoManutencaoPage } from "../components/form/AnalisarSolicitacaoManutencaoPage";
+import { AnalisarSolicitacaoManutencaoPage } from "../components/form/dre/AnalisarSolicitacaoManutencaoPage";
 import type { EnviarSolicitacaoGmeSmeResultado } from "../types/analiseDre.types";
 
 const mocks = vi.hoisted(() => ({
@@ -32,7 +32,7 @@ vi.mock("@/stores/useUsuarioStore", () => ({
   useUsuarioStore: (selector: (state: unknown) => unknown) =>
     selector({ usuario: { perfil: { codigo: mocks.perfil } } }),
 }));
-vi.mock("../components/form/DetalhesSolicitacaoManutencao", () => ({
+vi.mock("../components/form/compartilhados/DetalhesSolicitacaoManutencao", () => ({
   DetalhesSolicitacaoManutencao: () => <p>Dados dos detalhes</p>,
 }));
 

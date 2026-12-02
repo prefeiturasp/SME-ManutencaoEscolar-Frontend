@@ -19,12 +19,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ConfirmarSolicitacaoManutencaoModal } from "./ConfirmarSolicitacaoManutencaoModal";
-import { DadosSolicitacaoManutencao } from "./DadosSolicitacaoManutencao";
+import { DadosSolicitacaoManutencao } from "../compartilhados/DadosSolicitacaoManutencao";
 import { EditarServicosManutencao, type ServicoEmEdicao } from "./EditarServicosManutencao";
 import { ExcluirSolicitacaoManutencaoModal } from "./ExcluirSolicitacaoManutencaoModal";
-import { InformacoesAdicionais } from "./InformacoesAdicionais";
-import { FasesSolicitacaoManutencao } from "./FasesSolicitacaoManutencao";
-import { InformacoesUE } from "./informacoes_ue/InformacoesUE";
+import { InformacoesAdicionais } from "../compartilhados/InformacoesAdicionais";
+import { FasesSolicitacaoManutencao } from "../compartilhados/FasesSolicitacaoManutencao";
+import { InformacoesUE } from "./InformacoesUE";
 import { JustificativaRevisaoModal } from "./JustificativaRevisaoModal";
 
 export function EditarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
