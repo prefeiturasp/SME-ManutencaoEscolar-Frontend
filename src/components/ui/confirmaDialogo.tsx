@@ -32,6 +32,7 @@ type ConfirmDialogProps = {
   loadingLabel?: string;
   confirmDisabled?: boolean;
   confirmClassName?: string;
+  contentClassName?: string;
   closeOnConfirm?: boolean;
 
   onOpenChange: (open: boolean) => void;
@@ -57,6 +58,7 @@ export function ConfirmDialog({
   loadingLabel = "Excluindo...",
   confirmDisabled = false,
   confirmClassName,
+  contentClassName,
   closeOnConfirm = true,
   onOpenChange,
   onConfirm,
@@ -73,7 +75,7 @@ export function ConfirmDialog({
     >
       <AlertDialogContent
         onClick={(event) => event.stopPropagation()}
-        className={cn(dialogSizes[size])}
+        className={cn(dialogSizes[size], contentClassName)}
       >
         <AlertDialogCancel asChild>
           <button

@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { VisualizarServicosManutencao } from "../components/form/VisualizarServicosManutencao";
-import { VisualizarSolicitacaoManutencaoPage } from "../components/form/VisualizarSolicitacaoManutencaoPage";
+import { VisualizarServicosManutencao } from "../components/form/compartilhados/VisualizarServicosManutencao";
+import { VisualizarSolicitacaoManutencaoPage } from "../components/form/compartilhados/VisualizarSolicitacaoManutencaoPage";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import type { LoginUser } from "@/features/login/types/login.types";
 

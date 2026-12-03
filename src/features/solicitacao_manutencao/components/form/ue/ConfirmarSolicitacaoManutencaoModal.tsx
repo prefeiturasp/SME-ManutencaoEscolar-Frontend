@@ -17,12 +17,12 @@ const opcoes = [
   },
   {
     titulo: "Enviar para aprovação",
-    descricao: "A solicitação será enviada agora para análise da DRE.",
   },
 ];
 
 export function ConfirmarSolicitacaoManutencaoModal({
   aberto,
+  destino = "DRE",
   onOpenChange,
   onSalvar,
   onEnviar,
@@ -54,14 +54,17 @@ export function ConfirmarSolicitacaoManutencaoModal({
             </button>
           </Dialog.Close>
           <Dialog.Description className="mt-6 text-sm">
-            Esta solicitação ainda não foi enviada para aprovação da DRE. Você pode manter a
+            Esta solicitação ainda não foi enviada para aprovação da {destino}. Você pode manter a
             solicitação salva no sistema e continuar depois ou enviar agora para análise.
           </Dialog.Description>
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
             {opcoes.map((opcao) => (
               <div key={opcao.titulo} className="space-y-2 rounded-md bg-[#E8F0FE] p-3 text-sm">
                 <p className="font-semibold text-primary">{opcao.titulo}</p>
-                <p>{opcao.descricao}</p>
+                <p>
+                  {opcao.descricao ??
+                    `A solicitação será enviada agora para análise da ${destino}.`}
+                </p>
               </div>
             ))}
           </div>

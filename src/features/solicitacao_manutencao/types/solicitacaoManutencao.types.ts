@@ -69,6 +69,7 @@ export type ServicosManutencaoProps = Readonly<{
 
 export type ConfirmarSolicitacaoManutencaoModalProps = Readonly<{
   aberto: boolean;
+  destino?: "DRE" | "GME/SME";
   onOpenChange: (aberto: boolean) => void;
   onSalvar: () => void;
   onEnviar: () => void;
@@ -81,6 +82,13 @@ export type CriarSolicitacaoManutencaoParams = Omit<SolicitacaoManutencaoFormDat
     arquivos: { arquivo: [File] }[];
   })[];
   enviar?: boolean;
+};
+
+export type CriarSolicitacaoDreParams = Omit<
+  CriarSolicitacaoManutencaoParams,
+  "unidade_educacional"
+> & {
+  diretoria_regional: string;
 };
 
 export type SolicitacaoManutencaoCriada = {
@@ -201,6 +209,7 @@ export type SolicitacaoManutencaoListParams = Partial<
 export type SolicitacaoManutencaoFiltrosProps = Readonly<{
   ehGestorDre: boolean;
   ehGestorSme?: boolean;
+  habilitarConsultaUnidades?: boolean;
   values: SolicitacaoManutencaoFiltrosValues;
   onChange: <Campo extends keyof SolicitacaoManutencaoFiltrosValues>(
     campo: Campo,

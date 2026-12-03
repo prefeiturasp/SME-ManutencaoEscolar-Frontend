@@ -3,7 +3,7 @@ import { DadosSolicitacaoManutencao } from "./DadosSolicitacaoManutencao";
 import { InformacoesAdicionais } from "./InformacoesAdicionais";
 import { FasesSolicitacaoManutencao } from "./FasesSolicitacaoManutencao";
 import { VisualizarServicosManutencao } from "./VisualizarServicosManutencao";
-import { InformacoesUE } from "./informacoes_ue/InformacoesUE";
+import { InformacoesUE } from "../ue/InformacoesUE";
 
 export function DetalhesSolicitacaoManutencao({
   solicitacao,

@@ -87,12 +87,16 @@ it("mostra as notificações com rótulos e sem filtros aplicados", () => {
 it("só aplica os filtros ao buscar, volta à primeira página e limpa tudo", async () => {
   const user = userEvent.setup();
   render(<NotificacoesLista />);
-  await user.type(screen.getByLabelText("Código da notificação"), " 12 ");
-  await user.type(screen.getByLabelText("Título da notificação"), " solicitação ");
+  await user.click(screen.getByLabelText("Código da notificação"));
+  await user.paste(" 12 ");
+  await user.click(screen.getByLabelText("Título da notificação"));
+  await user.paste(" solicitação ");
   await escolher(user, "Tipo da notificação", "Solicitação de Manutenção");
   await escolher(user, "Categoria", "Aviso");
   await escolher(user, "Situação", "Lida");
   expect(mocks.consultar).toHaveBeenLastCalledWith(expect.objectContaining({ codigo: undefined }));
+  await user.click(screen.getByRole("button", { name: /próxima/i }));
+  expect(mocks.consultar).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
 
   await user.click(screen.getByRole("button", { name: "Buscar notificação" }));
   expect(mocks.consultar).toHaveBeenLastCalledWith({

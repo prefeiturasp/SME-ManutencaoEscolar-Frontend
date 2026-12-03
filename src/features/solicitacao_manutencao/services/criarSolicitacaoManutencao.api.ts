@@ -4,6 +4,7 @@ import axios from "axios";
 
 import { requisicaoAutenticada } from "@/actions/http/requisicao-autenticada";
 import { obterMensagemErro } from "@/utils/erro";
+import { montarSolicitacaoManutencaoFormData } from "../utils/montarSolicitacaoManutencaoFormData";
 import type {
   CriarSolicitacaoManutencaoParams,
   CriarSolicitacaoManutencaoResultado,
@@ -26,25 +27,7 @@ async function criarSolicitacao(
   dados: Omit<CriarSolicitacaoManutencaoParams, "enviar">,
   enviar: boolean,
 ): Promise<CriarSolicitacaoManutencaoResultado> {
-  const payload = new FormData();
-  payload.append("unidade_educacional", dados.unidade_educacional);
-  payload.append("tipo_atendimento", dados.tipo_atendimento);
-  payload.append("informacoes_adicionais", dados.informacoes_adicionais ?? "");
-
-  dados.servicos.forEach((servico, indice) => {
-    const prefixo = `servicos[${indice}]`;
-    if (servico.servico === "outros") {
-      payload.append(`${prefixo}servico_especifico`, servico.servico_especifico ?? "");
-    } else {
-      payload.append(`${prefixo}servico`, servico.servico);
-    }
-    payload.append(`${prefixo}local_reparo`, servico.local_reparo);
-    payload.append(`${prefixo}descricao`, servico.descricao);
-    servico.arquivos.forEach((arquivo, indiceArquivo) => {
-      const anexo = arquivo.arquivo[0];
-      payload.append(`${prefixo}arquivos[${indiceArquivo}]arquivo`, anexo, anexo.name);
-    });
-  });
+  const payload = montarSolicitacaoManutencaoFormData(dados);
 
   try {
     const url = enviar

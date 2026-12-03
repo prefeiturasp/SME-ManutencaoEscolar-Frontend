@@ -15,10 +15,10 @@ import type { SolicitacaoManutencaoFormData } from "@/features/solicitacao_manut
 import { useFeedbackEntidade } from "@/hooks/useFeedbackEntidade";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { ConfirmarSolicitacaoManutencaoModal } from "./ConfirmarSolicitacaoManutencaoModal";
-import { DadosSolicitacaoManutencao } from "./DadosSolicitacaoManutencao";
-import { InformacoesUE } from "./informacoes_ue/InformacoesUE";
-import { InformacoesAdicionais } from "./InformacoesAdicionais";
-import { ServicosManutencao } from "./ServicosManutencao";
+import { DadosSolicitacaoManutencao } from "../compartilhados/DadosSolicitacaoManutencao";
+import { InformacoesUE } from "./InformacoesUE";
+import { InformacoesAdicionais } from "../compartilhados/InformacoesAdicionais";
+import { ServicosManutencao } from "../compartilhados/ServicosManutencao";
 
 export default function CadastrarSolicitacaoManutencaoPage() {
   const router = useRouter();

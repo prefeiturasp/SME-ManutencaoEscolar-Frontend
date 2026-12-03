@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { FasesSolicitacaoManutencao } from "../components/form/FasesSolicitacaoManutencao";
+import { FasesSolicitacaoManutencao } from "../components/form/compartilhados/FasesSolicitacaoManutencao";
 
 it("identifica a fase atual e disponibiliza as anteriores", () => {
   const selecionar = vi.fn();
