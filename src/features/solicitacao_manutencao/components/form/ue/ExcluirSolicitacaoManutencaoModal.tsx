@@ -1,7 +1,7 @@
 "use client";
 
+import { useExcluirSolicitacaoManutencao } from "@/features/solicitacao_manutencao/hooks/useExcluirSolicitacaoManutencao";
 import { ExcluirEntidadeModal } from "@/utils/ExcluirEntidadeModal";
-import { useExcluirSolicitacaoManutencao } from "../../../hooks/useExcluirSolicitacaoManutencao";
 
 export function ExcluirSolicitacaoManutencaoModal({ uuid }: Readonly<{ uuid: string }>) {
   const { mutateAsync, isPending } = useExcluirSolicitacaoManutencao(uuid);
