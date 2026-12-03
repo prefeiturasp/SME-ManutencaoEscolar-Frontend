@@ -33,7 +33,7 @@ it("exibe os dados da DRE e o endereço do usuário logado", () => {
   for (const valor of [
     "DRE GUAIANASES",
     "108500",
-    "DRE ADMIN [123]",
+    "DRE ADMIN 123",
     "RUA AGAPITO MALUF",
     "58",
     "VILA PRINCESA ISABEL",
@@ -43,12 +43,43 @@ it("exibe os dados da DRE e o endereço do usuário logado", () => {
   ]) {
     expect(informacoes.getByText(valor)).toBeInTheDocument();
   }
-  expect(informacoes.getByText("-", { selector: "dd" })).toBeInTheDocument();
-  expect(informacoes.getAllByText("Não informado")).toHaveLength(2);
+  for (const rotulo of ["Tipo de escola:", "Subprefeitura:", "Lote:"]) {
+    expect(informacoes.getByText(rotulo).nextElementSibling).toHaveTextContent("-");
+  }
 });
 
 it("informa quando o usuário não possui DRE vinculada", () => {
   useUsuarioStore.setState({ usuario: null });
   render(<InformacoesDre />);
   expect(screen.getByRole("alert")).toHaveTextContent("O usuário precisa ter uma DRE vinculada.");
+});
+
+it("mostra o nome quando o código do usuário não está disponível", () => {
+  useUsuarioStore.setState({
+    usuario: {
+      nome: "Maria",
+      codigoRfOuCpf: "",
+      cargo: "",
+      funcionalidades: [],
+      unidadeEducacional: null,
+      diretoriaRegional: { nome: "DRE" },
+    },
+  });
+  render(<InformacoesDre />);
+  expect(screen.getByText("Maria")).toBeInTheDocument();
+});
+
+it("mostra o nome da DRE quando o login a fornece como texto", () => {
+  useUsuarioStore.setState({
+    usuario: {
+      nome: "Maria",
+      codigoRfOuCpf: "123",
+      cargo: "",
+      funcionalidades: [],
+      unidadeEducacional: null,
+      diretoriaRegional: "DRE Centro",
+    },
+  });
+  render(<InformacoesDre />);
+  expect(screen.getByText("DRE Centro")).toBeInTheDocument();
 });

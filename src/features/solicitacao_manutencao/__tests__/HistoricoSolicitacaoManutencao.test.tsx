@@ -4,18 +4,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HistoricoSolicitacaoManutencao } from "../components/form/compartilhados/HistoricoSolicitacaoManutencao";
 
 const hook = vi.hoisted(() => vi.fn());
+const opcoes = vi.hoisted(() => ({ ausentes: false }));
 vi.mock("../hooks/useHistoricoSolicitacaoManutencao", () => ({
   useHistoricoSolicitacaoManutencao: hook,
 }));
 vi.mock("../hooks/useOpcoesSolicitacaoManutencao", () => ({
   useOpcoesSolicitacaoManutencao: (campo: string) =>
-    campo === "fases"
-      ? { data: [{ value: "solicitacao", label: "Solicitação" }] }
-      : {
-          data: {
-            solicitacao: [{ value: "aguardando_analise_dre", label: "Aguardando análise DRE" }],
+    opcoes.ausentes
+      ? { data: undefined }
+      : campo === "fases"
+        ? { data: [{ value: "solicitacao", label: "Solicitação" }] }
+        : {
+            data: {
+              solicitacao: [{ value: "aguardando_analise_dre", label: "Aguardando análise DRE" }],
+            },
           },
-        },
 }));
 vi.mock("@/components/shared/LoadingGlobal/LoadingGlobal", () => ({
   LoadingGlobal: () => <div>carregando</div>,
@@ -39,7 +42,18 @@ function abrir(onAbertoChange = vi.fn(), aberto = true) {
 }
 
 describe("HistoricoSolicitacaoManutencao", () => {
-  beforeEach(() => hook.mockReset());
+  beforeEach(() => {
+    hook.mockReset();
+    opcoes.ausentes = false;
+  });
+
+  it("exibe valores originais enquanto as opções não estão disponíveis", () => {
+    opcoes.ausentes = true;
+    hook.mockReturnValue({ isPending: false, isError: false, data: [registro] });
+    abrir();
+    expect(screen.getByText("aguardando_analise_dre")).toBeInTheDocument();
+    expect(screen.getByText("Fase: solicitacao")).toBeInTheDocument();
+  });
 
   it("mostra os cards do histórico", () => {
     hook.mockReturnValue({ isPending: false, isError: false, data: [registro] });

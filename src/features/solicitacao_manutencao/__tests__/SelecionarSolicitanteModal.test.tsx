@@ -17,3 +17,10 @@ it.each([
   await user.click(botao);
   expect(continuar).toHaveBeenCalledWith(tipo);
 });
+
+it("fecha ao cancelar", async () => {
+  const fechar = vi.fn();
+  render(<SelecionarSolicitanteModal onFechar={fechar} onContinuar={vi.fn()} />);
+  await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  expect(fechar).toHaveBeenCalled();
+});

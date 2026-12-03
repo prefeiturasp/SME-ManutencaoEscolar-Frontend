@@ -536,6 +536,19 @@ it.each([
   expect(mocks.push).toHaveBeenCalledWith(`/solicitacao_manutencao/nova-solicitacao/${tipo}`);
 });
 
+it("abre a escolha de solicitante pelo botão da lista vazia da DRE", async () => {
+  definirCargo("Gestor DRE");
+  mocks.consultar.mockReturnValue({
+    data: { count: 0, results: [] },
+    isLoading: false,
+    isError: false,
+  });
+  const user = preparar();
+  const botoes = screen.getAllByRole("button", { name: "Nova solicitação" });
+  await user.click(botoes[1]);
+  expect(screen.getByRole("radiogroup", { name: "Tipo de solicitante" })).toBeInTheDocument();
+});
+
 it("libera a consulta de unidades depois da listagem e exibe a tabela enquanto carrega", () => {
   definirCargo("Gestor DRE");
   mocks.consultar.mockReturnValue({
