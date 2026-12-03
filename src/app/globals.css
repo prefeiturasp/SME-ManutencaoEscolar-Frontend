@@ -102,7 +102,6 @@
   html {
     @apply font-sans;
     overflow-x: hidden;
-    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-gray;

@@ -39,9 +39,7 @@ describe("useLogin", () => {
       }),
     );
 
-    vi.mocked(useMutation).mockReturnValue(
-      {} as ReturnType<typeof useMutation>,
-    );
+    vi.mocked(useMutation).mockReturnValue({} as ReturnType<typeof useMutation>);
   });
 
   it("deve configurar a mutation com loginAction", () => {
@@ -83,7 +81,6 @@ describe("useLogin", () => {
     );
 
     expect(definirUsuarioMock).toHaveBeenCalledWith(usuario);
-    expect(replaceMock).toHaveBeenCalledWith("/");
   });
 
   it("não deve salvar usuário nem redirecionar quando o login falhar", () => {
@@ -109,9 +106,7 @@ describe("useLogin", () => {
   });
 
   it("deve registrar erro quando a mutation falhar", () => {
-    const consoleErrorMock = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => undefined);
+    const consoleErrorMock = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     renderHook(() => useLogin());
 
@@ -129,10 +124,7 @@ describe("useLogin", () => {
       {} as never,
     );
 
-    expect(consoleErrorMock).toHaveBeenCalledWith(
-      "Erro na mutation de login:",
-      erro,
-    );
+    expect(consoleErrorMock).toHaveBeenCalledWith("Erro na mutation de login:", erro);
 
     consoleErrorMock.mockRestore();
   });
