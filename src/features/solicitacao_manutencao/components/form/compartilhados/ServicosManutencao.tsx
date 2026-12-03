@@ -10,6 +10,7 @@ import { useState } from "react";
 import { PlusIcon } from "@/components/icons/plus";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOpcoesServicos } from "@/features/servico/hooks/useOpcoesServicos";
 import { AdicionarServicoManutencaoModal } from "./AdicionarServicoManutencaoModal";
 
@@ -134,19 +135,24 @@ export function ServicosManutencao({
                         >
                           <Trash2 className="size-4" />
                         </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="size-8 p-0 text-primary"
-                          aria-label={`Editar serviço de ${servico.local_reparo}`}
-                          onClick={() => {
-                            setSomenteLeitura(false);
-                            setServicoManutencaoEmEdicao(servico);
-                            setAberto(true);
-                          }}
-                        >
-                          <Pencil className="size-4" />
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="size-8 p-0 text-primary"
+                              aria-label={`Editar serviço de ${servico.local_reparo}`}
+                              onClick={() => {
+                                setSomenteLeitura(false);
+                                setServicoManutencaoEmEdicao(servico);
+                                setAberto(true);
+                              }}
+                            >
+                              <Pencil className="size-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Editar serviço</TooltipContent>
+                        </Tooltip>
                         {exibirVisualizacao && (
                           <Button
                             type="button"

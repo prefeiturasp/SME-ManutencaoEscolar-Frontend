@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ServicosManutencao } from "../components/form/compartilhados/ServicosManutencao";
 import type { ServicoManutencao } from "../types/solicitacaoManutencao.types";
@@ -74,6 +75,12 @@ describe("ServicosManutencao", () => {
     fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar serviço" }));
     expect(screen.getByText("Novo local")).toBeInTheDocument();
+  });
+  it("exibe a descrição ao passar o mouse sobre o botão de edição", async () => {
+    render(<ServicosManutencao valor={itens} />);
+    const botao = screen.getByRole("button", { name: "Editar serviço de Sala" });
+    await userEvent.hover(botao);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Editar serviço");
   });
   it("lista nomes, mantém os outros itens ao editar e remove por id", () => {
     consulta.data = [{ value: "s1", label: "Pintura" }];

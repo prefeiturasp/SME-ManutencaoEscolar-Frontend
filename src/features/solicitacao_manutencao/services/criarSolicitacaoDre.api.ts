@@ -4,7 +4,7 @@ import { requisicaoAutenticada } from "@/actions/http/requisicao-autenticada";
 import { obterMensagemErro } from "@/utils/erro";
 import axios from "axios";
 import type {
-  CriarSolicitacaoManutencaoParams,
+  CriarSolicitacaoDreParams,
   CriarSolicitacaoManutencaoResultado,
   SolicitacaoManutencaoCriada,
 } from "../types/solicitacaoManutencao.types";
@@ -13,7 +13,7 @@ import { montarSolicitacaoManutencaoFormData } from "../utils/montarSolicitacaoM
 export async function criarSolicitacaoDreAction({
   enviar = false,
   ...dados
-}: CriarSolicitacaoManutencaoParams): Promise<CriarSolicitacaoManutencaoResultado> {
+}: CriarSolicitacaoDreParams): Promise<CriarSolicitacaoManutencaoResultado> {
   try {
     const resposta = await requisicaoAutenticada<SolicitacaoManutencaoCriada>({
       method: "POST",

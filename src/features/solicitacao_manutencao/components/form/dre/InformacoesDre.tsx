@@ -17,7 +17,7 @@ export function InformacoesDre() {
     ],
     ["Solicitante", usuario?.nome ? `${usuario.nome} ${usuario.codigoRfOuCpf}` : undefined],
     ["Subprefeitura", "-"],
-    ["Lote", "-"],
+    ["Lote", dre?.lote?.nome?.trim() || "-"],
     ["CEP", endereco?.cep],
     ["Logradouro", endereco?.logradouro],
     ["Número", endereco?.numero],

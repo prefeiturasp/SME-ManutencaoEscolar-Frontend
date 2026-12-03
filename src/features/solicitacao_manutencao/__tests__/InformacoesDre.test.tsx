@@ -54,6 +54,21 @@ it("informa quando o usuário não possui DRE vinculada", () => {
   expect(screen.getByRole("alert")).toHaveTextContent("O usuário precisa ter uma DRE vinculada.");
 });
 
+it("exibe o nome do lote informado no login", () => {
+  useUsuarioStore.setState({
+    usuario: {
+      nome: "DRE ADMIN",
+      codigoRfOuCpf: "123",
+      cargo: "Diretor",
+      funcionalidades: [],
+      unidadeEducacional: null,
+      diretoriaRegional: { nome: "DRE", lote: { uuid: "lote-1", nome: "Teste criar" } },
+    },
+  });
+  render(<InformacoesDre />);
+  expect(screen.getByText("Lote:").nextElementSibling).toHaveTextContent("Teste criar");
+});
+
 it("mostra o nome quando o código do usuário não está disponível", () => {
   useUsuarioStore.setState({
     usuario: {

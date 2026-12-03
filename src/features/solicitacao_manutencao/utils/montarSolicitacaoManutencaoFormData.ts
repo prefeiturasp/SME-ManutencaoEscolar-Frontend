@@ -1,10 +1,18 @@
-import type { CriarSolicitacaoManutencaoParams } from "../types/solicitacaoManutencao.types";
+import type {
+  CriarSolicitacaoDreParams,
+  CriarSolicitacaoManutencaoParams,
+} from "../types/solicitacaoManutencao.types";
 
 export function montarSolicitacaoManutencaoFormData(
-  dados: Omit<CriarSolicitacaoManutencaoParams, "enviar">,
+  dados:
+    Omit<CriarSolicitacaoManutencaoParams, "enviar"> | Omit<CriarSolicitacaoDreParams, "enviar">,
 ) {
   const payload = new FormData();
-  payload.append("unidade_educacional", dados.unidade_educacional);
+  if ("diretoria_regional" in dados) {
+    payload.append("diretoria_regional", dados.diretoria_regional);
+  } else {
+    payload.append("unidade_educacional", dados.unidade_educacional);
+  }
   payload.append("tipo_atendimento", dados.tipo_atendimento);
   payload.append("informacoes_adicionais", dados.informacoes_adicionais ?? "");
   dados.servicos.forEach((servico, indice) => {

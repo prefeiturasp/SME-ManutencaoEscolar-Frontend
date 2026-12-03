@@ -16,6 +16,12 @@ import { ServicosManutencao } from "../compartilhados/ServicosManutencao";
 import { ConfirmarSolicitacaoManutencaoModal } from "../ue/ConfirmarSolicitacaoManutencaoModal";
 import { InformacoesDre } from "./InformacoesDre";
 
+const solicitacaoDreSchema = solicitacaoManutencaoSchema
+  .omit({ unidade_educacional: true })
+  .extend({
+    diretoria_regional: solicitacaoManutencaoSchema.shape.unidade_educacional,
+  });
+
 export function CadastrarSolicitacaoDrePage() {
   const [tipoAtendimento, setTipoAtendimento] = useState("");
   const [informacoes, setInformacoes] = useState("");
@@ -27,7 +33,7 @@ export function CadastrarSolicitacaoDrePage() {
   const { mutate, isPending } = useCriarSolicitacaoDre();
   const diretoria = useUsuarioStore((state) => state.usuario?.diretoriaRegional);
   const codigoDre = typeof diretoria === "object" ? diretoria?.codigo : undefined;
-  const codigoUnidade = codigoDre ?? "";
+  const codigoDiretoria = codigoDre ?? "";
   const { tratarResultado, tratarErroInesperado } = useFeedbackEntidade({
     mensagemSucesso: () =>
       enviarParaAprovacaoRef.current
@@ -40,12 +46,15 @@ export function CadastrarSolicitacaoDrePage() {
     mensagemErro: "Não conseguimos registrar a solicitação. Por favor, tente novamente.",
   });
   const podeSalvar =
-    Boolean(tipoAtendimento) && servicos.length > 0 && Boolean(codigoUnidade.trim()) && !isPending;
+    Boolean(tipoAtendimento) &&
+    servicos.length > 0 &&
+    Boolean(codigoDiretoria.trim()) &&
+    !isPending;
 
   function confirmar(enviar: boolean) {
     if (envioEmAndamento.current) return;
-    const resultado = solicitacaoManutencaoSchema.safeParse({
-      unidade_educacional: codigoUnidade,
+    const resultado = solicitacaoDreSchema.safeParse({
+      diretoria_regional: codigoDiretoria,
       tipo_atendimento: tipoAtendimento,
       informacoes_adicionais: informacoes,
       servicos,

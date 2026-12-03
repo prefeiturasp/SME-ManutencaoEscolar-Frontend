@@ -20,7 +20,7 @@ it.each([true, false])("invalida a lista somente em caso de sucesso: %s", async 
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     ),
   });
-  const dados = { unidade_educacional: "ue-1", tipo_atendimento: "comum" as const, servicos: [] };
+  const dados = { diretoria_regional: "108500", tipo_atendimento: "comum" as const, servicos: [] };
   await act(async () => {
     await result.current.mutateAsync(dados);
   });

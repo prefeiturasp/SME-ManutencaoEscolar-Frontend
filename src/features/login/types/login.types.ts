@@ -37,6 +37,7 @@ export type DiretoriaRegional = {
   nome?: string;
   abreviacao?: string;
   nome_curto?: string;
+  lote?: { uuid?: string; nome?: string | null } | null;
   dados?: {
     logradouro?: string | null;
     numero?: string | null;

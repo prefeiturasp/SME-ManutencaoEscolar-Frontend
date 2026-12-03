@@ -159,7 +159,7 @@ it.each([
   await user.click(screen.getByRole("button", { name: "Salvar" }));
   await user.click(screen.getByRole("button", { name: botao }));
   expect(mutateDre).toHaveBeenCalledWith(
-    expect.objectContaining({ unidade_educacional: "108500", enviar }),
+    expect.objectContaining({ diretoria_regional: "108500", enviar }),
     expect.any(Object),
   );
 });

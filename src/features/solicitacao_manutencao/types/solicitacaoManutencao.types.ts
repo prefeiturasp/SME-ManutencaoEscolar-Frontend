@@ -84,6 +84,13 @@ export type CriarSolicitacaoManutencaoParams = Omit<SolicitacaoManutencaoFormDat
   enviar?: boolean;
 };
 
+export type CriarSolicitacaoDreParams = Omit<
+  CriarSolicitacaoManutencaoParams,
+  "unidade_educacional"
+> & {
+  diretoria_regional: string;
+};
+
 export type SolicitacaoManutencaoCriada = {
   codigo: string | number;
 };

@@ -10,7 +10,7 @@ it("envia o formulário para a criação da solicitação DRE", async () => {
   requisicao.mockResolvedValueOnce({ codigo: "SOL-001" });
   const dados = {
     enviar: true,
-    unidade_educacional: "ue-1",
+    diretoria_regional: "108500",
     tipo_atendimento: "comum" as const,
     informacoes_adicionais: "Observação",
     servicos: [
@@ -33,7 +33,8 @@ it("envia o formulário para a criação da solicitação DRE", async () => {
     headers: { "Content-Type": "multipart/form-data" },
   });
   const payload = requisicao.mock.calls.at(-1)?.[0].data as FormData;
-  expect(payload.get("unidade_educacional")).toBe("ue-1");
+  expect(payload.get("diretoria_regional")).toBe("108500");
+  expect(payload.has("unidade_educacional")).toBe(false);
   expect(payload.get("tipo_atendimento")).toBe("comum");
   expect(payload.get("informacoes_adicionais")).toBe("Observação");
   expect(payload.get("servicos[0]servico_especifico")).toBe("Pintura");
@@ -45,7 +46,7 @@ it("envia o formulário para a criação da solicitação DRE", async () => {
 it("envia somente o serviço selecionado quando não é outros", async () => {
   requisicao.mockResolvedValueOnce({ codigo: "SOL-002" });
   await criarSolicitacaoDreAction({
-    unidade_educacional: "2e7d7d7d-9b8b-4c92-9b3b-123456789abc",
+    diretoria_regional: "108500",
     tipo_atendimento: "urgente",
     informacoes_adicionais: "Reparo prioritário.",
     servicos: [
@@ -70,7 +71,7 @@ it("retorna o erro da API e propaga falhas inesperadas", async () => {
   const erro = new axios.AxiosError("Falha");
   Object.assign(erro, { response: { status: 400, data: { detail: "Dados inválidos." } } });
   requisicao.mockRejectedValueOnce(erro);
-  const dados = { unidade_educacional: "ue-1", tipo_atendimento: "comum" as const, servicos: [] };
+  const dados = { diretoria_regional: "108500", tipo_atendimento: "comum" as const, servicos: [] };
   expect(await criarSolicitacaoDreAction(dados)).toMatchObject({
     success: false,
     message: "Dados inválidos.",
