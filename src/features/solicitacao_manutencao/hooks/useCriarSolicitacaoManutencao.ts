@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { criarSolicitacaoDreAction } from "../services/criarSolicitacaoDre.api";
 
 import {
   criarEEnviarSolicitacaoManutencaoAction,
@@ -8,12 +9,14 @@ import {
 } from "../services/criarSolicitacaoManutencao.api";
 import type { CriarSolicitacaoManutencaoParams } from "../types/solicitacaoManutencao.types";
 
-export function useCriarSolicitacaoManutencao() {
+export function useCriarSolicitacaoManutencao(paraUePelaDre = false) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({ enviar, ...dados }: CriarSolicitacaoManutencaoParams) =>
-      enviar
+      paraUePelaDre
+        ? criarSolicitacaoDreAction({ ...dados, enviar })
+        : enviar
         ? criarEEnviarSolicitacaoManutencaoAction(dados)
         : criarSolicitacaoManutencaoAction(dados),
     meta: {

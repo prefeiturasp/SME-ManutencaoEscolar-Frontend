@@ -4,7 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { Info } from "lucide-react";
 
 import { FormError } from "@/components/form/FormError";
 import { Button } from "@/components/ui/button";
@@ -14,13 +15,17 @@ import { useSolicitacaoManutencaoEnviadaStore } from "@/features/solicitacao_man
 import type { SolicitacaoManutencaoFormData } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 import { useFeedbackEntidade } from "@/hooks/useFeedbackEntidade";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
+import { useUnidadePorCodigoEol } from "@/features/unidade_educacional/hooks/useUnidadePorCodigoEol";
 import { ConfirmarSolicitacaoManutencaoModal } from "./ConfirmarSolicitacaoManutencaoModal";
 import { DadosSolicitacaoManutencao } from "../compartilhados/DadosSolicitacaoManutencao";
 import { InformacoesUE } from "./InformacoesUE";
 import { InformacoesAdicionais } from "../compartilhados/InformacoesAdicionais";
 import { ServicosManutencao } from "../compartilhados/ServicosManutencao";
+import { DadosUnidadeEducacional } from "./DadosUnidadeEducacional";
 
-export default function CadastrarSolicitacaoManutencaoPage() {
+export default function CadastrarSolicitacaoManutencaoPage({
+  paraUePelaDre = false,
+}: Readonly<{ paraUePelaDre?: boolean }>) {
   const router = useRouter();
   const enviarParaAprovacaoRef = useRef(false);
   const { tratarResultado, tratarErroInesperado } = useFeedbackEntidade({
@@ -34,11 +39,34 @@ export default function CadastrarSolicitacaoManutencaoPage() {
     redirecionarEmErro: true,
     mensagemErro: "Não conseguimos registrar a solicitação. Por favor, tente novamente.",
   });
-  const { mutate, isPending } = useCriarSolicitacaoManutencao();
+  const { mutate, isPending } = useCriarSolicitacaoManutencao(paraUePelaDre);
   const envioEmAndamento = useRef(false);
   const [confirmacaoAberta, setConfirmacaoAberta] = useState(false);
-  const [dadosPendentes, setDadosPendentes] = useState<SolicitacaoManutencaoFormData>();
+  const [dadosPendentes, setDadosPendentes] = useState<
+    SolicitacaoManutencaoFormData & { servidor_responsavel_ue?: string }
+  >();
+  const [codigoEol, setCodigoEol] = useState("");
+  const [codigoPesquisado, setCodigoPesquisado] = useState("");
+  const [servidorResponsavel, setServidorResponsavel] = useState("");
+  const pesquisaUnidade = useUnidadePorCodigoEol(paraUePelaDre ? codigoPesquisado : "");
+  const unidadeRetornada =
+    codigoPesquisado && !pesquisaUnidade.isFetching && !pesquisaUnidade.isError
+      ? pesquisaUnidade.data
+      : undefined;
   const usuario = useUsuarioStore((state) => state.usuario);
+  const diretoria = usuario?.diretoriaRegional;
+  const idDre = typeof diretoria === "object" && diretoria !== null ? diretoria.id : undefined;
+  const idDreUnidade = unidadeRetornada?.diretoria_regional?.id;
+  const vinculoNaoVerificavel =
+    Boolean(unidadeRetornada) &&
+    (idDre == null ||
+      idDreUnidade == null ||
+      String(idDre).trim() === "" ||
+      String(idDreUnidade).trim() === "");
+  const unidadeDeOutraDre =
+    Boolean(unidadeRetornada) && !vinculoNaoVerificavel && String(idDre) !== String(idDreUnidade);
+  const unidadePesquisada =
+    vinculoNaoVerificavel || unidadeDeOutraDre ? undefined : unidadeRetornada;
   const unidade = usuario?.unidadeEducacional;
   const ue = typeof unidade === "object" && unidade !== null ? unidade : undefined;
   const {
@@ -52,13 +80,28 @@ export default function CadastrarSolicitacaoManutencaoPage() {
     mode: "onChange",
     defaultValues: { unidade_educacional: "", servicos: [], informacoes_adicionais: "" },
   });
+  const servicos = useWatch({ control, name: "servicos" });
   useEffect(() => {
-    setValue("unidade_educacional", ue?.uuid ?? "", { shouldValidate: true });
-  }, [ue?.uuid, setValue]);
-  const botaoDesabilitado = !isValid || isSubmitting || isPending || !ue?.uuid;
+    setValue(
+      "unidade_educacional",
+      paraUePelaDre ? (unidadePesquisada?.uuid ?? "") : (ue?.uuid ?? ""),
+      {
+        shouldValidate: true,
+      },
+    );
+  }, [ue?.uuid, unidadePesquisada?.uuid, paraUePelaDre, setValue]);
+  const botaoDesabilitado =
+    !isValid ||
+    isSubmitting ||
+    isPending ||
+    !(paraUePelaDre ? unidadePesquisada?.uuid && servidorResponsavel : ue?.uuid);
 
   function onSubmit(dados: SolicitacaoManutencaoFormData) {
-    setDadosPendentes(dados);
+    if (paraUePelaDre && !servidorResponsavel) return;
+    setDadosPendentes({
+      ...dados,
+      ...(paraUePelaDre ? { servidor_responsavel_ue: servidorResponsavel } : {}),
+    });
     setConfirmacaoAberta(true);
   }
 
@@ -123,12 +166,45 @@ export default function CadastrarSolicitacaoManutencaoPage() {
             </Button>
           </div>
         </div>
-        <InformacoesUE
-          unidade={unidade}
-          diretoriaRegional={usuario?.diretoriaRegional}
-          className="mt-4"
-        />
-        {!ue?.uuid && (
+        {paraUePelaDre && servicos.length === 0 && (
+          <output className="mt-6 flex items-start gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
+            <Info className="size-5 shrink-0" aria-hidden="true" />
+            Adicione pelo menos um serviço de manutenção para salvar a solicitação.
+          </output>
+        )}
+        {paraUePelaDre ? (
+          <DadosUnidadeEducacional
+            codigo={codigoEol}
+            onCodigoChange={(codigo) => {
+              setCodigoEol(codigo);
+              setCodigoPesquisado("");
+              setServidorResponsavel("");
+            }}
+            onPesquisar={() => {
+              setServidorResponsavel("");
+              const codigo = codigoEol.trim();
+              if (codigo === codigoPesquisado) void pesquisaUnidade.refetch();
+              else setCodigoPesquisado(codigo);
+            }}
+            unidade={unidadePesquisada}
+            carregando={Boolean(codigoPesquisado) && pesquisaUnidade.isFetching}
+            erro={Boolean(codigoPesquisado) && pesquisaUnidade.isError}
+            erroVinculo={
+              vinculoNaoVerificavel
+                ? "Não foi possível verificar o vínculo da unidade com a sua DRE."
+                : unidadeDeOutraDre
+                  ? "Esta unidade educacional não está vinculada à sua DRE."
+                  : undefined
+            }
+          />
+        ) : (
+          <InformacoesUE
+            unidade={unidade}
+            diretoriaRegional={usuario?.diretoriaRegional}
+            className="mt-4"
+          />
+        )}
+        {!paraUePelaDre && !ue?.uuid && (
           <FormError message="O usuário logado precisa ter uma unidade educacional vinculada." />
         )}
         <Controller
@@ -136,6 +212,12 @@ export default function CadastrarSolicitacaoManutencaoPage() {
           control={control}
           render={({ field, fieldState }) => (
             <DadosSolicitacaoManutencao
+              exibirServidorResponsavel={paraUePelaDre}
+              servidoresResponsaveis={(unidadePesquisada?.responsaveis ?? []).map(
+                (responsavel) => ({ value: responsavel.uuid, label: responsavel.nome }),
+              )}
+              servidorResponsavel={servidorResponsavel}
+              onServidorResponsavelChange={setServidorResponsavel}
               valor={field.value ?? ""}
               onChange={field.onChange}
               onBlur={() => {

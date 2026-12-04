@@ -1,5 +1,5 @@
-import { CadastrarSolicitacaoDrePage } from "@/features/solicitacao_manutencao/components/form/dre/CadastrarSolicitacaoDrePage";
+import CadastrarSolicitacaoManutencaoPage from "@/features/solicitacao_manutencao/components/form/ue/CadastrarSolicitacaoManutencaoPage";
 
 export default function Page() {
-  return <CadastrarSolicitacaoDrePage />;
+  return <CadastrarSolicitacaoManutencaoPage paraUePelaDre />;
 }

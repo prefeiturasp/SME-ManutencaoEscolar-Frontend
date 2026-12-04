@@ -7,6 +7,7 @@ import {
   type DecisaoDreFormData,
 } from "@/features/solicitacao_manutencao/schemas/analiseDreSchema";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
+import { podeAnalisarSolicitacaoDre } from "@/features/solicitacao_manutencao/utils/podeAnalisarSolicitacaoDre";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { formatarData } from "@/utils/formatadores";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -47,7 +48,8 @@ function AnaliseDre({ uuid }: Readonly<{ uuid: string }>) {
     ehDre &&
     !isPending &&
     !isError &&
-    data?.situacao === "aguardando_analise_dre" &&
+    !!data &&
+    podeAnalisarSolicitacaoDre(data) &&
     isValid &&
     !isSubmitting;
 
@@ -64,8 +66,8 @@ function AnaliseDre({ uuid }: Readonly<{ uuid: string }>) {
           </Button>
         </div>
       );
-    if (data.situacao !== "aguardando_analise_dre")
-      return <p role="alert">Esta solicitação não está aguardando análise da DRE.</p>;
+    if (!podeAnalisarSolicitacaoDre(data))
+      return <p role="alert">Esta solicitação não está disponível para análise da DRE.</p>;
     return (
       <>
         <DetalhesSolicitacaoManutencao solicitacao={data} exibirSituacao />

@@ -15,6 +15,9 @@ export function montarSolicitacaoManutencaoFormData(
   }
   payload.append("tipo_atendimento", dados.tipo_atendimento);
   payload.append("informacoes_adicionais", dados.informacoes_adicionais ?? "");
+  if (dados.servidor_responsavel_ue) {
+    payload.append("servidor_responsavel_ue", dados.servidor_responsavel_ue);
+  }
   dados.servicos.forEach((servico, indice) => {
     const prefixo = `servicos[${indice}]`;
     if (servico.servico === "outros") {
