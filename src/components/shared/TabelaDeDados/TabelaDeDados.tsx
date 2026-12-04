@@ -2,11 +2,14 @@ import { cn } from "@/lib/utils";
 
 import { DataTableProps } from "./types/TabelaDeDados.type";
 
+const ELEMENTOS_INTERATIVOS = "a, button, input, label, select, textarea";
+
 export function TabelaDeDados<T>({
   dados,
   colunas,
   obterChave,
   classNameLinha,
+  aoClicarLinha,
   atualizando = false,
 }: Readonly<DataTableProps<T>>) {
   return (
@@ -37,7 +40,22 @@ export function TabelaDeDados<T>({
               typeof classNameLinha === "function" ? classNameLinha(item) : classNameLinha;
 
             return (
-              <tr key={obterChave(item)} className={classeLinha}>
+              <tr
+                key={obterChave(item)}
+                className={
+                  aoClicarLinha
+                    ? cn("cursor-pointer hover:bg-white-smoke", classeLinha)
+                    : classeLinha
+                }
+                onClick={
+                  aoClicarLinha
+                    ? (evento) => {
+                        if ((evento.target as HTMLElement).closest(ELEMENTOS_INTERATIVOS)) return;
+                        aoClicarLinha(item);
+                      }
+                    : undefined
+                }
+              >
                 {colunas.map((coluna) => {
                   const classeCelula =
                     typeof coluna.classNameCelula === "function"

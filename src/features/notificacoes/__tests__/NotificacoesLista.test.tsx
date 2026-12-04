@@ -10,9 +10,11 @@ const mocks = vi.hoisted(() => ({
   toastErro: vi.fn(),
   toastSucesso: vi.fn(),
   refetchOpcoes: vi.fn(),
+  push: vi.fn(),
   opcoes: {} as Record<string, unknown>,
 }));
 vi.mock("next/image", () => ({ default: () => null }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("@/components/ui/toast-custom", () => ({
   toastErro: mocks.toastErro,
   toastSucesso: mocks.toastSucesso,
@@ -66,6 +68,21 @@ async function escolher(user: ReturnType<typeof userEvent.setup>, campo: string,
   await user.click(screen.getByRole("button", { name: campo }));
   await user.click(await screen.findByRole("option", { name: opcao }));
 }
+
+it("abre a notificação ao clicar em qualquer campo da linha", async () => {
+  render(<NotificacoesLista />);
+  await userEvent.click(screen.getByText("0000012"));
+  await userEvent.click(screen.getByText("Aviso"));
+  await userEvent.click(screen.getByText("Não lida"));
+  expect(mocks.push).toHaveBeenCalledTimes(3);
+  expect(mocks.push).toHaveBeenCalledWith("/notificacoes/detalhes/n1");
+});
+
+it("não abre a notificação ao marcar o checkbox da linha", async () => {
+  render(<NotificacoesLista />);
+  await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar notificação 0000012" }));
+  expect(mocks.push).not.toHaveBeenCalled();
+});
 
 it("mostra as notificações com rótulos e sem filtros aplicados", () => {
   render(<NotificacoesLista />);
@@ -190,7 +207,9 @@ it("seleciona uma ou todas as notificações da página e habilita as ações", 
   expect(todas).toBeChecked();
 
   await user.click(todas);
-  expect(screen.getByRole("checkbox", { name: "Selecionar notificação 0000012" })).not.toBeChecked();
+  expect(
+    screen.getByRole("checkbox", { name: "Selecionar notificação 0000012" }),
+  ).not.toBeChecked();
   expect(screen.getByRole("button", { name: "Excluir" })).toBeDisabled();
 
   await user.click(screen.getByRole("checkbox", { name: "Selecionar notificação 0000012" }));
@@ -205,7 +224,9 @@ it("marca as selecionadas como lidas, avisa o usuário e limpa a seleção", asy
   await user.click(screen.getByRole("button", { name: "Marcar como lida" }));
   expect(mocks.marcar).toHaveBeenCalledWith(["n1"]);
   expect(mocks.toastSucesso).toHaveBeenCalled();
-  expect(screen.getByRole("checkbox", { name: "Selecionar notificação 0000012" })).not.toBeChecked();
+  expect(
+    screen.getByRole("checkbox", { name: "Selecionar notificação 0000012" }),
+  ).not.toBeChecked();
 });
 
 it("avisa o erro ao marcar como lida e mantém a seleção", async () => {
@@ -227,7 +248,9 @@ it("exclui as selecionadas depois da confirmação e limpa a seleção", async (
   await user.click(screen.getByRole("button", { name: "Excluir notificação" }));
   expect(mocks.excluir).toHaveBeenCalledWith(["n1"]);
   await vi.waitFor(() =>
-    expect(screen.getByRole("checkbox", { name: "Selecionar notificação 0000012" })).not.toBeChecked(),
+    expect(
+      screen.getByRole("checkbox", { name: "Selecionar notificação 0000012" }),
+    ).not.toBeChecked(),
   );
 });
 
@@ -236,5 +259,7 @@ it("limpa a seleção ao mudar de página", async () => {
   render(<NotificacoesLista />);
   await user.click(screen.getByRole("checkbox", { name: "Selecionar notificação 0000012" }));
   await user.click(screen.getByRole("button", { name: /próxima/i }));
-  expect(screen.getByRole("checkbox", { name: "Selecionar notificação 0000012" })).not.toBeChecked();
+  expect(
+    screen.getByRole("checkbox", { name: "Selecionar notificação 0000012" }),
+  ).not.toBeChecked();
 });
