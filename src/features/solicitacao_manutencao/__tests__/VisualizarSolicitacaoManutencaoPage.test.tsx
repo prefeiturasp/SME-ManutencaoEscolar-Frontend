@@ -34,6 +34,46 @@ function preparar() {
 }
 
 describe("Detalhes da solicitação", () => {
+  it.each([
+    ["DRE", "ue", "aguardando_analise_dre", true],
+    ["DRE", "ue", "necessidade_revisao_dre", true],
+    ["DRE", "dre", "aguardando_analise_dre", false],
+    ["DRE", "DRE", "necessidade_revisao_dre", false],
+    ["DRE", "ue", "aprovada_dre", false],
+    ["UE", "ue", "aguardando_analise_dre", false],
+    ["SME", "ue", "necessidade_revisao_dre", false],
+  ])(
+    "controla o botão de análise para perfil %s, solicitante %s e situação %s",
+    async (perfil, solicitante, situacao, permitido) => {
+      useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
+      buscar.mockResolvedValue({
+        uuid: "s1",
+        solicitante,
+        situacao,
+        fase: "solicitacao",
+        tipo_atendimento: "comum",
+        unidade_educacional: { nome: "Escola" },
+        informacoes_adicionais: "",
+        servicos: [],
+      });
+      try {
+        preparar();
+        await screen.findByText("Escola");
+        const analisar = screen.queryByRole("link", { name: "Analisar solicitação" });
+        if (permitido) {
+          expect(analisar).toHaveAttribute("href", "/solicitacao_manutencao/analisar/s1");
+          expect(
+            screen.queryByRole("button", { name: "Editar solicitação" }),
+          ).not.toBeInTheDocument();
+        } else {
+          expect(analisar).not.toBeInTheDocument();
+          expect(screen.getByRole("button", { name: "Editar solicitação" })).toBeDisabled();
+        }
+      } finally {
+        useUsuarioStore.setState({ usuario: null });
+      }
+    },
+  );
   it.each(["DRE", "UE"])(
     "exibe a situação aguardando análise na visualização da %s",
     async (perfil) => {

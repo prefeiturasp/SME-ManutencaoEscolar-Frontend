@@ -91,9 +91,19 @@ describe("criarSolicitacaoManutencaoAction", () => {
     expect(payload.get("servicos[0]servico")).toBe("servico-uuid");
     expect(payload.get("servicos[1]servico_especifico")).toBe("Serralheria");
     expect(payload.get("informacoes_adicionais")).toBe("Observação");
+    expect(payload.has("servidor_responsavel_ue")).toBe(false);
     const imagem = payload.get("servicos[0]arquivos[0]arquivo") as File;
     expect(imagem.name).toBe("foto.png");
     expect(imagem.size).toBe(dados.servicos[0].arquivos[0].arquivo[0].size);
+  });
+
+  it("inclui o UUID do servidor responsável quando informado", async () => {
+    await criarSolicitacaoManutencaoAction({
+      ...criarDados(),
+      servidor_responsavel_ue: "responsavel-uuid",
+    });
+    const payload = requisicaoMock.mock.calls[0][0].data as FormData;
+    expect(payload.get("servidor_responsavel_ue")).toBe("responsavel-uuid");
   });
 
   it("retorna a mensagem de erro da API", async () => {
