@@ -13,12 +13,11 @@ export function useCriarSolicitacaoManutencao(paraUePelaDre = false) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ enviar, ...dados }: CriarSolicitacaoManutencaoParams) =>
-      paraUePelaDre
-        ? criarSolicitacaoDreAction({ ...dados, enviar })
-        : enviar
-        ? criarEEnviarSolicitacaoManutencaoAction(dados)
-        : criarSolicitacaoManutencaoAction(dados),
+    mutationFn: ({ enviar, ...dados }: CriarSolicitacaoManutencaoParams) => {
+      if (paraUePelaDre) return criarSolicitacaoDreAction({ ...dados, enviar });
+      if (enviar) return criarEEnviarSolicitacaoManutencaoAction(dados);
+      return criarSolicitacaoManutencaoAction(dados);
+    },
     meta: {
       loading: {
         titulo: "Aguarde um momento!",

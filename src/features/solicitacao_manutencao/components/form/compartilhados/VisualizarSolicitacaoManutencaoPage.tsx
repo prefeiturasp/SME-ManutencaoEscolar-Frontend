@@ -42,7 +42,7 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
           >
             Histórico da solicitação
           </Button>
-          {podeAnalisar ? (
+          {podeAnalisar && (
             <Button asChild variant="default" size="big-md" className="w-auto px-4">
               <Link
                 href={`/solicitacao_manutencao/analisar/${uuid}`}
@@ -51,13 +51,15 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
                 Analisar solicitação
               </Link>
             </Button>
-          ) : hrefEditar ? (
+          )}
+          {!podeAnalisar && hrefEditar && (
             <Button asChild variant="default" size="big-md">
               <Link href={hrefEditar} className="flex items-center gap-2">
                 Editar solicitação
               </Link>
             </Button>
-          ) : (
+          )}
+          {!podeAnalisar && !hrefEditar && (
             <Button type="button" variant="blocked" size="big-md" disabled>
               Editar solicitação
             </Button>

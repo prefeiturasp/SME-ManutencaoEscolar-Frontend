@@ -35,6 +35,12 @@ export function DadosSolicitacaoManutencao({
     isError,
     refetch,
   } = useOpcoesSolicitacaoManutencao("tipos-atendimento");
+  let descricao = "Selecione o tipo de atendimento da sua solicitação.";
+  if (somenteLeitura) descricao = "Tipo de atendimento da solicitação.";
+  if (exibirServidorResponsavel) {
+    descricao =
+      "Selecione o tipo de atendimento e o servidor responsável pela solicitação dentro da unidade educacional. Esta é uma etapa obrigatória.";
+  }
 
   return (
     <Card className={className}>
@@ -47,11 +53,7 @@ export function DadosSolicitacaoManutencao({
             {situacao && <SituacaoSolicitacao valor={situacao} />}
           </div>
           <p id={`${id}-descricao`} className="text-sm">
-            {exibirServidorResponsavel
-              ? "Selecione o tipo de atendimento e o servidor responsável pela solicitação dentro da unidade educacional. Esta é uma etapa obrigatória."
-              : somenteLeitura
-                ? "Tipo de atendimento da solicitação."
-                : "Selecione o tipo de atendimento da sua solicitação."}
+            {descricao}
           </p>
         </div>
 
