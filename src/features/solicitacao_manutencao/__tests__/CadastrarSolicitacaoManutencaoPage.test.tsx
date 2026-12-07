@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   toastErro: vi.fn(),
   replace: vi.fn(),
   pesquisa: vi.fn(),
+  refetch: vi.fn(),
   idDreUnidade: 3 as number | undefined,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }) }));
@@ -43,7 +44,7 @@ vi.mock("@/features/unidade_educacional/hooks/useUnidadePorCodigoEol", () => ({
           : undefined,
       isFetching: false,
       isError: codigo === "invalido",
-      refetch: vi.fn(),
+      refetch: mocks.refetch,
     };
   },
 }));
@@ -176,7 +177,7 @@ describe("CadastrarSolicitacaoManutencaoPage", () => {
     );
   });
   it("exige um servidor responsável no cadastro da DRE para a UE", async () => {
-    render(<CadastrarSolicitacaoManutencaoPage paraUePelaDre />);
+    const { container } = render(<CadastrarSolicitacaoManutencaoPage paraUePelaDre />);
     fireEvent.change(screen.getByLabelText("CODESC (Código EOL)"), {
       target: { value: "1234567" },
     });
@@ -187,7 +188,24 @@ describe("CadastrarSolicitacaoManutencaoPage", () => {
     fireEvent.click(await screen.findByRole("option", { name: "Comum" }));
     fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço de teste" }));
     expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
+    await act(async () => {
+      fireEvent.submit(container.querySelector("form")!);
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+  it("repete a pesquisa do mesmo código e limpa o responsável selecionado", async () => {
+    render(<CadastrarSolicitacaoManutencaoPage paraUePelaDre />);
+    fireEvent.change(screen.getByLabelText("CODESC (Código EOL)"), {
+      target: { value: "1234567" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
+    const servidor = screen.getByRole("combobox", { name: "Servidor responsável pelo cadastro" });
+    fireEvent.keyDown(servidor, { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: "Maria" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
+    expect(mocks.refetch).toHaveBeenCalledOnce();
+    expect(servidor).not.toHaveTextContent("Maria");
   });
   it("mantém os dados ao editar o código e os atualiza ao pesquisar", async () => {
     render(<CadastrarSolicitacaoManutencaoPage paraUePelaDre />);
