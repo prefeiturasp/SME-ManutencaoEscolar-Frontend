@@ -126,7 +126,7 @@ export function CadastrarSolicitacaoDrePage() {
         </output>
       )}
       <InformacoesDre />
-      <DadosSolicitacaoManutencao valor={tipoAtendimento} onChange={setTipoAtendimento} />
+      <DadosSolicitacaoManutencao exibirServidorResponsavel={false} valor={tipoAtendimento} onChange={setTipoAtendimento} />
       <ServicosManutencao valor={servicos} onChange={setServicos} />
       <InformacoesAdicionais valor={informacoes} onChange={setInformacoes} />
       <ConfirmarSolicitacaoManutencaoModal

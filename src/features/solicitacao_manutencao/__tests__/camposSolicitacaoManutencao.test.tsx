@@ -33,7 +33,7 @@ describe("campos da solicitação", () => {
     const onChange = vi.fn();
     const onBlur = vi.fn();
     render(
-      <DadosSolicitacaoManutencao
+      <DadosSolicitacaoManutencao exibirServidorResponsavel={false}
         valor=""
         onChange={onChange}
         onBlur={onBlur}
@@ -61,7 +61,7 @@ describe("campos da solicitação", () => {
   it("permite usar os campos sem callbacks opcionais", async () => {
     render(
       <>
-        <DadosSolicitacaoManutencao />
+        <DadosSolicitacaoManutencao exibirServidorResponsavel={false} />
         <InformacoesAdicionais />
       </>,
     );
@@ -111,7 +111,7 @@ vi.mock("../hooks/useOpcoesSolicitacaoManutencao", () => ({
 it("bloqueia o atendimento durante o carregamento sem mostrar erro de lista vazia", () => {
   consulta.data = undefined;
   consulta.isPending = true;
-  render(<DadosSolicitacaoManutencao />);
+  render(<DadosSolicitacaoManutencao exibirServidorResponsavel={false} />);
   expect(screen.getByRole("combobox")).toBeDisabled();
   expect(screen.getByText("Carregando...")).toBeInTheDocument();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -121,7 +121,7 @@ it("bloqueia o atendimento durante o carregamento sem mostrar erro de lista vazi
 it("informa a falha e permite tentar carregar os atendimentos novamente", () => {
   consulta.data = undefined;
   consulta.isError = true;
-  render(<DadosSolicitacaoManutencao />);
+  render(<DadosSolicitacaoManutencao exibirServidorResponsavel={false} />);
   expect(screen.getByRole("combobox")).toBeDisabled();
   expect(screen.getByText(/carregar os tipos de atendimento/)).toHaveAttribute("role", "alert");
   fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
@@ -131,7 +131,7 @@ it("informa a falha e permite tentar carregar os atendimentos novamente", () => 
 
 it("informa quando o backend retorna uma lista vazia de atendimentos", () => {
   consulta.data = [];
-  render(<DadosSolicitacaoManutencao />);
+  render(<DadosSolicitacaoManutencao exibirServidorResponsavel={false} />);
   expect(screen.getByRole("combobox")).toBeDisabled();
   expect(screen.getByText(/Nenhum tipo de atendimento/)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Tentar novamente" })).not.toBeInTheDocument();

@@ -23,7 +23,7 @@ export type AdicionarServicoManutencaoModalProps = Readonly<{
 }>;
 
 export type DadosSolicitacaoManutencaoProps = Readonly<{
-  exibirServidorResponsavel?: boolean;
+  exibirServidorResponsavel: boolean;
   servidoresResponsaveis?: readonly { value: string; label: string }[];
   servidorResponsavel?: string;
   onServidorResponsavelChange?: (valor: string) => void;

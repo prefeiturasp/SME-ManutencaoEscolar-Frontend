@@ -23,6 +23,18 @@ it.each([false, true])("envia a solicitação da DRE para a UE com enviar=%s", a
   expect(payload.has("diretoria_regional")).toBe(false);
 });
 
+it("não envia responsável em uma solicitação da própria DRE", async () => {
+  requisicao.mockResolvedValueOnce({ codigo: "SOL-004" });
+  await criarSolicitacaoDreAction({
+    diretoria_regional: "108500",
+    servidor_responsavel_ue: "servidor-uuid",
+    tipo_atendimento: "comum",
+    servicos: [],
+  });
+  const payload = requisicao.mock.calls.at(-1)?.[0].data as FormData;
+  expect(payload.has("servidor_responsavel_ue")).toBe(false);
+});
+
 it("envia o formulário para a criação da solicitação DRE", async () => {
   requisicao.mockResolvedValueOnce({ codigo: "SOL-001" });
   const dados = {

@@ -209,6 +209,7 @@ function FormularioEdicao({
       <InformacoesUE unidade={ue} />
       <FasesSolicitacaoManutencao fase={solicitacao.fase} />
       <DadosSolicitacaoManutencao
+        exibirServidorResponsavel={false}
         valor={tipo}
         onChange={setTipo}
         situacao={solicitacao.situacao === "nao_enviado_dre" ? solicitacao.situacao : undefined}

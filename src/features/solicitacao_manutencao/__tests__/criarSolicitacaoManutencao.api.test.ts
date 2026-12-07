@@ -97,13 +97,13 @@ describe("criarSolicitacaoManutencaoAction", () => {
     expect(imagem.size).toBe(dados.servicos[0].arquivos[0].arquivo[0].size);
   });
 
-  it("inclui o UUID do servidor responsável quando informado", async () => {
+  it("não envia o servidor responsável em solicitações da UE", async () => {
     await criarSolicitacaoManutencaoAction({
       ...criarDados(),
       servidor_responsavel_ue: "responsavel-uuid",
     });
     const payload = requisicaoMock.mock.calls[0][0].data as FormData;
-    expect(payload.get("servidor_responsavel_ue")).toBe("responsavel-uuid");
+    expect(payload.has("servidor_responsavel_ue")).toBe(false);
   });
 
   it("retorna a mensagem de erro da API", async () => {

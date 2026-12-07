@@ -21,7 +21,7 @@ export async function criarSolicitacaoDreAction({
       url: enviar
         ? "/solicitacoes-manutencao/solicitacao-dre/?enviar=true"
         : "/solicitacoes-manutencao/solicitacao-dre/",
-      data: montarSolicitacaoManutencaoFormData(dados),
+      data: montarSolicitacaoManutencaoFormData(dados, true),
       headers: { "Content-Type": "multipart/form-data" },
     });
     return { success: true, codigo: resposta.codigo };

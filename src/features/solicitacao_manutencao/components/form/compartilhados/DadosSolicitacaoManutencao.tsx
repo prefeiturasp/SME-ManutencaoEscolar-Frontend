@@ -23,7 +23,7 @@ export function DadosSolicitacaoManutencao({
   erro,
   className,
   situacao,
-  exibirServidorResponsavel = false,
+  exibirServidorResponsavel,
   servidoresResponsaveis = [],
   servidorResponsavel,
   onServidorResponsavelChange,
