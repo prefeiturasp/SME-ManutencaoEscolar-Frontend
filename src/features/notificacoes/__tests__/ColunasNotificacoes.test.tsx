@@ -103,7 +103,8 @@ it("marca a seleção geral quando todas estão selecionadas e nenhuma quando va
   }) as HTMLInputElement;
   expect(geral).toBeChecked();
   expect(geral.indeterminate).toBe(false);
+  render(<>{colunas[0].renderizar(notificacao)}</>);
   expect(
-    (colunas[0].renderizar(notificacao) as React.ReactElement<{ checked: boolean }>).props.checked,
-  ).toBe(false);
+    screen.getByRole("checkbox", { name: `Selecionar notificação ${notificacao.codigo}` }),
+  ).not.toBeChecked();
 });

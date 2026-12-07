@@ -53,6 +53,45 @@ it("mostra código, tipo, título e o link AQUI para a solicitação em visualiz
   expect(screen.getByRole("link", { name: "Voltar" })).toHaveAttribute("href", "/notificacoes");
 });
 
+it("mantém o texto da mensagem em volta do link AQUI", () => {
+  render(<DetalheNotificacaoPage uuid="n1" />);
+  expect(
+    screen.getByText(/para conferir todos os dados da solicitação realizada\./),
+  ).toHaveTextContent("Clique AQUI para conferir todos os dados da solicitação realizada.");
+});
+
+it("usa a mensagem de aprovação da DRE com o link para a solicitação", () => {
+  mocks.detalhe = {
+    data: {
+      ...notificacao,
+      titulo: 'Usuário Ana RF 7654321 alterou a manutenção n° 9 para a situação "Aprovada (DRE)".',
+      mensagem:
+        'Usuário Ana RF 7654321 alterou a manutenção n° 9 para a situação "Aprovada (DRE)". Acesse AQUI a solicitação para acompanhamento.',
+    },
+    isPending: false,
+    isError: false,
+  };
+  render(<DetalheNotificacaoPage uuid="n1" />);
+  expect(screen.getByRole("link", { name: "AQUI" })).toHaveAttribute(
+    "href",
+    "/solicitacao_manutencao/visualizar/sol-1",
+  );
+  expect(screen.getByText(/Acesse/)).toHaveTextContent(
+    "Acesse AQUI a solicitação para acompanhamento.",
+  );
+});
+
+it("exibe a mensagem sem link quando ela não tem a palavra AQUI", () => {
+  mocks.detalhe = {
+    data: { ...notificacao, mensagem: "Aviso sem link." },
+    isPending: false,
+    isError: false,
+  };
+  render(<DetalheNotificacaoPage uuid="n1" />);
+  expect(screen.getByText("Aviso sem link.")).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "AQUI" })).not.toBeInTheDocument();
+});
+
 it("exibe a mensagem simples quando a notificação não tem solicitação", () => {
   mocks.detalhe = {
     data: { ...notificacao, solicitacao_manutencao_uuid: null, mensagem: "Aviso geral." },
