@@ -33,7 +33,7 @@ it("exibe os dados da DRE e o endereço do usuário logado", () => {
   for (const valor of [
     "DRE GUAIANASES",
     "108500",
-    "DRE ADMIN 123",
+    "DRE ADMIN - 123",
     "RUA AGAPITO MALUF",
     "58",
     "VILA PRINCESA ISABEL",

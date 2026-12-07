@@ -19,6 +19,7 @@ export function DetalhesSolicitacaoManutencao({
       <InformacoesUE unidade={solicitacao.unidade_educacional} />
       <FasesSolicitacaoManutencao fase={solicitacao.fase} />
       <DadosSolicitacaoManutencao
+        exibirServidorResponsavel={false}
         valor={solicitacao.tipo_atendimento}
         situacao={
           exibirSituacao || solicitacao.situacao === "nao_enviado_dre"

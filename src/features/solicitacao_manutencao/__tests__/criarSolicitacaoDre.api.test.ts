@@ -6,6 +6,35 @@ import { criarSolicitacaoDreAction } from "../services/criarSolicitacaoDre.api";
 vi.mock("@/actions/http/requisicao-autenticada", () => ({ requisicaoAutenticada: vi.fn() }));
 const requisicao = vi.mocked(requisicaoAutenticada);
 
+it.each([false, true])("envia a solicitação da DRE para a UE com enviar=%s", async (enviar) => {
+  requisicao.mockResolvedValueOnce({ codigo: "SOL-003" });
+  await criarSolicitacaoDreAction({
+    unidade_educacional: "ue-uuid",
+    servidor_responsavel_ue: "servidor-uuid",
+    tipo_atendimento: "comum",
+    servicos: [],
+    enviar,
+  });
+  const chamada = requisicao.mock.calls.at(-1)?.[0];
+  expect(chamada?.url).toBe(`/solicitacoes-manutencao/solicitacao-dre/${enviar ? "?enviar=true" : ""}`);
+  const payload = chamada?.data as FormData;
+  expect(payload.get("unidade_educacional")).toBe("ue-uuid");
+  expect(payload.get("servidor_responsavel_ue")).toBe("servidor-uuid");
+  expect(payload.has("diretoria_regional")).toBe(false);
+});
+
+it("não envia responsável em uma solicitação da própria DRE", async () => {
+  requisicao.mockResolvedValueOnce({ codigo: "SOL-004" });
+  await criarSolicitacaoDreAction({
+    diretoria_regional: "108500",
+    servidor_responsavel_ue: "servidor-uuid",
+    tipo_atendimento: "comum",
+    servicos: [],
+  });
+  const payload = requisicao.mock.calls.at(-1)?.[0].data as FormData;
+  expect(payload.has("servidor_responsavel_ue")).toBe(false);
+});
+
 it("envia o formulário para a criação da solicitação DRE", async () => {
   requisicao.mockResolvedValueOnce({ codigo: "SOL-001" });
   const dados = {

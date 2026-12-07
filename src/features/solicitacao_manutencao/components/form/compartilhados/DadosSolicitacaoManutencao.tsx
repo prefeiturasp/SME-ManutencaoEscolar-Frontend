@@ -23,6 +23,10 @@ export function DadosSolicitacaoManutencao({
   erro,
   className,
   situacao,
+  exibirServidorResponsavel,
+  servidoresResponsaveis = [],
+  servidorResponsavel,
+  onServidorResponsavelChange,
 }: DadosSolicitacaoManutencaoProps) {
   const id = useId();
   const {
@@ -31,6 +35,12 @@ export function DadosSolicitacaoManutencao({
     isError,
     refetch,
   } = useOpcoesSolicitacaoManutencao("tipos-atendimento");
+  let descricao = "Selecione o tipo de atendimento da sua solicitação.";
+  if (somenteLeitura) descricao = "Tipo de atendimento da solicitação.";
+  if (exibirServidorResponsavel) {
+    descricao =
+      "Selecione o tipo de atendimento e o servidor responsável pela solicitação dentro da unidade educacional. Esta é uma etapa obrigatória.";
+  }
 
   return (
     <Card className={className}>
@@ -43,57 +53,82 @@ export function DadosSolicitacaoManutencao({
             {situacao && <SituacaoSolicitacao valor={situacao} />}
           </div>
           <p id={`${id}-descricao`} className="text-sm">
-            {somenteLeitura
-              ? "Tipo de atendimento da solicitação."
-              : "Selecione o tipo de atendimento da sua solicitação."}
+            {descricao}
           </p>
         </div>
 
-        <div className="w-full space-y-1 sm:max-w-96 has-[:disabled]:cursor-not-allowed">
-          <Label htmlFor={id} className="text-sm font-semibold">
-            Tipo de atendimento
-          </Label>
-          <Select
-            name="tipo_atendimento"
-            required
-            disabled={somenteLeitura || isPending || isError || opcoes.length === 0}
-            value={valor}
-            onOpenChange={(aberto) => {
-              if (!aberto) onBlur?.();
-            }}
-            onValueChange={(value) => onChange?.(value)}
+        <div className={exibirServidorResponsavel ? "grid gap-4 sm:grid-cols-2" : ""}>
+          <div
+            className={`w-full space-y-1 has-[:disabled]:cursor-not-allowed ${exibirServidorResponsavel ? "" : "sm:max-w-96"}`}
           >
-            <SelectTrigger
-              id={id}
-              className="w-full cursor-pointer"
-              onBlur={onBlur}
-              aria-invalid={Boolean(erro)}
-              aria-describedby={erro ? `${id}-descricao ${id}-erro` : `${id}-descricao`}
+            <Label htmlFor={id} className="text-sm font-semibold">
+              Tipo de atendimento
+            </Label>
+            <Select
+              name="tipo_atendimento"
+              required
+              disabled={somenteLeitura || isPending || isError || opcoes.length === 0}
+              value={valor}
+              onOpenChange={(aberto) => {
+                if (!aberto) onBlur?.();
+              }}
+              onValueChange={(value) => onChange?.(value)}
             >
-              <SelectValue placeholder={isPending ? "Carregando..." : "Selecione"} />
-            </SelectTrigger>
-            <SelectContent position="popper" align="start">
-              {opcoes.map((opcao) => (
-                <SelectItem key={opcao.value} value={opcao.value}>
-                  {opcao.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {isError && (
-            <div role="alert">
-              <FormError message="Não foi possível carregar os tipos de atendimento." />
-              <button type="button" onClick={() => void refetch()}>
-                Tentar novamente
-              </button>
-            </div>
-          )}
-          {!isPending && !isError && opcoes.length === 0 && (
-            <FormError message="Nenhum tipo de atendimento disponível." />
-          )}
-          {erro && (
-            <div id={`${id}-erro`}>
-              <FormError message={erro} />
+              <SelectTrigger
+                id={id}
+                className="w-full cursor-pointer"
+                onBlur={onBlur}
+                aria-invalid={Boolean(erro)}
+                aria-describedby={erro ? `${id}-descricao ${id}-erro` : `${id}-descricao`}
+              >
+                <SelectValue placeholder={isPending ? "Carregando..." : "Selecione"} />
+              </SelectTrigger>
+              <SelectContent position="popper" align="start">
+                {opcoes.map((opcao) => (
+                  <SelectItem key={opcao.value} value={opcao.value}>
+                    {opcao.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {isError && (
+              <div role="alert">
+                <FormError message="Não foi possível carregar os tipos de atendimento." />
+                <button type="button" onClick={() => void refetch()}>
+                  Tentar novamente
+                </button>
+              </div>
+            )}
+            {!isPending && !isError && opcoes.length === 0 && (
+              <FormError message="Nenhum tipo de atendimento disponível." />
+            )}
+            {erro && (
+              <div id={`${id}-erro`}>
+                <FormError message={erro} />
+              </div>
+            )}
+          </div>
+          {exibirServidorResponsavel && (
+            <div className="w-full space-y-1 has-[:disabled]:cursor-not-allowed">
+              <Label htmlFor={`${id}-servidor`} className="text-sm font-semibold">
+                Servidor responsável pelo cadastro
+              </Label>
+              <Select
+                disabled={somenteLeitura || servidoresResponsaveis.length === 0}
+                value={servidorResponsavel}
+                onValueChange={onServidorResponsavelChange}
+              >
+                <SelectTrigger id={`${id}-servidor`} className="w-full">
+                  <SelectValue placeholder="Selecione" />
+                </SelectTrigger>
+                <SelectContent position="popper" align="start">
+                  {servidoresResponsaveis.map((servidor) => (
+                    <SelectItem key={servidor.value} value={servidor.value}>
+                      {servidor.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           )}
         </div>

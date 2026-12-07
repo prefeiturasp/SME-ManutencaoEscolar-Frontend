@@ -23,6 +23,10 @@ export type AdicionarServicoManutencaoModalProps = Readonly<{
 }>;
 
 export type DadosSolicitacaoManutencaoProps = Readonly<{
+  exibirServidorResponsavel: boolean;
+  servidoresResponsaveis?: readonly { value: string; label: string }[];
+  servidorResponsavel?: string;
+  onServidorResponsavelChange?: (valor: string) => void;
   somenteLeitura?: boolean;
   valor?: TipoAtendimento;
   onChange?: (valor: TipoAtendimento) => void;
@@ -82,6 +86,7 @@ export type CriarSolicitacaoManutencaoParams = Omit<SolicitacaoManutencaoFormDat
     arquivos: { arquivo: [File] }[];
   })[];
   enviar?: boolean;
+  servidor_responsavel_ue?: string;
 };
 
 export type CriarSolicitacaoDreParams = Omit<

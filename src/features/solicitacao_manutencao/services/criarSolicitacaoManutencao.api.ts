@@ -27,7 +27,7 @@ async function criarSolicitacao(
   dados: Omit<CriarSolicitacaoManutencaoParams, "enviar">,
   enviar: boolean,
 ): Promise<CriarSolicitacaoManutencaoResultado> {
-  const payload = montarSolicitacaoManutencaoFormData(dados);
+  const payload = montarSolicitacaoManutencaoFormData(dados, false);
 
   try {
     const url = enviar

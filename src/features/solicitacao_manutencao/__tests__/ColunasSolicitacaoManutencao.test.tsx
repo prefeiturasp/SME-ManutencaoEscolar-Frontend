@@ -3,13 +3,16 @@ import { expect, it } from "vitest";
 import { criarColunasSolicitacaoManutencao } from "../components/list/ColunasSolicitacaoManutencao";
 
 it.each([
-  [true, "aguardando_analise_dre", true],
-  [true, "nao_enviado_dre", false],
-  [true, "aprovada_dre", false],
-  [false, "aguardando_analise_dre", false],
+  [true, "aguardando_analise_dre", "ue", true],
+  [true, "necessidade_revisao_dre", "ue", true],
+  [true, "aguardando_analise_dre", "dre", false],
+  [true, "necessidade_revisao_dre", "DRE", false],
+  [true, "nao_enviado_dre", "ue", false],
+  [true, "aprovada_dre", "ue", false],
+  [false, "aguardando_analise_dre", "ue", false],
 ] as const)(
-  "controla o acesso à página de análise: DRE=%s, situação=%s",
-  (ehGestorDre, situacao, permitido) => {
+  "controla o acesso à página de análise: DRE=%s, situação=%s, solicitante=%s",
+  (ehGestorDre, situacao, solicitante, permitido) => {
     const colunas = criarColunasSolicitacaoManutencao({
       fases: [],
       situacoes: [],
@@ -22,6 +25,7 @@ it.each([
           uuid: "sol1",
           codigo: "0001",
           situacao,
+          solicitante,
           fase: "solicitacao",
           tipo_atendimento: "comum",
           data_envio: null,

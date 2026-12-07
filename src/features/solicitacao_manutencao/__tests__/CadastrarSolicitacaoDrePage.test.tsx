@@ -36,24 +36,27 @@ vi.mock("../components/form/compartilhados/DadosSolicitacaoManutencao", () => ({
 }));
 vi.mock("../components/form/compartilhados/ServicosManutencao", () => ({
   ServicosManutencao: ({ onChange }: { onChange: (value: object[]) => void }) => (
-    <button
-      onClick={() =>
-        onChange([
-          {
-            id: "1",
-            servico: feedback.servico,
-            servico_especifico: "Pintura",
-            local_reparo: "Cozinha",
-            descricao: "Reparo",
-            arquivos: feedback.arquivos
-              ? [new File(["foto"], "foto.jpg", { type: "image/jpeg" })]
-              : [],
-          },
-        ])
-      }
-    >
-      Adicionar serviço
-    </button>
+    <>
+      <button
+        onClick={() =>
+          onChange([
+            {
+              id: "1",
+              servico: feedback.servico,
+              servico_especifico: "Pintura",
+              local_reparo: "Cozinha",
+              descricao: "Reparo",
+              arquivos: feedback.arquivos
+                ? [new File(["foto"], "foto.jpg", { type: "image/jpeg" })]
+                : [],
+            },
+          ])
+        }
+      >
+        Adicionar serviço
+      </button>
+      <button onClick={() => onChange([])}>Remover serviços</button>
+    </>
   ),
 }));
 vi.mock("../components/form/compartilhados/InformacoesAdicionais", () => ({
@@ -72,6 +75,17 @@ it("abre a confirmação da DRE após informar atendimento e serviço", async ()
   );
   await user.click(screen.getByRole("button", { name: "Revisar informações" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("mostra o aviso apenas enquanto não houver serviços", async () => {
+  render(<CadastrarSolicitacaoDrePage />);
+  const user = userEvent.setup();
+  const mensagem = "Adicione pelo menos um serviço de manutenção para salvar a solicitação.";
+  expect(screen.getByText(mensagem)).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Adicionar serviço" }));
+  expect(screen.queryByText(mensagem)).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Remover serviços" }));
+  expect(screen.getByText(mensagem)).toBeInTheDocument();
 });
 
 it("não permite salvar sem código da DRE no login", async () => {

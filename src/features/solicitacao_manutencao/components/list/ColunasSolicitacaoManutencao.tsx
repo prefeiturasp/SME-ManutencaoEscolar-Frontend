@@ -4,6 +4,7 @@ import type { Opcao } from "@/components/types/opcao.types";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { SolicitacaoManutencaoResumo } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
+import { podeAnalisarSolicitacaoDre } from "@/features/solicitacao_manutencao/utils/podeAnalisarSolicitacaoDre";
 import { format, isValid, parseISO } from "date-fns";
 import { FileText, Pencil, Search, Send } from "lucide-react";
 import Link from "next/link";
@@ -127,8 +128,7 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
       classNameCelula: "w-px border-l whitespace-nowrap",
       renderizar: (solicitacao) => {
         if (opcoes.ehGestorSme) return renderizarAcoesSme(solicitacao);
-        const podeAnalisar =
-          opcoes.ehGestorDre && solicitacao.situacao === "aguardando_analise_dre";
+        const podeAnalisar = opcoes.ehGestorDre && podeAnalisarSolicitacaoDre(solicitacao);
         const podeEditar =
           !opcoes.ehGestorDre &&
           (solicitacao.situacao === "necessidade_revisao_ue" ||

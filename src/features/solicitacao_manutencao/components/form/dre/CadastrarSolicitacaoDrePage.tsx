@@ -119,12 +119,14 @@ export function CadastrarSolicitacaoDrePage() {
           </Button>
         </div>
       </div>
-      <output className="mt-6 flex items-start gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
-        <Info className="size-5 shrink-0" aria-hidden="true" />
-        Adicione pelo menos um serviço de manutenção para salvar a solicitação.{" "}
-      </output>
+      {servicos.length === 0 && (
+        <output className="mt-6 flex items-start gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
+          <Info className="size-5 shrink-0" aria-hidden="true" />
+          Adicione pelo menos um serviço de manutenção para salvar a solicitação.
+        </output>
+      )}
       <InformacoesDre />
-      <DadosSolicitacaoManutencao valor={tipoAtendimento} onChange={setTipoAtendimento} />
+      <DadosSolicitacaoManutencao exibirServidorResponsavel={false} valor={tipoAtendimento} onChange={setTipoAtendimento} />
       <ServicosManutencao valor={servicos} onChange={setServicos} />
       <InformacoesAdicionais valor={informacoes} onChange={setInformacoes} />
       <ConfirmarSolicitacaoManutencaoModal

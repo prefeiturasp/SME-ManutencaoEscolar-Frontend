@@ -6,6 +6,7 @@ import type {
 export function montarSolicitacaoManutencaoFormData(
   dados:
     Omit<CriarSolicitacaoManutencaoParams, "enviar"> | Omit<CriarSolicitacaoDreParams, "enviar">,
+  permitirServidorResponsavel: boolean,
 ) {
   const payload = new FormData();
   if ("diretoria_regional" in dados) {
@@ -15,6 +16,9 @@ export function montarSolicitacaoManutencaoFormData(
   }
   payload.append("tipo_atendimento", dados.tipo_atendimento);
   payload.append("informacoes_adicionais", dados.informacoes_adicionais ?? "");
+  if (permitirServidorResponsavel && !("diretoria_regional" in dados) && dados.servidor_responsavel_ue) {
+    payload.append("servidor_responsavel_ue", dados.servidor_responsavel_ue);
+  }
   dados.servicos.forEach((servico, indice) => {
     const prefixo = `servicos[${indice}]`;
     if (servico.servico === "outros") {

@@ -29,7 +29,7 @@ vi.mock("../components/form/compartilhados/VisualizarServicosManutencao", () => 
 vi.mock("../components/form/compartilhados/InformacoesAdicionais", () => ({ InformacoesAdicionais: () => null }));
 
 it("exibe no cabeçalho o rótulo da situação retornado pelo backend", () => {
-  render(<DadosSolicitacaoManutencao somenteLeitura situacao="aguardando_analise_dre" />);
+  render(<DadosSolicitacaoManutencao exibirServidorResponsavel={false} somenteLeitura situacao="aguardando_analise_dre" />);
   const titulo = screen.getByRole("heading", { name: "Dados da solicitação" });
   expect(titulo.parentElement).toContainElement(
     screen.getByText("Situação retornada pelo backend"),
@@ -39,7 +39,7 @@ it("exibe no cabeçalho o rótulo da situação retornado pelo backend", () => {
 it("exibe o texto padrão enquanto as situações não estão disponíveis", () => {
   mocks.semSituacoes = true;
   try {
-    render(<DadosSolicitacaoManutencao somenteLeitura situacao="aguardando_analise_dre" />);
+    render(<DadosSolicitacaoManutencao exibirServidorResponsavel={false} somenteLeitura situacao="aguardando_analise_dre" />);
     expect(screen.getByText("Aguardando análise da DRE")).toBeInTheDocument();
   } finally {
     mocks.semSituacoes = false;
@@ -47,12 +47,12 @@ it("exibe o texto padrão enquanto as situações não estão disponíveis", () 
 });
 
 it("exibe o código quando a situação não consta nas opções", () => {
-  render(<DadosSolicitacaoManutencao somenteLeitura situacao="situacao_desconhecida" />);
+  render(<DadosSolicitacaoManutencao exibirServidorResponsavel={false} somenteLeitura situacao="situacao_desconhecida" />);
   expect(screen.getByText("situacao_desconhecida")).toBeInTheDocument();
 });
 
 it("exibe a situação não enviada para DRE mesmo sem o catálogo", () => {
-  render(<DadosSolicitacaoManutencao situacao="nao_enviado_dre" />);
+  render(<DadosSolicitacaoManutencao exibirServidorResponsavel={false} situacao="nao_enviado_dre" />);
   expect(screen.getByText("Não enviada para a DRE")).toBeInTheDocument();
 });
 

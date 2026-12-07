@@ -5,6 +5,7 @@ import { obterMensagemErro } from "@/utils/erro";
 import axios from "axios";
 import type {
   CriarSolicitacaoDreParams,
+  CriarSolicitacaoManutencaoParams,
   CriarSolicitacaoManutencaoResultado,
   SolicitacaoManutencaoCriada,
 } from "../types/solicitacaoManutencao.types";
@@ -13,14 +14,14 @@ import { montarSolicitacaoManutencaoFormData } from "../utils/montarSolicitacaoM
 export async function criarSolicitacaoDreAction({
   enviar = false,
   ...dados
-}: CriarSolicitacaoDreParams): Promise<CriarSolicitacaoManutencaoResultado> {
+}: CriarSolicitacaoDreParams | CriarSolicitacaoManutencaoParams): Promise<CriarSolicitacaoManutencaoResultado> {
   try {
     const resposta = await requisicaoAutenticada<SolicitacaoManutencaoCriada>({
       method: "POST",
       url: enviar
         ? "/solicitacoes-manutencao/solicitacao-dre/?enviar=true"
         : "/solicitacoes-manutencao/solicitacao-dre/",
-      data: montarSolicitacaoManutencaoFormData(dados),
+      data: montarSolicitacaoManutencaoFormData(dados, true),
       headers: { "Content-Type": "multipart/form-data" },
     });
     return { success: true, codigo: resposta.codigo };

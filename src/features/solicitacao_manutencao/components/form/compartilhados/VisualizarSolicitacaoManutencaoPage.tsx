@@ -3,6 +3,7 @@
 import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
+import { podeAnalisarSolicitacaoDre } from "@/features/solicitacao_manutencao/utils/podeAnalisarSolicitacaoDre";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -22,6 +23,7 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
     !isError &&
     (data?.situacao === "necessidade_revisao_ue" || data?.situacao === "nao_enviado_dre");
   const hrefEditar = podeEditar ? `/solicitacao_manutencao/${uuid}/editar` : undefined;
+  const podeAnalisar = perfil === "DRE" && !isError && !!data && podeAnalisarSolicitacaoDre(data);
 
   return (
     <div className="space-y-4">
@@ -40,13 +42,24 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
           >
             Histórico da solicitação
           </Button>
-          {hrefEditar ? (
+          {podeAnalisar && (
+            <Button asChild variant="default" size="big-md" className="w-auto px-4">
+              <Link
+                href={`/solicitacao_manutencao/analisar/${uuid}`}
+                className="flex items-center gap-2"
+              >
+                Analisar solicitação
+              </Link>
+            </Button>
+          )}
+          {!podeAnalisar && hrefEditar && (
             <Button asChild variant="default" size="big-md">
               <Link href={hrefEditar} className="flex items-center gap-2">
                 Editar solicitação
               </Link>
             </Button>
-          ) : (
+          )}
+          {!podeAnalisar && !hrefEditar && (
             <Button type="button" variant="blocked" size="big-md" disabled>
               Editar solicitação
             </Button>

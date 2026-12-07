@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import CadastrarSolicitacaoManutencaoPage from "../components/form/ue/CadastrarSolicitacaoManutencaoPage";
+import { DadosUnidadeEducacional } from "../components/form/ue/DadosUnidadeEducacional";
 import { useSolicitacaoManutencaoEnviadaStore } from "../stores/useSolicitacaoManutencaoEnviadaStore";
 import type {
   CriarSolicitacaoManutencaoParams,
@@ -15,6 +16,9 @@ const mocks = vi.hoisted(() => ({
   toast: vi.fn(),
   toastErro: vi.fn(),
   replace: vi.fn(),
+  pesquisa: vi.fn(),
+  refetch: vi.fn(),
+  idDreUnidade: 3 as number | undefined,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }) }));
 vi.mock("@/stores/useUsuarioStore", () => ({
@@ -23,6 +27,26 @@ vi.mock("@/stores/useUsuarioStore", () => ({
 }));
 vi.mock("../hooks/useCriarSolicitacaoManutencao", () => ({
   useCriarSolicitacaoManutencao: () => ({ mutate: mocks.mutate, isPending: mocks.isPending }),
+}));
+vi.mock("@/features/unidade_educacional/hooks/useUnidadePorCodigoEol", () => ({
+  useUnidadePorCodigoEol: (codigo: string) => {
+    mocks.pesquisa(codigo);
+    return {
+      data:
+        codigo === "1234567"
+          ? {
+              uuid: "uuid-da-ue",
+              nome: "Escola pesquisada",
+              diretoria_regional:
+                mocks.idDreUnidade === undefined ? undefined : { id: mocks.idDreUnidade },
+              responsaveis: [{ uuid: "responsavel-1", nome: "Maria" }],
+            }
+          : undefined,
+      isFetching: false,
+      isError: codigo === "invalido",
+      refetch: mocks.refetch,
+    };
+  },
 }));
 vi.mock("@/components/ui/toast-custom", () => ({
   toastSucesso: mocks.toast,
@@ -64,6 +88,9 @@ vi.mock("../components/form/compartilhados/ServicosManutencao", () => ({
       >
         Adicionar Outros de teste
       </button>
+      <button type="button" onClick={() => onChange([])}>
+        Remover serviços de teste
+      </button>
     </>
   ),
 }));
@@ -101,6 +128,131 @@ async function abrirConfirmacao(outros = false) {
   await screen.findByRole("dialog");
 }
 describe("CadastrarSolicitacaoManutencaoPage", () => {
+  it("mostra a pesquisa em andamento e impede uma nova pesquisa até concluir", () => {
+    const onPesquisar = vi.fn();
+    const props = { codigo: "1234567", onCodigoChange: vi.fn(), onPesquisar, erro: false };
+    const { rerender } = render(<DadosUnidadeEducacional {...props} carregando />);
+    expect(screen.getByRole("button", { name: "Pesquisando..." })).toBeDisabled();
+    rerender(<DadosUnidadeEducacional {...props} carregando={false} />);
+    const botao = screen.getByRole("button", { name: "Pesquisar" });
+    expect(botao).toBeEnabled();
+    fireEvent.click(botao);
+    expect(onPesquisar).toHaveBeenCalledOnce();
+  });
+  it("mostra o aviso de serviço enquanto a DRE não adicionar um serviço para a UE", async () => {
+    render(<CadastrarSolicitacaoManutencaoPage paraUePelaDre />);
+    const mensagem = "Adicione pelo menos um serviço de manutenção para salvar a solicitação.";
+    expect(screen.getByText(mensagem)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço de teste" }));
+    await waitFor(() => expect(screen.queryByText(mensagem)).not.toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Remover serviços de teste" }));
+    await waitFor(() => expect(screen.getByText(mensagem)).toBeInTheDocument());
+  });
+  it("pesquisa a UE, apresenta responsáveis e envia o UUID da unidade", async () => {
+    render(<CadastrarSolicitacaoManutencaoPage paraUePelaDre />);
+    expect(
+      screen.getByRole("combobox", { name: "Servidor responsável pelo cadastro" }),
+    ).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("CODESC (Código EOL)"), {
+      target: { value: "1234567" },
+    });
+    expect(mocks.pesquisa).toHaveBeenLastCalledWith("");
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
+    expect(mocks.pesquisa).toHaveBeenLastCalledWith("1234567");
+    expect(screen.getByText("Escola pesquisada")).toBeInTheDocument();
+    const servidor = screen.getByRole("combobox", { name: "Servidor responsável pelo cadastro" });
+    expect(servidor).toBeEnabled();
+    fireEvent.keyDown(servidor, { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: "Maria" }));
+    expect(servidor).toHaveTextContent("Maria");
+    await abrirConfirmacao();
+    fireEvent.click(screen.getByRole("button", { name: "Salvar e continuar depois" }));
+    expect(mocks.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        unidade_educacional: "uuid-da-ue",
+        servidor_responsavel_ue: "responsavel-1",
+        enviar: false,
+      }),
+      expect.any(Object),
+    );
+  });
+  it("exige um servidor responsável no cadastro da DRE para a UE", async () => {
+    const { container } = render(<CadastrarSolicitacaoManutencaoPage paraUePelaDre />);
+    fireEvent.change(screen.getByLabelText("CODESC (Código EOL)"), {
+      target: { value: "1234567" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Tipo de atendimento" }), {
+      key: "ArrowDown",
+    });
+    fireEvent.click(await screen.findByRole("option", { name: "Comum" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço de teste" }));
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
+    await act(async () => {
+      fireEvent.submit(container.querySelector("form")!);
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+  it("repete a pesquisa do mesmo código e limpa o responsável selecionado", async () => {
+    render(<CadastrarSolicitacaoManutencaoPage paraUePelaDre />);
+    fireEvent.change(screen.getByLabelText("CODESC (Código EOL)"), {
+      target: { value: "1234567" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
+    const servidor = screen.getByRole("combobox", { name: "Servidor responsável pelo cadastro" });
+    fireEvent.keyDown(servidor, { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: "Maria" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
+    expect(mocks.refetch).toHaveBeenCalledOnce();
+    expect(servidor).not.toHaveTextContent("Maria");
+  });
+  it("mantém os dados ao editar o código e os atualiza ao pesquisar", async () => {
+    render(<CadastrarSolicitacaoManutencaoPage paraUePelaDre />);
+    const campo = screen.getByLabelText("CODESC (Código EOL)");
+    fireEvent.change(campo, { target: { value: "1234567" } });
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
+    expect(screen.getByText("Escola pesquisada")).toBeInTheDocument();
+    const servidor = screen.getByRole("combobox", { name: "Servidor responsável pelo cadastro" });
+    fireEvent.keyDown(servidor, { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: "Maria" }));
+    fireEvent.change(campo, { target: { value: "" } });
+    expect(screen.getByText("Escola pesquisada")).toBeInTheDocument();
+    expect(servidor).toHaveTextContent("Maria");
+    fireEvent.change(campo, { target: { value: "invalido" } });
+    expect(mocks.pesquisa).toHaveBeenLastCalledWith("1234567");
+    expect(screen.getByText("Escola pesquisada")).toBeInTheDocument();
+    expect(servidor).toHaveTextContent("Maria");
+    fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
+    expect(screen.queryByText("Escola pesquisada")).not.toBeInTheDocument();
+    expect(servidor).toBeDisabled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Digite um código válido.");
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
+  });
+  it.each([6, undefined])(
+    "impede cadastro quando não consegue confirmar o vínculo da UE com a DRE (id %s)",
+    async (idDreUnidade) => {
+      mocks.idDreUnidade = idDreUnidade;
+      render(<CadastrarSolicitacaoManutencaoPage paraUePelaDre />);
+      fireEvent.change(screen.getByLabelText("CODESC (Código EOL)"), {
+        target: { value: "1234567" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        idDreUnidade === undefined
+          ? "Não foi possível verificar o vínculo"
+          : "não está vinculada à sua DRE",
+      );
+      expect(screen.queryByText("Escola pesquisada")).not.toBeInTheDocument();
+      fireEvent.keyDown(screen.getByRole("combobox", { name: "Tipo de atendimento" }), {
+        key: "ArrowDown",
+      });
+      fireEvent.click(await screen.findByRole("option", { name: "Comum" }));
+      fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço de teste" }));
+      expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
+      expect(mocks.mutate).not.toHaveBeenCalled();
+    },
+  );
   it("envia Outros com nome específico, anexos como objetos e sem id local", async () => {
     render(<CadastrarSolicitacaoManutencaoPage />);
     await abrirConfirmacao(true);
@@ -126,7 +278,9 @@ describe("CadastrarSolicitacaoManutencaoPage", () => {
     useSolicitacaoManutencaoEnviadaStore.getState().fechar();
     vi.clearAllMocks();
     mocks.isPending = false;
+    mocks.idDreUnidade = 3;
     mocks.usuario = {
+      diretoriaRegional: { id: 3 },
       unidadeEducacional: {
         uuid: "ue",
         codigo_eol: "123",
