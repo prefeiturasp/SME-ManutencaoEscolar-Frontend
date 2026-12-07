@@ -23,6 +23,26 @@ import { InformacoesAdicionais } from "../compartilhados/InformacoesAdicionais";
 import { ServicosManutencao } from "../compartilhados/ServicosManutencao";
 import { DadosUnidadeEducacional } from "./DadosUnidadeEducacional";
 
+function obterErroVinculo(
+  temUnidade: boolean,
+  idDre: string | number | undefined,
+  idDreUnidade: number | undefined,
+) {
+  if (!temUnidade) return undefined;
+  if (
+    idDre == null ||
+    idDreUnidade == null ||
+    String(idDre).trim() === "" ||
+    String(idDreUnidade).trim() === ""
+  ) {
+    return "Não foi possível verificar o vínculo da unidade com a sua DRE.";
+  }
+  if (String(idDre) !== String(idDreUnidade)) {
+    return "Esta unidade educacional não está vinculada à sua DRE.";
+  }
+  return undefined;
+}
+
 export default function CadastrarSolicitacaoManutencaoPage({
   paraUePelaDre = false,
 }: Readonly<{ paraUePelaDre?: boolean }>) {
@@ -57,16 +77,8 @@ export default function CadastrarSolicitacaoManutencaoPage({
   const diretoria = usuario?.diretoriaRegional;
   const idDre = typeof diretoria === "object" && diretoria !== null ? diretoria.id : undefined;
   const idDreUnidade = unidadeRetornada?.diretoria_regional?.id;
-  const vinculoNaoVerificavel =
-    Boolean(unidadeRetornada) &&
-    (idDre == null ||
-      idDreUnidade == null ||
-      String(idDre).trim() === "" ||
-      String(idDreUnidade).trim() === "");
-  const unidadeDeOutraDre =
-    Boolean(unidadeRetornada) && !vinculoNaoVerificavel && String(idDre) !== String(idDreUnidade);
-  const unidadePesquisada =
-    vinculoNaoVerificavel || unidadeDeOutraDre ? undefined : unidadeRetornada;
+  const erroVinculo = obterErroVinculo(Boolean(unidadeRetornada), idDre, idDreUnidade);
+  const unidadePesquisada = erroVinculo ? undefined : unidadeRetornada;
   const unidade = usuario?.unidadeEducacional;
   const ue = typeof unidade === "object" && unidade !== null ? unidade : undefined;
   const {
@@ -185,13 +197,7 @@ export default function CadastrarSolicitacaoManutencaoPage({
             unidade={unidadePesquisada}
             carregando={Boolean(codigoPesquisado) && pesquisaUnidade.isFetching}
             erro={Boolean(codigoPesquisado) && pesquisaUnidade.isError}
-            erroVinculo={
-              vinculoNaoVerificavel
-                ? "Não foi possível verificar o vínculo da unidade com a sua DRE."
-                : unidadeDeOutraDre
-                  ? "Esta unidade educacional não está vinculada à sua DRE."
-                  : undefined
-            }
+            erroVinculo={erroVinculo}
           />
         ) : (
           <InformacoesUE
