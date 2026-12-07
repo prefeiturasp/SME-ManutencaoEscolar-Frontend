@@ -175,11 +175,7 @@ export default function CadastrarSolicitacaoManutencaoPage({
         {paraUePelaDre ? (
           <DadosUnidadeEducacional
             codigo={codigoEol}
-            onCodigoChange={(codigo) => {
-              setCodigoEol(codigo);
-              setCodigoPesquisado("");
-              setServidorResponsavel("");
-            }}
+            onCodigoChange={setCodigoEol}
             onPesquisar={() => {
               setServidorResponsavel("");
               const codigo = codigoEol.trim();

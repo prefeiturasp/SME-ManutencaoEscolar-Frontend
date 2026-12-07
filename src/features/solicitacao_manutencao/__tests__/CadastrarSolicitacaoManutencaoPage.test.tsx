@@ -189,19 +189,25 @@ describe("CadastrarSolicitacaoManutencaoPage", () => {
     expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
-  it("limpa os dados e impede o envio ao alterar o código pesquisado", async () => {
+  it("mantém os dados ao editar o código e os atualiza ao pesquisar", async () => {
     render(<CadastrarSolicitacaoManutencaoPage paraUePelaDre />);
     const campo = screen.getByLabelText("CODESC (Código EOL)");
     fireEvent.change(campo, { target: { value: "1234567" } });
     fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
     expect(screen.getByText("Escola pesquisada")).toBeInTheDocument();
+    const servidor = screen.getByRole("combobox", { name: "Servidor responsável pelo cadastro" });
+    fireEvent.keyDown(servidor, { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: "Maria" }));
+    fireEvent.change(campo, { target: { value: "" } });
+    expect(screen.getByText("Escola pesquisada")).toBeInTheDocument();
+    expect(servidor).toHaveTextContent("Maria");
     fireEvent.change(campo, { target: { value: "invalido" } });
-    expect(mocks.pesquisa).toHaveBeenLastCalledWith("");
-    expect(screen.queryByText("Escola pesquisada")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("combobox", { name: "Servidor responsável pelo cadastro" }),
-    ).toBeDisabled();
+    expect(mocks.pesquisa).toHaveBeenLastCalledWith("1234567");
+    expect(screen.getByText("Escola pesquisada")).toBeInTheDocument();
+    expect(servidor).toHaveTextContent("Maria");
     fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
+    expect(screen.queryByText("Escola pesquisada")).not.toBeInTheDocument();
+    expect(servidor).toBeDisabled();
     expect(screen.getByRole("alert")).toHaveTextContent("Digite um código válido.");
     expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
   });
