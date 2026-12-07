@@ -1,0 +1,139 @@
+﻿"use client";
+
+import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
+import { Button } from "@/components/ui/button";
+import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
+import type {
+  ServicoManutencao,
+  SolicitacaoManutencaoDetalhe,
+} from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
+import { useUnidadePorCodigoEol } from "@/features/unidade_educacional/hooks/useUnidadePorCodigoEol";
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
+import { useQuery } from "@tanstack/react-query";
+import { Info } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { DadosSolicitacaoManutencao } from "../compartilhados/DadosSolicitacaoManutencao";
+import { FasesSolicitacaoManutencao } from "../compartilhados/FasesSolicitacaoManutencao";
+import { InformacoesAdicionais } from "../compartilhados/InformacoesAdicionais";
+import { ServicosManutencao } from "../compartilhados/ServicosManutencao";
+import { DadosUnidadeEducacional } from "../ue/DadosUnidadeEducacional";
+import { InformacoesDre } from "./InformacoesDre";
+
+export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
+  const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
+  const { data, isPending, isError } = useQuery({
+    queryKey: ["solicitacoes-manutencao", "detalhe", uuid],
+    queryFn: () => buscarSolicitacaoManutencaoAction(uuid),
+    enabled: perfil === "DRE",
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
+  });
+  if (perfil !== "DRE") return <p role="alert">Esta página está disponível apenas para a DRE.</p>;
+  if (isPending) return <LoadingGlobal local exibir titulo="Carregando a solicitação..." />;
+  if (isError) return <p role="alert">Não foi possível carregar a solicitação.</p>;
+  if (data.situacao !== "nao_enviado_gme_sme")
+    return <p role="alert">Esta solicitação não está disponível para edição na situação atual.</p>;
+  return <FormularioEdicaoDre key={uuid} solicitacao={data} />;
+}
+
+function FormularioEdicaoDre({
+  solicitacao,
+}: Readonly<{ solicitacao: SolicitacaoManutencaoDetalhe }>) {
+  const [tipo, setTipo] = useState(solicitacao.tipo_atendimento);
+  const [informacoes, setInformacoes] = useState(solicitacao.informacoes_adicionais ?? "");
+  const [codigo, setCodigo] = useState(solicitacao.unidade_educacional?.codigo_eol ?? "");
+  const [codigoPesquisado, setCodigoPesquisado] = useState("");
+  const responsaveisIniciais = solicitacao.unidade_educacional?.responsaveis ?? [];
+  const [responsavel, setResponsavel] = useState(
+    responsaveisIniciais.length === 1 ? responsaveisIniciais[0].uuid : "",
+  );
+  const diretoria = useUsuarioStore((state) => state.usuario?.diretoriaRegional);
+  const idDre = typeof diretoria === "object" && diretoria !== null ? diretoria.id : undefined;
+  const pesquisa = useUnidadePorCodigoEol(codigoPesquisado);
+  const unidadeRetornada = codigoPesquisado
+    ? !pesquisa.isFetching && !pesquisa.isError
+      ? pesquisa.data
+      : undefined
+    : (solicitacao.unidade_educacional ?? undefined);
+  const idUnidadeDre = unidadeRetornada?.diretoria_regional?.id;
+  let erroVinculo: string | undefined;
+  if (unidadeRetornada) {
+    if (
+      idDre == null ||
+      idUnidadeDre == null ||
+      String(idDre).trim() === "" ||
+      String(idUnidadeDre).trim() === ""
+    )
+      erroVinculo = "Não foi possível verificar o vínculo da unidade com a sua DRE.";
+    else if (String(idDre) !== String(idUnidadeDre))
+      erroVinculo = "Esta unidade educacional não está vinculada à sua DRE.";
+  }
+  const unidade = erroVinculo ? undefined : unidadeRetornada;
+  const [servicos, setServicos] = useState<ServicoManutencao[]>(() =>
+    solicitacao.servicos.map((servico, indice) => ({
+      id: servico.uuid ?? String(servico.id ?? indice),
+      servico: servico.servico_uuid ?? "outros",
+      nome_servico: servico.nome_servico ?? undefined,
+      servico_especifico: servico.servico_especifico ?? undefined,
+      local_reparo: servico.local_reparo,
+      descricao: servico.descricao,
+      arquivos: [],
+      arquivosExistentes: servico.arquivos,
+    })),
+  );
+  const paraUe = Boolean(solicitacao.unidade_educacional);
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-xl font-semibold">Editar solicitação</h1>
+        <Button asChild variant="outline">
+          <Link href="/solicitacao_manutencao">Voltar</Link>
+        </Button>
+      </div>
+      {servicos.length === 0 && (
+        <output className="mt-6 flex items-start gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
+          <Info className="size-5 shrink-0" aria-hidden="true" />
+          Adicione pelo menos um serviço de manutenção para salvar a solicitação.
+        </output>
+      )}
+      {paraUe ? (
+        <DadosUnidadeEducacional
+          codigo={codigo}
+          onCodigoChange={setCodigo}
+          onPesquisar={() => {
+            setResponsavel("");
+            const valor = codigo.trim();
+            if (valor === codigoPesquisado) void pesquisa.refetch();
+            else setCodigoPesquisado(valor);
+          }}
+          unidade={unidade}
+          carregando={Boolean(codigoPesquisado) && pesquisa.isFetching}
+          erro={Boolean(codigoPesquisado) && pesquisa.isError}
+          erroVinculo={erroVinculo}
+        />
+      ) : (
+        <InformacoesDre />
+      )}
+      <FasesSolicitacaoManutencao fase={solicitacao.fase} />
+      <DadosSolicitacaoManutencao
+        valor={tipo}
+        onChange={setTipo}
+        exibirServidorResponsavel={paraUe}
+        servidoresResponsaveis={(unidade?.responsaveis ?? []).map((item) => ({
+          value: item.uuid,
+          label: item.nome,
+        }))}
+        servidorResponsavel={responsavel}
+        onServidorResponsavelChange={setResponsavel}
+      />
+      <ServicosManutencao
+        valor={servicos}
+        onChange={setServicos}
+        exibirGaleria
+        exibirVisualizacao
+      />
+      <InformacoesAdicionais valor={informacoes} onChange={setInformacoes} />
+    </div>
+  );
+}

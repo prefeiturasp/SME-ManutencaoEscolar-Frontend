@@ -118,7 +118,7 @@ function gerarItens(
       singularDominio = obterRotuloSingular(configuracaoSegmento, segmento);
     }
 
-    if (proximoSegmento === "editar") {
+    if (proximoSegmento === "editar" || proximoSegmento === "editar-dre") {
       continue;
     }
 

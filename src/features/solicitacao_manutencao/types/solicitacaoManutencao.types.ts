@@ -5,6 +5,7 @@ import type {
   UnidadeEducacionalUsuario,
 } from "@/features/login/types/login.types";
 import type { servicoManutencaoSchema } from "../schemas/adicionarServicoManutencaoSchema";
+import type { UnidadeEducacional } from "@/features/unidade_educacional/types/unidadesEducacionais.types";
 import type { dadosSolicitacaoManutencaoSchema } from "../schemas/dadosSolicitacaoManutencaoSchema";
 import type { solicitacaoManutencaoSchema } from "../schemas/solicitacaoManutencaoSchema";
 
@@ -168,7 +169,7 @@ export type ServicoManutencaoDetalhe = {
 };
 
 export type SolicitacaoManutencaoDetalhe = SolicitacaoManutencaoResumo & {
-  unidade_educacional: UnidadeEducacionalUsuario;
+  unidade_educacional: (UnidadeEducacionalUsuario & Pick<UnidadeEducacional, "responsaveis">) | null;
   informacoes_adicionais: string;
   nome_usuario?: string | null;
   username?: string | null;
