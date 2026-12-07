@@ -112,6 +112,15 @@ export type EditarSolicitacaoManutencaoParams = Omit<
   })[];
 };
 
+export type EditarSolicitacaoDreParams = Omit<
+  EditarSolicitacaoManutencaoParams,
+  "unidade_educacional" | "servidor_responsavel_ue"
+> &
+  (
+    | { unidade_educacional: string; servidor_responsavel_ue: string; diretoria_regional?: never }
+    | { unidade_educacional?: never; servidor_responsavel_ue?: never; diretoria_regional: string }
+  );
+
 export type CriarSolicitacaoManutencaoResultado =
   | { success: true; codigo: SolicitacaoManutencaoCriada["codigo"] }
   | {
@@ -169,7 +178,8 @@ export type ServicoManutencaoDetalhe = {
 };
 
 export type SolicitacaoManutencaoDetalhe = SolicitacaoManutencaoResumo & {
-  unidade_educacional: (UnidadeEducacionalUsuario & Pick<UnidadeEducacional, "responsaveis">) | null;
+  unidade_educacional:
+    (UnidadeEducacionalUsuario & Pick<UnidadeEducacional, "responsaveis">) | null;
   informacoes_adicionais: string;
   nome_usuario?: string | null;
   username?: string | null;
