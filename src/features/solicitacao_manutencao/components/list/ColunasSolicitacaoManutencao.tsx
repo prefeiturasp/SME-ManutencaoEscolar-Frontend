@@ -129,6 +129,7 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
       renderizar: (solicitacao) => {
         if (opcoes.ehGestorSme) return renderizarAcoesSme(solicitacao);
         const podeAnalisar = opcoes.ehGestorDre && podeAnalisarSolicitacaoDre(solicitacao);
+        const rotaEdicao = opcoes.ehGestorDre ? "editar-dre" : "editar";
         const podeEditar = opcoes.ehGestorDre
           ? ["nao_enviado_gme_sme", "necessidade_revisao_dre"].includes(solicitacao.situacao) &&
             ["dre", "ue"].includes((solicitacao.solicitante ?? "").trim().toLowerCase())
@@ -172,7 +173,7 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
                       href={
                         podeAnalisar
                           ? `/solicitacao_manutencao/analisar/${solicitacao.uuid}`
-                          : `/solicitacao_manutencao/${solicitacao.uuid}/${opcoes.ehGestorDre ? "editar-dre" : "editar"}`
+                          : `/solicitacao_manutencao/${solicitacao.uuid}/${rotaEdicao}`
                       }
                       aria-label={`${podeAnalisar ? "Analisar" : "Editar"} solicitação ${solicitacao.codigo}`}
                     >

@@ -21,8 +21,12 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
   });
   const podeEditar =
     !isError &&
-    (data?.situacao === "necessidade_revisao_ue" || data?.situacao === "nao_enviado_dre");
-  const hrefEditar = podeEditar ? `/solicitacao_manutencao/${uuid}/editar` : undefined;
+    (perfil === "DRE"
+      ? data?.situacao === "nao_enviado_gme_sme" || data?.situacao === "necessidade_revisao_dre"
+      : data?.situacao === "necessidade_revisao_ue" || data?.situacao === "nao_enviado_dre");
+  const hrefEditar = podeEditar
+    ? `/solicitacao_manutencao/${uuid}/${perfil === "DRE" ? "editar-dre" : "editar"}`
+    : undefined;
   const podeAnalisar = perfil === "DRE" && !isError && !!data && podeAnalisarSolicitacaoDre(data);
 
   return (
@@ -52,7 +56,7 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
               </Link>
             </Button>
           )}
-          {!podeAnalisar && hrefEditar && (
+          {hrefEditar && (
             <Button asChild variant="default" size="big-md">
               <Link href={hrefEditar} className="flex items-center gap-2">
                 Editar solicitação

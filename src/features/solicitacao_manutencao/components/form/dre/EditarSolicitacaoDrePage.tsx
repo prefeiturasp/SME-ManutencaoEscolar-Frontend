@@ -13,6 +13,7 @@ import type {
 import { useUnidadePorCodigoEol } from "@/features/unidade_educacional/hooks/useUnidadePorCodigoEol";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { useFeedbackEntidade } from "@/hooks/useFeedbackEntidade";
+import { obterErroVinculo } from "@/features/solicitacao_manutencao/utils/obterErroVinculo";
 import { useQuery } from "@tanstack/react-query";
 import { Info } from "lucide-react";
 import Link from "next/link";
@@ -69,24 +70,12 @@ function FormularioEdicaoDre({
   const diretoria = useUsuarioStore((state) => state.usuario?.diretoriaRegional);
   const idDre = typeof diretoria === "object" && diretoria !== null ? diretoria.id : undefined;
   const pesquisa = useUnidadePorCodigoEol(codigoPesquisado);
+  const unidadePesquisada = !pesquisa.isFetching && !pesquisa.isError ? pesquisa.data : undefined;
   const unidadeRetornada = codigoPesquisado
-    ? !pesquisa.isFetching && !pesquisa.isError
-      ? pesquisa.data
-      : undefined
+    ? unidadePesquisada
     : (solicitacao.unidade_educacional ?? undefined);
   const idUnidadeDre = unidadeRetornada?.diretoria_regional?.id;
-  let erroVinculo: string | undefined;
-  if (unidadeRetornada) {
-    if (
-      idDre == null ||
-      idUnidadeDre == null ||
-      String(idDre).trim() === "" ||
-      String(idUnidadeDre).trim() === ""
-    )
-      erroVinculo = "Não foi possível verificar o vínculo da unidade com a sua DRE.";
-    else if (String(idDre) !== String(idUnidadeDre))
-      erroVinculo = "Esta unidade educacional não está vinculada à sua DRE.";
-  }
+  const erroVinculo = obterErroVinculo(Boolean(unidadeRetornada), idDre, idUnidadeDre);
   const unidade = erroVinculo ? undefined : unidadeRetornada;
   const [servicos, setServicos] = useState<ServicoManutencao[]>(() =>
     solicitacao.servicos.map((servico, indice) => ({
