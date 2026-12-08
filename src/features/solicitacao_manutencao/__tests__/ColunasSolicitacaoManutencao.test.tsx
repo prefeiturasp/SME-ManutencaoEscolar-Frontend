@@ -55,6 +55,8 @@ it.each([
 it.each([
   ["DRE", "nao_enviado_gme_sme", true],
   ["UE", "nao_enviado_gme_sme", true],
+  ["DRE", "necessidade_revisao_dre", true],
+  ["UE", "necessidade_revisao_dre", true],
   ["UE", "aguardando_analise_gme_sme", false],
   [undefined, "nao_enviado_gme_sme", false],
 ] as const)("controla edição da DRE para %s em %s", (solicitante, situacao, permitido) => {

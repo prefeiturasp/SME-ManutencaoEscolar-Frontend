@@ -38,7 +38,7 @@ export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
   if (isPending || isFetching)
     return <LoadingGlobal local exibir titulo="Carregando a solicitação..." />;
   if (isError) return <p role="alert">Não foi possível carregar a solicitação.</p>;
-  if (data.situacao !== "nao_enviado_gme_sme")
+  if (!["nao_enviado_gme_sme", "necessidade_revisao_dre"].includes(data.situacao))
     return <p role="alert">Esta solicitação não está disponível para edição na situação atual.</p>;
   return <FormularioEdicaoDre key={uuid} solicitacao={data} />;
 }

@@ -144,6 +144,16 @@ describe("EditarSolicitacaoDrePage", () => {
     render(<EditarSolicitacaoDrePage uuid="sol1" />);
     expect(screen.getByRole("alert")).toHaveTextContent("não está disponível para edição");
   });
+  it("permite abrir a edição quando a solicitação precisa de revisão da DRE", () => {
+    mocks.detalhe.mockReturnValue({
+      uuid: "sol1",
+      situacao: "necessidade_revisao_dre",
+      servicos: [],
+      tipo_atendimento: "comum",
+    });
+    render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    expect(screen.getByRole("heading", { name: "Editar solicitação" })).toBeInTheDocument();
+  });
   it("aguarda a busca atualizada antes de preencher o formulário novamente", () => {
     mocks.detalhe.mockReturnValue({
       uuid: "sol1",
