@@ -68,7 +68,8 @@ function FormularioEdicaoDre({
     responsaveisIniciais.length === 1 ? responsaveisIniciais[0].uuid : "",
   );
   const diretoria = useUsuarioStore((state) => state.usuario?.diretoriaRegional);
-  const idDre = typeof diretoria === "object" && diretoria !== null ? diretoria.id : undefined;
+  const diretoriaValida = typeof diretoria === "object" && diretoria !== null ? diretoria : undefined;
+  const idDre = diretoriaValida?.id;
   const pesquisa = useUnidadePorCodigoEol(codigoPesquisado);
   const unidadePesquisada = !pesquisa.isFetching && !pesquisa.isError ? pesquisa.data : undefined;
   const unidadeRetornada = codigoPesquisado
@@ -90,8 +91,7 @@ function FormularioEdicaoDre({
     })),
   );
   const paraUe = Boolean(solicitacao.unidade_educacional);
-  const codigoDre =
-    typeof diretoria === "object" && diretoria !== null ? (diretoria.codigo ?? "") : "";
+  const codigoDre = diretoriaValida?.codigo ?? "";
   const validacao = solicitacaoManutencaoSchema.safeParse({
     unidade_educacional: paraUe ? (unidade?.uuid ?? "") : codigoDre,
     tipo_atendimento: tipo,
