@@ -129,10 +129,12 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
       renderizar: (solicitacao) => {
         if (opcoes.ehGestorSme) return renderizarAcoesSme(solicitacao);
         const podeAnalisar = opcoes.ehGestorDre && podeAnalisarSolicitacaoDre(solicitacao);
-        const podeEditar =
-          !opcoes.ehGestorDre &&
-          (solicitacao.situacao === "necessidade_revisao_ue" ||
-            solicitacao.situacao === "nao_enviado_dre");
+        const rotaEdicao = opcoes.ehGestorDre ? "editar-dre" : "editar";
+        const podeEditar = opcoes.ehGestorDre
+          ? ["nao_enviado_gme_sme", "necessidade_revisao_dre"].includes(solicitacao.situacao) &&
+            ["dre", "ue"].includes((solicitacao.solicitante ?? "").trim().toLowerCase())
+          : solicitacao.situacao === "necessidade_revisao_ue" ||
+            solicitacao.situacao === "nao_enviado_dre";
         return (
           <div className="flex w-max gap-2">
             <Tooltip>
@@ -148,6 +150,21 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
               </TooltipTrigger>
               <TooltipContent>Detalhes da solicitação</TooltipContent>
             </Tooltip>
+            {podeEditar && podeAnalisar && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button asChild variant="outline" size="icon">
+                    <Link
+                      href={`/solicitacao_manutencao/${solicitacao.uuid}/editar-dre`}
+                      aria-label={`Editar solicitação ${solicitacao.codigo}`}
+                    >
+                      <Pencil className="size-4" />
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Editar solicitação</TooltipContent>
+              </Tooltip>
+            )}
             <Tooltip>
               <TooltipTrigger asChild>
                 {podeEditar || podeAnalisar ? (
@@ -156,7 +173,7 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
                       href={
                         podeAnalisar
                           ? `/solicitacao_manutencao/analisar/${solicitacao.uuid}`
-                          : `/solicitacao_manutencao/${solicitacao.uuid}/editar`
+                          : `/solicitacao_manutencao/${solicitacao.uuid}/${rotaEdicao}`
                       }
                       aria-label={`${podeAnalisar ? "Analisar" : "Editar"} solicitação ${solicitacao.codigo}`}
                     >

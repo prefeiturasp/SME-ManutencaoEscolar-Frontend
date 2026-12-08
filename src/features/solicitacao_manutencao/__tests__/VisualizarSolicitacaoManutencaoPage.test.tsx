@@ -65,10 +65,40 @@ describe("Detalhes da solicitação", () => {
           expect(
             screen.queryByRole("button", { name: "Editar solicitação" }),
           ).not.toBeInTheDocument();
+        } else if (perfil === "DRE" && situacao === "necessidade_revisao_dre") {
+          expect(analisar).not.toBeInTheDocument();
+          expect(screen.getByRole("link", { name: "Editar solicitação" })).toHaveAttribute(
+            "href",
+            "/solicitacao_manutencao/s1/editar-dre",
+          );
         } else {
           expect(analisar).not.toBeInTheDocument();
           expect(screen.getByRole("button", { name: "Editar solicitação" })).toBeDisabled();
         }
+      } finally {
+        useUsuarioStore.setState({ usuario: null });
+      }
+    },
+  );
+  it.each(["nao_enviado_gme_sme", "necessidade_revisao_dre"])(
+    "permite edição da DRE em %s sem dados de unidade ou solicitante",
+    async (situacao) => {
+      useUsuarioStore.setState({ usuario: { perfil: { codigo: "DRE" } } as LoginUser });
+      buscar.mockResolvedValue({
+        uuid: "s1",
+        situacao,
+        fase: "solicitacao",
+        tipo_atendimento: "comum",
+        unidade_educacional: null,
+        informacoes_adicionais: "",
+        servicos: [],
+      });
+      try {
+        preparar();
+        expect(await screen.findByRole("link", { name: "Editar solicitação" })).toHaveAttribute(
+          "href",
+          "/solicitacao_manutencao/s1/editar-dre",
+        );
       } finally {
         useUsuarioStore.setState({ usuario: null });
       }

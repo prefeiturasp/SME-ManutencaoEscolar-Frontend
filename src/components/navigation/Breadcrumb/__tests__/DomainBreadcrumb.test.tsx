@@ -60,6 +60,14 @@ function obterPropriedadesBreadcrumb() {
 }
 
 describe("DomainBreadcrumb", () => {
+  it.each(["editar", "editar-dre"])("oculta o identificador na rota de %s da solicitação", (acao) => {
+    mocks.pathname.mockReturnValue(`/solicitacao_manutencao/2973f87e-c95b-4d4a-b34a-327d203c2d32/${acao}`);
+    render(<DomainBreadcrumb basePath="/solicitacao_manutencao" baseLabel="Solicitações" />);
+    expect(obterPropriedadesBreadcrumb().itens.slice(1)).toEqual([
+      { rotulo: "Solicitações" },
+      { rotulo: acao === "editar" ? "Editar" : "Editar Dre", paginaAtual: true },
+    ]);
+  });
   it("encerra o caminho em Detalhes sem exibir o identificador", () => {
     mocks.pathname.mockReturnValue("/solicitacao_manutencao/visualizar/uuid-123");
     render(

@@ -51,7 +51,7 @@ export function InformacoesDre() {
       </dl>
       <p className="mt-6 flex items-start gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
         <Info className="size-5 shrink-0" aria-hidden="true" />
-        As informações da Diretoria Regional de Educação e solicitante são preenchidas
+        As informações da Diretoria Regional de Educação e do solicitante são preenchidas
         automaticamente com os dados cadastrados no sistema.
       </p>
     </section>

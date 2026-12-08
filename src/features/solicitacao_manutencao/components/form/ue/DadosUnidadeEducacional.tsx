@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { UnidadePorCodigoEol } from "@/features/unidade_educacional/types/unidadesEducacionais.types";
+import type { UnidadeEducacionalUsuario } from "@/features/login/types/login.types";
 import { Info, Search } from "lucide-react";
 import { mapearInformacoesUE } from "@/features/solicitacao_manutencao/utils/mapearInformacoesUE";
 import { CamposInformacoesUE } from "./CamposInformacoesUE";
@@ -20,7 +21,7 @@ export function DadosUnidadeEducacional({
   codigo: string;
   onCodigoChange: (codigo: string) => void;
   onPesquisar: () => void;
-  unidade?: UnidadePorCodigoEol;
+  unidade?: UnidadePorCodigoEol | UnidadeEducacionalUsuario;
   carregando: boolean;
   erro: boolean;
   erroVinculo?: string;
