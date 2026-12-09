@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { EditarSolicitacaoManutencaoPage } from "../components/form/ue/EditarSolicitacaoManutencaoPage";
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import {
   editarEEnviarSolicitacaoManutencaoAction,
   editarSolicitacaoManutencaoAction,
@@ -20,6 +21,7 @@ vi.mock("../services/editarSolicitacaoManutencao.api", () => ({
   editarSolicitacaoManutencaoAction: vi.fn(),
 }));
 beforeEach(() => {
+  useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE", descricao: "UE" }, nome: "UE", codigoRfOuCpf: "", cargo: "", diretoriaRegional: null, unidadeEducacional: null, funcionalidades: [] } });
   vi.clearAllMocks();
   vi.mocked(editarSolicitacaoManutencaoAction).mockResolvedValue({ success: true, codigo: "0012" });
   vi.mocked(editarEEnviarSolicitacaoManutencaoAction).mockResolvedValue({
@@ -45,6 +47,7 @@ vi.mock("@/features/servico/hooks/useOpcoesServicos", () => ({
 
 function preparar(situacao: string, alteracoes: Record<string, unknown> = {}) {
   buscar.mockResolvedValue({
+    criado_por_perfil: "UE",
     uuid: "s1",
     situacao,
     unidade_educacional: { uuid: "ue1", nome: "Escola da solicitação" },
@@ -100,6 +103,7 @@ it.each([false, true])(
   "atualiza dados em cache antes de editar e preserva UUIDs dos itens e anexos, enviar=%s",
   async (enviar) => {
     const antiga = {
+      criado_por_perfil: "UE",
       uuid: "s1",
       situacao: "nao_enviado_dre",
       unidade_educacional: { uuid: "ue1", nome: "Escola da solicitação" },

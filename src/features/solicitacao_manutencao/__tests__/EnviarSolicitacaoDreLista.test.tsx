@@ -43,6 +43,7 @@ vi.mock("@/components/ui/confirmaDialogo", async (importOriginal) => {
 function detalhe(): SolicitacaoManutencaoDetalhe {
   return {
     uuid: "sol1",
+    criado_por_perfil: "UE",
     codigo: "0000018",
     solicitante: "UE",
     situacao: "nao_enviado_dre",

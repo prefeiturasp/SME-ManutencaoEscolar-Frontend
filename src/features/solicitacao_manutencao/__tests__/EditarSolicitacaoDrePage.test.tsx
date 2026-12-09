@@ -36,7 +36,7 @@ vi.mock("@tanstack/react-query", () => ({
   useQuery: (opcoes: unknown) => (
     mocks.consulta(opcoes),
     {
-      data: mocks.detalhe(),
+      data: { criado_por_perfil: "DRE", diretoria_regional: { codigo: "123" }, ...mocks.detalhe() },
       isPending: mocks.pendente(),
       isFetching: mocks.carregando(),
       isError: mocks.erro(),
@@ -56,9 +56,11 @@ vi.mock("../components/form/compartilhados/FasesSolicitacaoManutencao", () => ({
 vi.mock("../components/form/compartilhados/DadosSolicitacaoManutencao", () => ({
   DadosSolicitacaoManutencao: ({
     onServidorResponsavelChange,
+    servidoresResponsaveis = [],
   }: {
     onServidorResponsavelChange?: (valor: string) => void;
-  }) => <button onClick={() => onServidorResponsavelChange?.("r2")}>Selecionar responsável</button>,
+    servidoresResponsaveis?: { value: string; label: string }[];
+  }) => <><button onClick={() => onServidorResponsavelChange?.("r2")}>Selecionar responsável</button>{servidoresResponsaveis.map((servidor) => <span key={servidor.value}>{servidor.label}</span>)}</>,
 }));
 vi.mock("../components/form/compartilhados/InformacoesAdicionais", () => ({
   InformacoesAdicionais: ({ valor }: { valor: string }) => <p>{valor}</p>,
@@ -124,6 +126,42 @@ describe("EditarSolicitacaoDrePage", () => {
     mocks.usuario.mockReturnValue({ perfil: { codigo: "UE" } });
     render(<EditarSolicitacaoDrePage uuid="sol1" />);
     expect(screen.getByRole("alert")).toHaveTextContent("disponível apenas para a DRE");
+  });
+  it("mantém o responsável salvo disponível quando ele não está na lista da unidade", () => {
+    mocks.detalhe.mockReturnValue({
+      uuid: "sol1", situacao: "nao_enviado_gme_sme", tipo_atendimento: "comum", servicos: [],
+      unidade_educacional: { uuid: "ue1", codigo_eol: "123", diretoria_regional: { id: 3 }, responsaveis: [{ uuid: "r2", nome: "João" }] },
+      servidor_responsavel_ue: { uuid: "r1", nome: "Maria" },
+    });
+    render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    expect(screen.getByText("Maria")).toBeInTheDocument();
+    expect(screen.getByText("João")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enviar para GME/SME" }));
+    expect(mocks.mutate).toHaveBeenCalledWith(expect.objectContaining({ servidor_responsavel_ue: "r1" }), expect.any(Object));
+  });
+  it("envia a solicitação para UE sem responsável quando ela não possui um salvo", () => {
+    mocks.detalhe.mockReturnValue({
+      uuid: "sol1", situacao: "nao_enviado_gme_sme", tipo_atendimento: "comum", servicos: [],
+      unidade_educacional: { uuid: "ue1", codigo_eol: "123", diretoria_regional: { id: 3 } },
+      servidor_responsavel_ue: null,
+    });
+    render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enviar para GME/SME" }));
+    expect(mocks.mutate.mock.calls[0][0]).not.toHaveProperty("servidor_responsavel_ue");
+  });
+  it("permite editar solicitação da DRE sem diretoria no usuário quando o detalhe tem o código", () => {
+    mocks.usuario.mockReturnValue({ perfil: { codigo: "DRE" }, diretoriaRegional: null });
+    render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enviar para GME/SME" }));
+    expect(mocks.mutate).toHaveBeenCalledWith(expect.objectContaining({ diretoria_regional: "123" }), expect.any(Object));
+  });
+  it("bloqueia acesso direto a uma solicitação criada pela UE", () => {
+    mocks.detalhe.mockReturnValue({ criado_por_perfil: "UE", situacao: "necessidade_revisao_dre" });
+    render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    expect(screen.getByRole("alert")).toHaveTextContent("não está disponível para edição");
   });
   it("busca a solicitação pelo UUID", async () => {
     render(<EditarSolicitacaoDrePage uuid="sol1" />);
@@ -222,6 +260,22 @@ describe("EditarSolicitacaoDrePage", () => {
       "A solicitação foi enviada com sucesso.",
     );
   });
+  it("envia o código da DRE da solicitação, mesmo quando difere da DRE do usuário", () => {
+    mocks.detalhe.mockReturnValue({
+      uuid: "sol1",
+      situacao: "nao_enviado_gme_sme",
+      servicos: [],
+      tipo_atendimento: "comum",
+      diretoria_regional: { codigo: "108500" },
+    });
+    render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enviar para GME/SME" }));
+    expect(mocks.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ diretoria_regional: "108500" }),
+      expect.any(Object),
+    );
+  });
   it("envia serviço Outros com a descrição específica", () => {
     render(<EditarSolicitacaoDrePage uuid="sol1" />);
     fireEvent.click(screen.getByRole("button", { name: "Adicionar outros" }));
@@ -238,7 +292,13 @@ describe("EditarSolicitacaoDrePage", () => {
   it.each([undefined, { id: 3 }])(
     "bloqueia envio sem código da diretoria: %j",
     (diretoriaRegional) => {
-      mocks.usuario.mockReturnValue({ perfil: { codigo: "DRE" }, diretoriaRegional });
+      mocks.detalhe.mockReturnValue({
+        uuid: "sol1",
+        situacao: "nao_enviado_gme_sme",
+        servicos: [],
+        tipo_atendimento: "comum",
+        diretoria_regional: diretoriaRegional,
+      });
       render(<EditarSolicitacaoDrePage uuid="sol1" />);
       fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço" }));
       expect(screen.getByRole("button", { name: "Enviar para GME/SME" })).toBeDisabled();
@@ -375,6 +435,7 @@ describe("EditarSolicitacaoDrePage", () => {
         diretoria_regional: { id: 3 },
         responsaveis: [{ uuid: "r1", nome: "Maria" }],
       },
+      servidor_responsavel_ue: { uuid: "r1", nome: "Maria" },
       servicos: [
         {
           uuid: "servico1",
