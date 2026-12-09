@@ -46,5 +46,3 @@ export const STATUS_OPCOES = [
     label: "Inativo",
   },
 ] as const;
-
-export const FORMATOS_IMAGEM_PERMITIDOS = ["jpeg", "png", "jpg"];
