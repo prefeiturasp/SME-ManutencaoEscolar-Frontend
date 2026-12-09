@@ -19,6 +19,9 @@ async function preencher() {
   });
   fireEvent.blur(screen.getByLabelText("Breve descrição do serviço"));
 }
+vi.mock("@/services/arquivos/otimizar-imagem", () => ({
+  otimizarImagemNoServidor: vi.fn(async (arquivo: File) => arquivo),
+}));
 describe("AdicionarServicoManutencaoModal", () => {
   it("adiciona serviço, ignora seleção cancelada e evita duplicação de anexos", async () => {
     const onAdicionar = vi.fn();
@@ -45,7 +48,9 @@ describe("AdicionarServicoManutencaoModal", () => {
     const d = new File(["d"], "outra.png", { lastModified: 1 });
     fireEvent.change(input, { target: { files: [a] } });
     fireEvent.change(input, { target: { files: [a, b, c, d] } });
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    await waitFor(() => {
+      expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    });
     fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço" }));
     expect(onAdicionar).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -105,7 +110,7 @@ describe("AdicionarServicoManutencaoModal", () => {
       expect(select.resolve(dependencia)).toBe(dialog.resolve(dependencia));
     },
   );
-  it("edita Outros preservando o id e valida a remoção do último anexo", () => {
+  it("edita Outros preservando o id e valida a remoção do último anexo", async () => {
     const onAdicionar = vi.fn();
     const arquivo = new File(["imagem"], "anexo.jpg", { type: "image/jpeg" });
     const inicial: ServicoManutencao = {
@@ -142,7 +147,11 @@ describe("AdicionarServicoManutencaoModal", () => {
     fireEvent.change(screen.getByLabelText("Fotos do local do reparo"), {
       target: { files: [arquivo] },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
+    const botaoSalvar = await screen.findByRole("button", {
+      name: "Salvar alterações",
+    });
+
+    fireEvent.click(botaoSalvar);
     expect(onAdicionar).toHaveBeenCalledWith(
       expect.objectContaining({ id: "mesmo-id", servico_especifico: "Vidraçaria" }),
     );
