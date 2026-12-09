@@ -4,6 +4,7 @@ import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
 import { podeAnalisarSolicitacaoDre } from "@/features/solicitacao_manutencao/utils/podeAnalisarSolicitacaoDre";
+import { podeEditarSolicitacao } from "@/features/solicitacao_manutencao/utils/podeEditarSolicitacao";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -19,11 +20,7 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
     queryFn: () => buscarSolicitacaoManutencaoAction(uuid),
     refetchOnWindowFocus: false,
   });
-  const podeEditar =
-    !isError &&
-    (perfil === "DRE"
-      ? data?.situacao === "nao_enviado_gme_sme" || data?.situacao === "necessidade_revisao_dre"
-      : data?.situacao === "necessidade_revisao_ue" || data?.situacao === "nao_enviado_dre");
+  const podeEditar = !isError && !!data && podeEditarSolicitacao(data, perfil);
   const rotaEdicao = perfil === "DRE" ? "editar-dre" : "editar";
   const hrefEditar = podeEditar ? `/solicitacao_manutencao/${uuid}/${rotaEdicao}` : undefined;
   const podeAnalisar = perfil === "DRE" && !isError && !!data && podeAnalisarSolicitacaoDre(data);
@@ -81,6 +78,7 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
       {data && !isError && (
         <DetalhesSolicitacaoManutencao
           solicitacao={data}
+          permitirExibirResponsavel={perfil !== "UE"}
           hrefEditar={hrefEditar}
           exibirSituacao={
             (perfil === "DRE" || perfil === "UE") && data.situacao === "aguardando_analise_dre"

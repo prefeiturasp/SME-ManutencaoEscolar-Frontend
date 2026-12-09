@@ -13,6 +13,7 @@ import type {
 } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 import { useFeedbackEntidade } from "@/hooks/useFeedbackEntidade";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
+import { podeEditarSolicitacao } from "@/features/solicitacao_manutencao/utils/podeEditarSolicitacao";
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert } from "lucide-react";
 import Link from "next/link";
@@ -28,6 +29,7 @@ import { InformacoesUE } from "./InformacoesUE";
 import { JustificativaRevisaoModal } from "./JustificativaRevisaoModal";
 
 export function EditarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
+  const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
   const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: ["solicitacoes-manutencao", "detalhe", uuid],
     queryFn: () => buscarSolicitacaoManutencaoAction(uuid),
@@ -45,7 +47,7 @@ export function EditarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: strin
         </Button>
       </div>
     );
-  if (data.situacao !== "necessidade_revisao_ue" && data.situacao !== "nao_enviado_dre")
+  if (!podeEditarSolicitacao(data, perfil))
     return (
       <div className="space-y-3">
         <p role="alert">Esta solicitação não está disponível para edição na situação atual.</p>

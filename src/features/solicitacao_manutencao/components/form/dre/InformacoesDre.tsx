@@ -2,10 +2,17 @@
 
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { Building2, Info } from "lucide-react";
+import type { SolicitacaoManutencaoDetalhe } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 
-export function InformacoesDre() {
+export function InformacoesDre({
+  solicitacao,
+}: Readonly<{ solicitacao?: SolicitacaoManutencaoDetalhe }> = {}) {
   const usuario = useUsuarioStore((state) => state.usuario);
-  const diretoria = usuario?.diretoriaRegional;
+  const diretoria = solicitacao ? solicitacao.diretoria_regional : usuario?.diretoriaRegional;
+  const nomeSolicitante = solicitacao ? solicitacao.criado_por_nome : usuario?.nome;
+  const identificadorSolicitante = solicitacao
+    ? solicitacao.criado_por_username
+    : usuario?.codigoRfOuCpf;
   const dre = typeof diretoria === "object" ? diretoria : null;
   const endereco = dre?.dados;
   const campos = [
@@ -17,8 +24,8 @@ export function InformacoesDre() {
     ],
     [
       "Solicitante",
-      usuario?.nome
-        ? [usuario.nome, usuario.codigoRfOuCpf?.trim()].filter(Boolean).join(" - ")
+      nomeSolicitante
+        ? [nomeSolicitante, identificadorSolicitante?.trim()].filter(Boolean).join(" - ")
         : undefined,
     ],
     ["Subprefeitura", "-"],
@@ -36,7 +43,7 @@ export function InformacoesDre() {
         <Building2 className="size-5 text-primary" aria-hidden="true" />
         Informações da DRE
       </h2>
-      {!diretoria && (
+      {!diretoria && !solicitacao && (
         <p role="alert" className="mb-4 text-sm text-destructive">
           O usuário precisa ter uma DRE vinculada.
         </p>

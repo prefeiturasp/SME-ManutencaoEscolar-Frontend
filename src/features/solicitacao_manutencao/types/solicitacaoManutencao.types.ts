@@ -27,6 +27,7 @@ export type DadosSolicitacaoManutencaoProps = Readonly<{
   exibirServidorResponsavel: boolean;
   servidoresResponsaveis?: readonly { value: string; label: string }[];
   servidorResponsavel?: string;
+  nomeServidorResponsavel?: string;
   onServidorResponsavelChange?: (valor: string) => void;
   somenteLeitura?: boolean;
   valor?: TipoAtendimento;
@@ -117,7 +118,7 @@ export type EditarSolicitacaoDreParams = Omit<
   "unidade_educacional" | "servidor_responsavel_ue"
 > &
   (
-    | { unidade_educacional: string; servidor_responsavel_ue: string; diretoria_regional?: never }
+    | { unidade_educacional: string; servidor_responsavel_ue?: string; diretoria_regional?: never }
     | { unidade_educacional?: never; servidor_responsavel_ue?: never; diretoria_regional: string }
   );
 
@@ -147,6 +148,7 @@ export type ModalCodigoProps = Readonly<{
 }>;
 
 export type SolicitacaoManutencaoResumo = {
+  criado_por_perfil?: string | null;
   uuid: string;
   codigo: string | number;
   tipo_atendimento: TipoAtendimento;
@@ -178,6 +180,10 @@ export type ServicoManutencaoDetalhe = {
 };
 
 export type SolicitacaoManutencaoDetalhe = SolicitacaoManutencaoResumo & {
+  servidor_responsavel_ue?: { uuid: string; nome: string } | null;
+  diretoria_regional?: DiretoriaRegional | null;
+  criado_por_nome?: string | null;
+  criado_por_username?: string | null;
   unidade_educacional:
     (UnidadeEducacionalUsuario & Pick<UnidadeEducacional, "responsaveis">) | null;
   informacoes_adicionais: string;

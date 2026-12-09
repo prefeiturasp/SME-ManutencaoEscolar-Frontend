@@ -6,6 +6,7 @@ import { useId } from "react";
 
 import { FormError } from "@/components/form/FormError";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -26,6 +27,7 @@ export function DadosSolicitacaoManutencao({
   exibirServidorResponsavel,
   servidoresResponsaveis = [],
   servidorResponsavel,
+  nomeServidorResponsavel,
   onServidorResponsavelChange,
 }: DadosSolicitacaoManutencaoProps) {
   const id = useId();
@@ -37,7 +39,9 @@ export function DadosSolicitacaoManutencao({
   } = useOpcoesSolicitacaoManutencao("tipos-atendimento");
   let descricao = "Selecione o tipo de atendimento da sua solicitação.";
   if (somenteLeitura) descricao = "Tipo de atendimento da solicitação.";
-  if (exibirServidorResponsavel) {
+  if (exibirServidorResponsavel && somenteLeitura) {
+    descricao = "Tipo de atendimento e servidor responsável pela solicitação.";
+  } else if (exibirServidorResponsavel) {
     descricao =
       "Selecione o tipo de atendimento e o servidor responsável pela solicitação dentro da unidade educacional. Esta é uma etapa obrigatória.";
   }
@@ -113,22 +117,30 @@ export function DadosSolicitacaoManutencao({
               <Label htmlFor={`${id}-servidor`} className="text-sm font-semibold">
                 Servidor responsável pelo cadastro
               </Label>
-              <Select
-                disabled={somenteLeitura || servidoresResponsaveis.length === 0}
-                value={servidorResponsavel}
-                onValueChange={onServidorResponsavelChange}
-              >
-                <SelectTrigger id={`${id}-servidor`} className="w-full">
-                  <SelectValue placeholder="Selecione" />
-                </SelectTrigger>
-                <SelectContent position="popper" align="start">
-                  {servidoresResponsaveis.map((servidor) => (
-                    <SelectItem key={servidor.value} value={servidor.value}>
-                      {servidor.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {somenteLeitura ? (
+                <Input
+                  id={`${id}-servidor`}
+                  value={nomeServidorResponsavel ?? ""}
+                  disabled
+                />
+              ) : (
+                <Select
+                  disabled={somenteLeitura || servidoresResponsaveis.length === 0}
+                  value={servidorResponsavel}
+                  onValueChange={onServidorResponsavelChange}
+                >
+                  <SelectTrigger id={`${id}-servidor`} className="w-full">
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
+                  <SelectContent position="popper" align="start">
+                    {servidoresResponsaveis.map((servidor) => (
+                      <SelectItem key={servidor.value} value={servidor.value}>
+                        {servidor.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
           )}
         </div>

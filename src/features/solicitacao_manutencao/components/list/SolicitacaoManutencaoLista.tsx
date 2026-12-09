@@ -9,11 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useOpcoesSolicitacaoManutencao } from "@/features/solicitacao_manutencao/hooks/useOpcoesSolicitacaoManutencao";
 import { useSolicitacoesManutencao } from "@/features/solicitacao_manutencao/hooks/useSolicitacoesManutencao";
+import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
 import type {
   SolicitacaoManutencaoFiltrosValues,
   SolicitacaoManutencaoResumo,
 } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
+import { useQueries } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -81,7 +83,33 @@ export function SolicitacaoManutencaoLista() {
     page: pagina,
     page_size: registrosPorPagina,
   });
-  const solicitacoes = data?.results ?? [];
+  const solicitacoesListadas = data?.results ?? [];
+  const situacoesEditaveis = ehGestorDre
+    ? ["nao_enviado_gme_sme", "necessidade_revisao_dre"]
+    : ["nao_enviado_dre", "necessidade_revisao_ue"];
+  const semPerfilCriador = solicitacoesListadas.filter(
+    (solicitacao) =>
+      !ehGestorSme &&
+      !solicitacao.criado_por_perfil &&
+      situacoesEditaveis.includes(solicitacao.situacao),
+  );
+  const detalhes = useQueries({
+    queries: semPerfilCriador.map((solicitacao) => ({
+      queryKey: ["solicitacoes-manutencao", "detalhe", solicitacao.uuid],
+      queryFn: () => buscarSolicitacaoManutencaoAction(solicitacao.uuid),
+      refetchOnWindowFocus: false,
+    })),
+  });
+  const perfisPorUuid = new Map(
+    semPerfilCriador.map((solicitacao, indice) => [
+      solicitacao.uuid,
+      detalhes[indice].data?.criado_por_perfil,
+    ]),
+  );
+  const solicitacoes = solicitacoesListadas.map((solicitacao) => ({
+    ...solicitacao,
+    criado_por_perfil: solicitacao.criado_por_perfil || perfisPorUuid.get(solicitacao.uuid),
+  }));
   const total = data?.count ?? 0;
   const filtrosComuns = {
     codigo: aplicados.codigo,

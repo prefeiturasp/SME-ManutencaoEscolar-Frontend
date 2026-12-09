@@ -4,16 +4,17 @@ import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { useEditarSolicitacaoDre } from "@/features/solicitacao_manutencao/hooks/useEditarSolicitacaoDre";
 import { solicitacaoManutencaoSchema } from "@/features/solicitacao_manutencao/schemas/solicitacaoManutencaoSchema";
-import { useSolicitacaoManutencaoEnviadaStore } from "@/features/solicitacao_manutencao/stores/useSolicitacaoManutencaoEnviadaStore";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
+import { useSolicitacaoManutencaoEnviadaStore } from "@/features/solicitacao_manutencao/stores/useSolicitacaoManutencaoEnviadaStore";
 import type {
   ServicoManutencao,
   SolicitacaoManutencaoDetalhe,
 } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
-import { useUnidadePorCodigoEol } from "@/features/unidade_educacional/hooks/useUnidadePorCodigoEol";
-import { useUsuarioStore } from "@/stores/useUsuarioStore";
-import { useFeedbackEntidade } from "@/hooks/useFeedbackEntidade";
 import { obterErroVinculo } from "@/features/solicitacao_manutencao/utils/obterErroVinculo";
+import { podeEditarSolicitacao } from "@/features/solicitacao_manutencao/utils/podeEditarSolicitacao";
+import { useUnidadePorCodigoEol } from "@/features/unidade_educacional/hooks/useUnidadePorCodigoEol";
+import { useFeedbackEntidade } from "@/hooks/useFeedbackEntidade";
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { useQuery } from "@tanstack/react-query";
 import { Info } from "lucide-react";
 import Link from "next/link";
@@ -22,8 +23,8 @@ import { DadosSolicitacaoManutencao } from "../compartilhados/DadosSolicitacaoMa
 import { FasesSolicitacaoManutencao } from "../compartilhados/FasesSolicitacaoManutencao";
 import { InformacoesAdicionais } from "../compartilhados/InformacoesAdicionais";
 import { ServicosManutencao } from "../compartilhados/ServicosManutencao";
-import { DadosUnidadeEducacional } from "../ue/DadosUnidadeEducacional";
 import { ConfirmarSolicitacaoManutencaoModal } from "../ue/ConfirmarSolicitacaoManutencaoModal";
+import { DadosUnidadeEducacional } from "../ue/DadosUnidadeEducacional";
 import { InformacoesDre } from "./InformacoesDre";
 
 export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
@@ -39,7 +40,7 @@ export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
   if (isPending || isFetching)
     return <LoadingGlobal local exibir titulo="Carregando a solicitação..." />;
   if (isError) return <p role="alert">Não foi possível carregar a solicitação.</p>;
-  if (!["nao_enviado_gme_sme", "necessidade_revisao_dre"].includes(data.situacao))
+  if (!podeEditarSolicitacao(data, perfil))
     return <p role="alert">Esta solicitação não está disponível para edição na situação atual.</p>;
   return <FormularioEdicaoDre key={uuid} solicitacao={data} />;
 }
@@ -63,12 +64,10 @@ function FormularioEdicaoDre({
   });
   const [codigo, setCodigo] = useState(solicitacao.unidade_educacional?.codigo_eol ?? "");
   const [codigoPesquisado, setCodigoPesquisado] = useState("");
-  const responsaveisIniciais = solicitacao.unidade_educacional?.responsaveis ?? [];
-  const [responsavel, setResponsavel] = useState(
-    responsaveisIniciais.length === 1 ? responsaveisIniciais[0].uuid : "",
-  );
+  const [responsavel, setResponsavel] = useState(solicitacao.servidor_responsavel_ue?.uuid ?? "");
   const diretoria = useUsuarioStore((state) => state.usuario?.diretoriaRegional);
-  const diretoriaValida = typeof diretoria === "object" && diretoria !== null ? diretoria : undefined;
+  const diretoriaValida =
+    typeof diretoria === "object" && diretoria !== null ? diretoria : undefined;
   const idDre = diretoriaValida?.id;
   const pesquisa = useUnidadePorCodigoEol(codigoPesquisado);
   const unidadePesquisada = !pesquisa.isFetching && !pesquisa.isError ? pesquisa.data : undefined;
@@ -78,6 +77,17 @@ function FormularioEdicaoDre({
   const idUnidadeDre = unidadeRetornada?.diretoria_regional?.id;
   const erroVinculo = obterErroVinculo(Boolean(unidadeRetornada), idDre, idUnidadeDre);
   const unidade = erroVinculo ? undefined : unidadeRetornada;
+  const opcoesResponsaveis = (unidade?.responsaveis ?? []).map((item) => ({
+    value: item.uuid,
+    label: item.nome,
+  }));
+  const responsavelSalvo = solicitacao.servidor_responsavel_ue;
+  if (
+    responsavel === responsavelSalvo?.uuid &&
+    !opcoesResponsaveis.some((item) => item.value === responsavel)
+  ) {
+    opcoesResponsaveis.push({ value: responsavelSalvo.uuid, label: responsavelSalvo.nome });
+  }
   const [servicos, setServicos] = useState<ServicoManutencao[]>(() =>
     solicitacao.servicos.map((servico, indice) => ({
       id: servico.uuid ?? String(servico.id ?? indice),
@@ -91,7 +101,7 @@ function FormularioEdicaoDre({
     })),
   );
   const paraUe = Boolean(solicitacao.unidade_educacional);
-  const codigoDre = diretoriaValida?.codigo ?? "";
+  const codigoDre = solicitacao.diretoria_regional?.codigo ?? "";
   const validacao = solicitacaoManutencaoSchema.safeParse({
     unidade_educacional: paraUe ? (unidade?.uuid ?? "") : codigoDre,
     tipo_atendimento: tipo,
@@ -102,7 +112,10 @@ function FormularioEdicaoDre({
   const [dadosIniciais] = useState(() => JSON.stringify(dadosAtuais));
   const alterado = JSON.stringify(dadosAtuais) !== dadosIniciais;
   const valido =
-    validacao.success && (!paraUe || Boolean(responsavel)) && !pesquisa.isFetching && !isPending;
+    validacao.success &&
+    (!paraUe || !solicitacao.servidor_responsavel_ue || Boolean(responsavel)) &&
+    !pesquisa.isFetching &&
+    !isPending;
 
   function confirmar(enviar: boolean) {
     if (!validacao.success || !valido || envioEmAndamento.current) return;
@@ -122,7 +135,10 @@ function FormularioEdicaoDre({
       ],
     }));
     const contexto = paraUe
-      ? { unidade_educacional: dados.unidade_educacional, servidor_responsavel_ue: responsavel }
+      ? {
+          unidade_educacional: dados.unidade_educacional,
+          ...(responsavel ? { servidor_responsavel_ue: responsavel } : {}),
+        }
       : { diretoria_regional: codigoDre };
     envioEmAndamento.current = true;
     enviando.current = enviar;
@@ -200,17 +216,14 @@ function FormularioEdicaoDre({
           erroVinculo={erroVinculo}
         />
       ) : (
-        <InformacoesDre />
+        <InformacoesDre solicitacao={solicitacao} />
       )}
       <FasesSolicitacaoManutencao fase={solicitacao.fase} />
       <DadosSolicitacaoManutencao
         valor={tipo}
         onChange={setTipo}
-        exibirServidorResponsavel={paraUe}
-        servidoresResponsaveis={(unidade?.responsaveis ?? []).map((item) => ({
-          value: item.uuid,
-          label: item.nome,
-        }))}
+        exibirServidorResponsavel={paraUe && Boolean(solicitacao.servidor_responsavel_ue)}
+        servidoresResponsaveis={opcoesResponsaveis}
         servidorResponsavel={responsavel}
         onServidorResponsavelChange={setResponsavel}
       />
