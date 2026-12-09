@@ -1,48 +1,30 @@
+import { FORMATOS_IMAGEM_PERMITIDOS } from "@/constants/constants";
 import "server-only";
 
 import sharp from "sharp";
 
-export async function otimizarImagem(arquivo: File): Promise<File> {
+/**
+ * Converte uma imagem JPG, JPEG ou PNG para WebP.
+ * Esta função deve ser executada exclusivamente no servidor Node.js.
+ */
+export async function otimizarImagem(arquivo: File): Promise<Buffer> {
   const buffer = Buffer.from(await arquivo.arrayBuffer());
+  const imagem = sharp(buffer, {
+    limitInputPixels: 40_000_000,
+    failOn: "error",
+  });
 
-  const resultado = await sharp(buffer)
+  const metadados = await imagem.metadata();
+
+  if (!metadados.format || !FORMATOS_IMAGEM_PERMITIDOS.includes(metadados.format)) {
+    throw new Error("O conteúdo do arquivo não corresponde a uma imagem JPG ou PNG válida.");
+  }
+
+  return imagem
     .rotate()
     .webp({
       quality: 85,
       effort: 4,
     })
     .toBuffer();
-
-  const tamanhoOriginal = buffer.length;
-  const tamanhoFinal = resultado.length;
-
-  const reducaoBytes = tamanhoOriginal - tamanhoFinal;
-  const percentualReducao =
-    (reducaoBytes / tamanhoOriginal) * 100;
-
-  console.log("========== OTIMIZAÇÃO DE IMAGEM ==========");
-  console.log(`Arquivo: ${arquivo.name}`);
-  console.log(
-    `Tamanho original: ${(tamanhoOriginal / 1024).toFixed(2)} KB`,
-  );
-  console.log(
-    `Tamanho otimizado: ${(tamanhoFinal / 1024).toFixed(2)} KB`,
-  );
-  console.log(
-    `Economia: ${(reducaoBytes / 1024).toFixed(2)} KB`,
-  );
-  console.log(
-    `Redução: ${percentualReducao.toFixed(2)}%`,
-  );
-  console.log("==========================================");
-
-  const novoNome = arquivo.name.replace(
-    /\.(jpg|jpeg|png)$/i,
-    ".webp",
-  );
-
-  return new File([new Uint8Array(resultado)], novoNome, {
-    type: "image/webp",
-    lastModified: arquivo.lastModified,
-  });
 }
