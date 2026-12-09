@@ -38,6 +38,25 @@ const FILTROS_INICIAIS: SolicitacaoManutencaoFiltrosValues = {
 };
 const ROTA_CADASTRO = "/solicitacao_manutencao/nova-solicitacao";
 
+function obterFiltrosVisiveis(
+  aplicados: SolicitacaoManutencaoFiltrosValues,
+  ehGestorDre: boolean,
+  ehGestorSme: boolean,
+) {
+  if (ehGestorDre) return aplicados;
+  const filtrosComuns = {
+    codigo: aplicados.codigo,
+    fase: aplicados.fase,
+    situacao: aplicados.situacao,
+    tipo_atendimento: aplicados.tipo_atendimento,
+    data_envio_after: aplicados.data_envio_after,
+    data_envio_before: aplicados.data_envio_before,
+  };
+  if (ehGestorSme)
+    return { ...filtrosComuns, solicitante: aplicados.solicitante, servico: aplicados.servico };
+  return filtrosComuns;
+}
+
 export function SolicitacaoManutencaoLista() {
   const [selecionarSolicitante, setSelecionarSolicitante] = useState(false);
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
@@ -111,22 +130,7 @@ export function SolicitacaoManutencaoLista() {
     criado_por_perfil: solicitacao.criado_por_perfil || perfisPorUuid.get(solicitacao.uuid),
   }));
   const total = data?.count ?? 0;
-  const filtrosComuns = {
-    codigo: aplicados.codigo,
-    fase: aplicados.fase,
-    situacao: aplicados.situacao,
-    tipo_atendimento: aplicados.tipo_atendimento,
-    data_envio_after: aplicados.data_envio_after,
-    data_envio_before: aplicados.data_envio_before,
-  };
-  const filtrosSme = {
-    ...filtrosComuns,
-    solicitante: aplicados.solicitante,
-    servico: aplicados.servico,
-  };
-  let filtrosVisiveis = filtrosComuns;
-  if (ehGestorDre) filtrosVisiveis = aplicados;
-  else if (ehGestorSme) filtrosVisiveis = filtrosSme;
+  const filtrosVisiveis = obterFiltrosVisiveis(aplicados, ehGestorDre, ehGestorSme);
   const possuiFiltros = Object.values(filtrosVisiveis).some((valor) => valor.length > 0);
 
   const semFiltroDescricao = ehGestorSme
