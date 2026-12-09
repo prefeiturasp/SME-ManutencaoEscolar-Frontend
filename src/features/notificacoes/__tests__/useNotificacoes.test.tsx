@@ -3,6 +3,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { expect, it, vi } from "vitest";
 import {
+  INTERVALO_ATUALIZACAO_MS,
   useExcluirNotificacoes,
   useMarcarNotificacoesComoLidas,
   useNotificacao,
@@ -73,4 +74,35 @@ it.each([
   expect(vi.mocked(api[acao]).mock.calls[0][0]).toEqual(["n1"]);
   expect(invalidar).toHaveBeenCalledWith({ queryKey: ["notificacoes", "lista"] });
   expect(invalidar).toHaveBeenCalledWith({ queryKey: ["notificacoes", "nao-lidas"] });
+});
+
+it("consulta o contador a cada 10 segundos", () => {
+  expect(INTERVALO_ATUALIZACAO_MS).toBe(10_000);
+});
+
+it("atualiza a lista quando chega notificação nova, mas não quando o contador diminui", async () => {
+  const { client, wrapper } = criar();
+  const invalidar = vi.spyOn(client, "invalidateQueries");
+  vi.mocked(api.contarNotificacoesNaoLidasAction)
+    .mockResolvedValueOnce({ quantidade: 1 })
+    .mockResolvedValueOnce({ quantidade: 2 })
+    .mockResolvedValueOnce({ quantidade: 0 });
+
+  renderHook(() => useQuantidadeNotificacoesNaoLidas(), { wrapper });
+  await waitFor(() =>
+    expect(client.getQueryData(["notificacoes", "nao-lidas"])).toEqual({ quantidade: 1 }),
+  );
+  expect(invalidar).not.toHaveBeenCalled();
+
+  await client.refetchQueries({ queryKey: ["notificacoes", "nao-lidas"] });
+  await waitFor(() =>
+    expect(invalidar).toHaveBeenCalledWith({ queryKey: ["notificacoes", "lista"] }),
+  );
+  invalidar.mockClear();
+
+  await client.refetchQueries({ queryKey: ["notificacoes", "nao-lidas"] });
+  await waitFor(() =>
+    expect(client.getQueryData(["notificacoes", "nao-lidas"])).toEqual({ quantidade: 0 }),
+  );
+  expect(invalidar).not.toHaveBeenCalled();
 });
