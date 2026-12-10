@@ -8,7 +8,7 @@ const { cookies, otimizarImagem } = vi.hoisted(() => ({
 vi.mock("next/headers", () => ({ cookies }));
 vi.mock("@/actions/arquivos/otimizar-imagem", () => ({ otimizarImagem }));
 
-import { POST } from "@/app/api/arquivos/otimizar-imagem/route";
+import { POST } from "@/app/otimizacao/arquivos/otimizar-imagem/route";
 
 function criarRequisicao(arquivo?: File): Request {
   const formulario = new FormData();

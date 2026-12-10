@@ -35,7 +35,7 @@ export async function otimizarImagemNoServidor(arquivo: File): Promise<File> {
   const formulario = new FormData();
   formulario.append("arquivo", arquivo);
 
-  const resposta = await fetch("/api/arquivos/otimizar-imagem", {
+  const resposta = await fetch("/otimizacao/arquivos/otimizar-imagem", {
     method: "POST",
     body: formulario,
   });
