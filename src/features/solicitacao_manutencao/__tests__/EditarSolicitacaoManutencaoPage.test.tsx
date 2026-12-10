@@ -20,6 +20,9 @@ vi.mock("../services/editarSolicitacaoManutencao.api", () => ({
   editarEEnviarSolicitacaoManutencaoAction: vi.fn(),
   editarSolicitacaoManutencaoAction: vi.fn(),
 }));
+vi.mock("@/services/arquivos/otimizar-imagem", () => ({
+  otimizarImagemNoServidor: vi.fn(async (arquivo: File) => arquivo),
+}));
 beforeEach(() => {
   useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE", descricao: "UE" }, nome: "UE", codigoRfOuCpf: "", cargo: "", diretoriaRegional: null, unidadeEducacional: null, funcionalidades: [] } });
   vi.clearAllMocks();
@@ -324,7 +327,13 @@ it("permite visualizar imagem nova e remover pela galeria sem aceitar PDF", asyn
     fireEvent.change(input, {
       target: { files: [new File(["foto"], "nova.jpg", { type: "image/jpeg" })] },
     });
+
     expect(modal.queryByRole("alert")).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(modal.getByRole("button", { name: "Remover arquivo nova.jpg" })).toBeInTheDocument();
+    });
+
     await user.click(modal.getByRole("button", { name: "Próximo anexo" }));
     expect(modal.getByRole("img")).toHaveAttribute("src", "blob:nova-imagem");
     await user.click(modal.getByRole("button", { name: "Remover imagem nova.jpg" }));
