@@ -60,7 +60,15 @@ export function CadastrarSolicitacaoDrePage() {
       servicos,
     });
     if (!resultado.success) {
-      setErro("Confira os dados da solicitação e os serviços informados.");
+      const erroLimiteImagens = resultado.error.issues.find(
+        (issue) => issue.path[0] === "servicos",
+      )?.message;
+
+      setErro(
+        erroLimiteImagens ??
+          "Confira os dados da solicitação e os serviços informados.",
+      );
+
       return;
     }
     enviarParaAprovacaoRef.current = enviar;

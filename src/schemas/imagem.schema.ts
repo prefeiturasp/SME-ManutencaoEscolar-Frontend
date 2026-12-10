@@ -92,20 +92,7 @@ export const imagemSchema = criarImagemSchema();
 /**
  * Valida uma coleção de imagens utilizando as mensagens padrão.
  */
-export const imagensSchema = z.array(z.instanceof(File)).superRefine((arquivos, contexto) => {
-  arquivos.forEach((arquivo) => {
-    const resultado = imagemSchema.safeParse(arquivo);
-
-    if (resultado.success) return;
-
-    resultado.error.issues.forEach((issue) => {
-      contexto.addIssue({
-        code: "custom",
-        message: issue.message,
-      });
-    });
-  });
-});
+export const imagensSchema = criarImagensSchema();
 
 /**
  * Verifica se a soma dos arquivos ultrapassa o limite permitido.
@@ -154,6 +141,17 @@ export const imagensOtimizadasSchema = imagensSchema.superRefine((arquivos, cont
     message: "A soma dos arquivos não pode ultrapassar 10 MB!",
   });
 });
+
+/**
+ * Cria um schema para validar uma coleção de imagens.
+ *
+ * Reutiliza criarImagemSchema para validar individualmente cada arquivo.
+ * Permite personalizar extensões, MIME types e mensagens.
+ */
+export function criarImagensSchema(opcoes: OpcoesImagemSchema = {}) {
+  const schemaImagem = criarImagemSchema(opcoes);
+  return z.array(schemaImagem);
+}
 
 export type Imagem = z.infer<typeof imagemSchema>;
 export type Imagens = z.infer<typeof imagensSchema>;

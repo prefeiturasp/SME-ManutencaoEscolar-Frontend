@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { FormError } from "@/components/form/FormError";
+
 import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { useEditarSolicitacaoDre } from "@/features/solicitacao_manutencao/hooks/useEditarSolicitacaoDre";
@@ -108,6 +110,9 @@ function FormularioEdicaoDre({
     informacoes_adicionais: informacoes,
     servicos,
   });
+  const erroLimiteTotalImagens = validacao.success
+  ? undefined
+  : validacao.error.issues.find((issue) => issue.path[0] === "servicos")?.message;
   const dadosAtuais = { tipo, informacoes, unidade: unidade?.uuid ?? "", responsavel, servicos };
   const [dadosIniciais] = useState(() => JSON.stringify(dadosAtuais));
   const alterado = JSON.stringify(dadosAtuais) !== dadosIniciais;
@@ -233,6 +238,7 @@ function FormularioEdicaoDre({
         exibirGaleria
         exibirVisualizacao
       />
+      {erroLimiteTotalImagens && <FormError message={erroLimiteTotalImagens} />}
       <InformacoesAdicionais valor={informacoes} onChange={setInformacoes} />
       <ConfirmarSolicitacaoManutencaoModal
         aberto={confirmacaoAberta}

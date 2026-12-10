@@ -1,5 +1,4 @@
 "use client";
-
 import { VisualizadorImagens } from "@/components/shared/VisualizadorImagens/VisualizadorImagens";
 import { useGaleriaArquivosServico } from "@/features/solicitacao_manutencao/hooks/useGaleriaArquivosServico";
 import type {
@@ -22,7 +21,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { servicoManutencaoSchema } from "@/features/solicitacao_manutencao/schemas/adicionarServicoManutencaoSchema";
+import { TAMANHO_MAXIMO_TOTAL_IMAGENS } from "@/constants/imagens";
+import {
+  imagensSelecionadasSchema,
+  servicoManutencaoSchema,
+} from "@/features/solicitacao_manutencao/schemas/adicionarServicoManutencaoSchema";
 import { otimizarImagemNoServidor } from "@/services/arquivos/otimizar-imagem";
 
 function juntarArquivos(atuais: File[], selecionados: File[]): File[] {
@@ -46,6 +49,7 @@ export function AdicionarServicoManutencaoModal({
   servicoInicial,
   exibirGaleria = false,
   somenteLeitura = false,
+  tamanhoArquivosOutrosServicos = 0,
 }: AdicionarServicoManutencaoModalProps) {
   const id = useId();
   const [servicoManutencao, setServicoManutencao] = useState(servicoInicial?.servico ?? "");
@@ -71,7 +75,11 @@ export function AdicionarServicoManutencaoModal({
     arquivosExistentes,
   });
   const erros = validacao.success ? {} : z.flattenError(validacao.error).fieldErrors;
-  const valido = validacao.success;
+  const tamanhoTotalArquivos =
+    tamanhoArquivosOutrosServicos + arquivos.reduce((total, arquivo) => total + arquivo.size, 0);
+
+  const excedeLimiteTotal = tamanhoTotalArquivos > TAMANHO_MAXIMO_TOTAL_IMAGENS;
+  const valido = validacao.success && !excedeLimiteTotal;
   const [otimizandoArquivos, setOtimizandoArquivos] = useState(false);
 
   async function selecionarArquivos(event: ChangeEvent<HTMLInputElement>) {
@@ -79,13 +87,20 @@ export function AdicionarServicoManutencaoModal({
     event.target.value = "";
 
     if (!selecionados.length) return;
+    const resultadoValidacao = imagensSelecionadasSchema.safeParse(selecionados);
 
-    if (selecionados.some((arquivo) => !/\.(png|jpe?g)$/i.test(arquivo.name))) {
-      setErroArquivo("Selecione arquivos PNG, JPG e JPEG.");
+    if (!resultadoValidacao.success) {
+      setErroArquivo(
+        resultadoValidacao.error.issues[0]?.message ??
+          "Não foi possível validar os arquivos selecionados.",
+      );
+
+      setTocados((atuais) => ({ ...atuais, arquivos: true }));
       return;
     }
 
     setErroArquivo("");
+    setTocados((atuais) => ({ ...atuais, arquivos: true }));
     setOtimizandoArquivos(true);
 
     try {
@@ -127,7 +142,9 @@ export function AdicionarServicoManutencaoModal({
   }
 
   function confirmarAdicionar() {
-    if (validacao.success) adicionar(validacao.data);
+    if (validacao.success && !excedeLimiteTotal) {
+      adicionar(validacao.data);
+    }
   }
 
   function adicionar(dados: ServicoManutencao) {
@@ -274,7 +291,7 @@ export function AdicionarServicoManutencaoModal({
                     required={arquivos.length + arquivosExistentes.length === 0}
                     onBlur={() => setTocados((atuais) => ({ ...atuais, arquivos: true }))}
                     aria-invalid={Boolean(erroArquivo || (tocados.arquivos && erros.arquivos))}
-                    accept=".png,.jpg,.jpeg"
+                    accept=".png,.jpg,.jpeg,.webp"
                     aria-describedby={`${id}-formatos`}
                     className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                     onChange={selecionarArquivos}
@@ -282,7 +299,7 @@ export function AdicionarServicoManutencaoModal({
                   />
                 </div>
                 <p id={`${id}-formatos`} className="text-xs">
-                  PNG, JPG e JPEG
+                  PNG, JPG, JPEG e WEBP
                 </p>
                 {erroArquivo && (
                   <p role="alert" className="text-sm text-destructive">
@@ -291,6 +308,9 @@ export function AdicionarServicoManutencaoModal({
                 )}
                 {tocados.arquivos && !erroArquivo && erros.arquivos && (
                   <FormError message={erros.arquivos[0]} />
+                )}
+                {excedeLimiteTotal && (
+                  <FormError message="A soma dos arquivos não pode ultrapassar 10 MB!" />
                 )}
               </div>
               <ListaArquivosServico
@@ -318,7 +338,9 @@ export function AdicionarServicoManutencaoModal({
                   placeholder="Descreva detalhes importantes..."
                   required
                   onBlur={() => setTocados((atuais) => ({ ...atuais, descricao: true }))}
-                  aria-invalid={Boolean(tocados.descricao && erros.descricao)}
+                  aria-invalid={Boolean(
+                    erroArquivo || excedeLimiteTotal || (tocados.descricao && erros.descricao),
+                  )}
                   className="block h-[140px] max-h-[140px] disabled-input resize-none w-full overflow-y-auto rounded-md border border-input p-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-inset aria-invalid:ring-destructive/20"
                 />
                 {tocados.descricao && erros.descricao && <FormError message={erros.descricao[0]} />}

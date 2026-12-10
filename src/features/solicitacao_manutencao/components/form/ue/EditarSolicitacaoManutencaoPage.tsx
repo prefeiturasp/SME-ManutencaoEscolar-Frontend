@@ -11,20 +11,20 @@ import type {
   EditarSolicitacaoManutencaoParams,
   SolicitacaoManutencaoDetalhe,
 } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
+import { podeEditarSolicitacao } from "@/features/solicitacao_manutencao/utils/podeEditarSolicitacao";
 import { useFeedbackEntidade } from "@/hooks/useFeedbackEntidade";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
-import { podeEditarSolicitacao } from "@/features/solicitacao_manutencao/utils/podeEditarSolicitacao";
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ConfirmarSolicitacaoManutencaoModal } from "./ConfirmarSolicitacaoManutencaoModal";
 import { DadosSolicitacaoManutencao } from "../compartilhados/DadosSolicitacaoManutencao";
+import { FasesSolicitacaoManutencao } from "../compartilhados/FasesSolicitacaoManutencao";
+import { InformacoesAdicionais } from "../compartilhados/InformacoesAdicionais";
+import { ConfirmarSolicitacaoManutencaoModal } from "./ConfirmarSolicitacaoManutencaoModal";
 import { EditarServicosManutencao, type ServicoEmEdicao } from "./EditarServicosManutencao";
 import { ExcluirSolicitacaoManutencaoModal } from "./ExcluirSolicitacaoManutencaoModal";
-import { InformacoesAdicionais } from "../compartilhados/InformacoesAdicionais";
-import { FasesSolicitacaoManutencao } from "../compartilhados/FasesSolicitacaoManutencao";
 import { InformacoesUE } from "./InformacoesUE";
 import { JustificativaRevisaoModal } from "./JustificativaRevisaoModal";
 
@@ -104,6 +104,9 @@ function FormularioEdicao({
       arquivosExistentes: servico.arquivos,
     })),
   });
+  const erroLimiteTotalImagens = validacao.success
+    ? undefined
+    : validacao.error.issues.find((issue) => issue.path[0] === "servicos")?.message;
   const botaoDesabilitado = !validacao.success || isPending;
 
   async function salvar(enviar: boolean) {
@@ -217,6 +220,7 @@ function FormularioEdicao({
         situacao={solicitacao.situacao === "nao_enviado_dre" ? solicitacao.situacao : undefined}
       />
       <EditarServicosManutencao valor={servicos} onChange={setServicos} />
+      {erroLimiteTotalImagens && <FormError message={erroLimiteTotalImagens} />}
       {servicos.length === 0 && <FormError message="Adicione pelo menos um serviço." />}
       <InformacoesAdicionais valor={informacoes} onChange={setInformacoes} />
       <JustificativaRevisaoModal

@@ -1,11 +1,11 @@
-import type { z } from "zod";
 import type { Opcao } from "@/components/types/opcao.types";
 import type {
   DiretoriaRegional,
   UnidadeEducacionalUsuario,
 } from "@/features/login/types/login.types";
-import type { servicoManutencaoSchema } from "../schemas/adicionarServicoManutencaoSchema";
 import type { UnidadeEducacional } from "@/features/unidade_educacional/types/unidadesEducacionais.types";
+import type { z } from "zod";
+import type { servicoManutencaoSchema } from "../schemas/adicionarServicoManutencaoSchema";
 import type { dadosSolicitacaoManutencaoSchema } from "../schemas/dadosSolicitacaoManutencaoSchema";
 import type { solicitacaoManutencaoSchema } from "../schemas/solicitacaoManutencaoSchema";
 
@@ -21,6 +21,7 @@ export type AdicionarServicoManutencaoModalProps = Readonly<{
   servicoInicial?: ServicoManutencao;
   exibirGaleria?: boolean;
   somenteLeitura?: boolean;
+  tamanhoArquivosOutrosServicos?: number;
 }>;
 
 export type DadosSolicitacaoManutencaoProps = Readonly<{

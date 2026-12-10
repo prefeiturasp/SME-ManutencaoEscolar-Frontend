@@ -42,10 +42,25 @@ describe("AdicionarServicoManutencaoModal", () => {
       screen.getByText("Adicione pelo menos um arquivo do local do reparo."),
     ).toBeInTheDocument();
     await preencher();
-    const a = new File(["a"], "foto.jpg", { lastModified: 1 });
-    const b = new File(["bb"], "foto.jpg", { lastModified: 1 });
-    const c = new File(["a"], "foto.jpg", { lastModified: 2 });
-    const d = new File(["d"], "outra.png", { lastModified: 1 });
+    const a = new File(["a"], "foto.jpg", {
+      type: "image/jpeg",
+      lastModified: 1,
+    });
+
+    const b = new File(["bb"], "foto.jpg", {
+      type: "image/jpeg",
+      lastModified: 1,
+    });
+
+    const c = new File(["a"], "foto.jpg", {
+      type: "image/jpeg",
+      lastModified: 2,
+    });
+
+    const d = new File(["d"], "outra.png", {
+      type: "image/png",
+      lastModified: 1,
+    });
     fireEvent.change(input, { target: { files: [a] } });
     fireEvent.change(input, { target: { files: [a, b, c, d] } });
     await waitFor(() => {
@@ -90,11 +105,13 @@ describe("AdicionarServicoManutencaoModal", () => {
       />,
     );
     const input = screen.getByLabelText("Fotos do local do reparo");
-    expect(input).toHaveAttribute("accept", ".png,.jpg,.jpeg");
+    expect(input).toHaveAttribute("accept", ".png,.jpg,.jpeg,.webp");
     fireEvent.change(input, {
       target: { files: [new File(["pdf"], "anexo.pdf", { type: "application/pdf" })] },
     });
-    expect(screen.getByRole("alert")).toHaveTextContent("Selecione arquivos PNG, JPG e JPEG.");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Selecione arquivos PNG, JPG, JPEG e WEBP.",
+    );
     expect(
       screen.queryByRole("button", { name: "Remover arquivo anexo.pdf" }),
     ).not.toBeInTheDocument();
@@ -186,5 +203,32 @@ describe("AdicionarServicoManutencaoModal", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(onAdicionar).not.toHaveBeenCalled();
+  });
+
+  it("rejeita imagem acima de 2 MB antes de executar a otimização", () => {
+    render(
+      <AdicionarServicoManutencaoModal
+        aberto
+        opcoes={opcoes}
+        onAdicionar={vi.fn()}
+        onOpenChange={vi.fn()}
+      />,
+    );
+
+    const input = screen.getByLabelText("Fotos do local do reparo");
+
+    const arquivo = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "foto.jpg", {
+      type: "image/jpeg",
+    });
+
+    fireEvent.change(input, {
+      target: { files: [arquivo] },
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("A imagem deve ter no máximo 2 MB.");
+
+    expect(
+      screen.queryByRole("button", { name: "Remover arquivo foto.jpg" }),
+    ).not.toBeInTheDocument();
   });
 });
