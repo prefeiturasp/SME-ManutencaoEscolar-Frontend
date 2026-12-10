@@ -39,9 +39,8 @@ export async function otimizarImagemNoServidor(arquivo: File): Promise<File> {
     method: "POST",
     body: formulario,
   });
-  console.log("resposta otimização", resposta.json());
-
   if (!resposta.ok) {
+    console.log("resposta otimização", resposta.json());
     let mensagem = "Não foi possível otimizar a imagem. Tente novamente.";
 
     try {
