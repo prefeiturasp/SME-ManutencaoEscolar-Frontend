@@ -1,3 +1,34 @@
-export const EXTENSOES_IMAGEM = ["jpg", "jpeg", "png"];
+/**
+ * Tamanho máximo permitido para cada imagem: 2 MB.
+ */
 export const TAMANHO_MAXIMO_IMAGEM = 2 * 1024 * 1024;
-export const TIPOS_MIME_IMAGEM = ["image/jpeg", "image/png"];
+
+/**
+ * Tamanho máximo acumulado do conjunto de imagens após a otimização: 10 MB.
+ */
+export const TAMANHO_MAXIMO_TOTAL_IMAGENS = 10 * 1024 * 1024;
+/**
+ * Extensões de imagens aceitas no upload.
+ */
+export const EXTENSOES_IMAGEM_PERMITIDAS = ["jpg", "jpeg", "png", "webp"];
+
+/**
+ * Tipos MIME aceitos no upload de imagens.
+ */
+export const TIPOS_MIME_IMAGEM_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"];
+
+/**
+ * Formatos de imagem que precisam passar pela otimização com Sharp.
+ * Imagens WebP já estão no formato de saída e não precisam ser convertidas.
+ */
+export const TIPOS_MIME_IMAGEM_OTIMIZAVEIS = ["image/jpeg", "image/png"];
+
+/**
+ * Formatos identificados pelo Sharp nos metadados das imagens.
+ */
+export const FORMATOS_IMAGEM_OTIMIZAVEIS = ["jpeg", "png"];
+
+/**
+ * Extensões aceitas pela rota de otimização.
+ */
+export const EXTENSOES_IMAGEM_OTIMIZAVEIS = ["jpg", "jpeg", "png"];
