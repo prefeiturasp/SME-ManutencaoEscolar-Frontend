@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { empresaSchema, type EmpresaSchema } from "@/features/empresa/schemas/empresa.schema";
+import { TAMANHO_MAXIMO_IMAGEM } from "@/constants/imagens";
 
 describe("empresaSchema", () => {
   const validData = {
@@ -697,7 +698,6 @@ describe("empresaSchema - logo", () => {
     ],
   };
 
-  const TAMANHO_MAXIMO = 2 * 1024 * 1024;
 
   function criarLogo(nome: string, tipo: string, tamanho = 1): File {
     return new File([new Uint8Array(tamanho)], nome, { type: tipo });
@@ -763,7 +763,7 @@ describe("empresaSchema - logo", () => {
   it("rejeita imagem acima de 2 MB", () => {
     const resultado = empresaSchema.safeParse({
       ...base,
-      logo: criarLogo("logo.png", "image/png", TAMANHO_MAXIMO + 1),
+      logo: criarLogo("logo.png", "image/png", TAMANHO_MAXIMO_IMAGEM + 1),
     });
 
     expect(resultado.success).toBe(false);
@@ -778,7 +778,7 @@ describe("empresaSchema - logo", () => {
   it("aceita imagem com exatamente 2 MB", () => {
     const resultado = empresaSchema.safeParse({
       ...base,
-      logo: criarLogo("logo.png", "image/png", TAMANHO_MAXIMO),
+      logo: criarLogo("logo.png", "image/png", TAMANHO_MAXIMO_IMAGEM),
     });
 
     expect(resultado.success).toBe(true);

@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import { TAMANHO_MAXIMO_IMAGEM } from "@/constants/imagens";
 import { profissionalSchema } from "../schemas/profissional.schema";
 
-const MEGABYTE = 1024 * 1024;
-
 const dadosValidos = {
   nome: "João da Silva",
   rg: "123456789",

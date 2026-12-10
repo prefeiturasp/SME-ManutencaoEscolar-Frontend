@@ -1,3 +1,4 @@
+import { TAMANHO_MAXIMO_IMAGEM } from "@/constants/imagens";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRequire } from "node:module";
@@ -217,7 +218,7 @@ describe("AdicionarServicoManutencaoModal", () => {
 
     const input = screen.getByLabelText("Fotos do local do reparo");
 
-    const arquivo = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "foto.jpg", {
+    const arquivo = new File([new Uint8Array(TAMANHO_MAXIMO_IMAGEM + 1)], "foto.jpg", {
       type: "image/jpeg",
     });
 
