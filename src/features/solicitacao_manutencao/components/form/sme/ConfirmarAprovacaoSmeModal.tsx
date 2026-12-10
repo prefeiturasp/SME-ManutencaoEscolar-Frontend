@@ -1,0 +1,88 @@
+"use client";
+
+import { FormError } from "@/components/form/FormError";
+import { ConfirmDialog } from "@/components/ui/confirmaDialogo";
+import { Label } from "@/components/ui/label";
+import {
+  enviarSolicitacaoGmeSmeSchema,
+  type EnviarSolicitacaoGmeSmeFormData,
+} from "@/features/solicitacao_manutencao/schemas/analiseDreSchema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useId } from "react";
+import { useForm } from "react-hook-form";
+
+export function ConfirmarAprovacaoSmeModal({
+  onFechar,
+  onConfirmar,
+  processando,
+  erro,
+}: Readonly<{
+  onFechar: () => void;
+  onConfirmar: (observacoes: string) => Promise<void>;
+  processando: boolean;
+  erro: string;
+}>) {
+  const id = useId();
+  const {
+    register,
+    handleSubmit,
+    trigger,
+    formState: { isValid, isSubmitting, errors },
+  } = useForm<EnviarSolicitacaoGmeSmeFormData>({
+    resolver: zodResolver(enviarSolicitacaoGmeSmeSchema),
+    mode: "onChange",
+    defaultValues: { observacoes: "" },
+  });
+  return (
+    <ConfirmDialog
+      open
+      size="md"
+      title="Aprovar solicitação"
+      cancelLabel="Voltar e revisar"
+      confirmLabel="Aprovar solicitação"
+      confirmDisabled={!isValid || isSubmitting || processando}
+      loading={isSubmitting || processando}
+      loadingLabel="Aprovando..."
+      closeOnConfirm={false}
+      onOpenChange={(aberto) => {
+        if (!aberto && !isSubmitting && !processando) onFechar();
+      }}
+      onConfirm={() => handleSubmit(({ observacoes }) => onConfirmar(observacoes))()}
+      description={
+        <>
+          <p className="text-gray">
+            Adicione um comentário no campo de observações e confirme a aprovação da solicitação.
+          </p>
+          <div className="mt-4 space-y-1">
+            <Label htmlFor={`${id}-observacoes`} className="text-sm font-semibold">
+              Observações
+            </Label>
+            <textarea
+              id={`${id}-observacoes`}
+              {...register("observacoes", {
+                onBlur: () => {
+                  void trigger("observacoes");
+                },
+              })}
+              placeholder="Digite as considerações..."
+              disabled={processando || isSubmitting}
+              aria-invalid={Boolean(errors.observacoes)}
+              aria-describedby={errors.observacoes ? `${id}-erro` : undefined}
+              className="h-20 w-full resize-none rounded-lg border border-input bg-white p-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20"
+            />
+            {errors.observacoes && (
+              <div id={`${id}-erro`}>
+                <FormError message={errors.observacoes.message} />
+              </div>
+            )}
+          </div>
+          {erro && (
+            <p role="alert" className="mt-3 text-sm text-destructive">
+              {erro}
+            </p>
+          )}
+        </>
+      }
+    />
+  );
+}

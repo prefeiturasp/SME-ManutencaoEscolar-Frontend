@@ -7,7 +7,7 @@ import type { SolicitacaoManutencaoResumo } from "@/features/solicitacao_manuten
 import { podeAnalisarSolicitacaoDre } from "@/features/solicitacao_manutencao/utils/podeAnalisarSolicitacaoDre";
 import { podeEditarSolicitacao } from "@/features/solicitacao_manutencao/utils/podeEditarSolicitacao";
 import { format, isValid, parseISO } from "date-fns";
-import { FileText, Pencil, Search, Send } from "lucide-react";
+import { Pencil, Search, Send } from "lucide-react";
 import Link from "next/link";
 
 function obterRotulo(valor: string, opcoes: readonly { value: string; label: string }[]) {
@@ -41,8 +41,11 @@ function renderizarAcoesSme(solicitacao: SolicitacaoManutencaoResumo) {
           <span className="inline-flex">
             {podeAnalisar ? (
               <Button asChild variant="outline" size="icon">
-                <Link href={visualizar} aria-label={rotulo}>
-                  <FileText className="size-4" />
+                <Link
+                  href={`/solicitacao_manutencao/analisar/${solicitacao.uuid}`}
+                  aria-label={rotulo}
+                >
+                  <DetalhesSolicitacaoIcon aria-hidden="true" className="size-4" />
                 </Link>
               </Button>
             ) : (
@@ -54,7 +57,7 @@ function renderizarAcoesSme(solicitacao: SolicitacaoManutencaoResumo) {
                 aria-label={rotulo}
                 className="disabled:pointer-events-auto disabled:cursor-not-allowed"
               >
-                <FileText className="size-4" />
+                <DetalhesSolicitacaoIcon aria-hidden="true" className="size-4" />
               </Button>
             )}
           </span>
