@@ -4,7 +4,7 @@
 export const TAMANHO_MAXIMO_IMAGEM = 2 * 1024 * 1024;
 
 /**
- * Tamanho máximo acumulado do conjunto de imagens após a otimização: 10 MB.
+ * Tamanho máximo acumulado permitido para um conjunto de imagens: 10 MB.
  */
 export const TAMANHO_MAXIMO_TOTAL_IMAGENS = 10 * 1024 * 1024;
 /**

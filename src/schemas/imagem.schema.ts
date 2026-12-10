@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 import {
@@ -57,10 +58,33 @@ export const imagemSchema = z.instanceof(File).superRefine((arquivo, contexto) =
 });
 
 /**
- * Verifica se a soma dos arquivos ultrapassa o limite permitido.
+ * Valida uma coleção de imagens.
  *
- * Essa função centraliza a regra de tamanho total para reutilização
- * em diferentes schemas, sem executar novamente a validação individual.
+ * Os erros individuais são adicionados no nível da coleção,
+ * permitindo que formulários com um campo do tipo File[]
+ * apresentem a mensagem diretamente no campo, sem o índice do arquivo.
+ */
+export const imagensSchema = z
+  .array(z.instanceof(File))
+  .superRefine((arquivos, contexto) => {
+    arquivos.forEach((arquivo) => {
+      const resultado = imagemSchema.safeParse(arquivo);
+
+      if (resultado.success) {
+        return;
+      }
+
+      resultado.error.issues.forEach((issue) => {
+        contexto.addIssue({
+          code: "custom",
+          message: issue.message,
+        });
+      });
+    });
+  });
+
+/**
+ * Verifica se a soma dos arquivos ultrapassa o limite permitido.
  *
  * @param arquivos - Arquivos que terão seus tamanhos somados.
  * @param origem - Identificação do local que está realizando a validação.
@@ -90,13 +114,13 @@ export function excedeLimiteTotalImagens(
 }
 
 /**
- * Valida um conjunto de imagens após a otimização.
+ * Valida uma coleção de imagens após a otimização.
  *
  * Regras:
  * - Cada imagem deve respeitar o limite individual de 2 MB.
  * - A soma dos tamanhos não pode ultrapassar 10 MB.
  */
-export const imagensOtimizadasSchema = z.array(imagemSchema).superRefine((arquivos, contexto) => {
+export const imagensOtimizadasSchema = imagensSchema.superRefine((arquivos, contexto) => {
   if (!excedeLimiteTotalImagens(arquivos, "imagensOtimizadasSchema")) {
     return;
   }
@@ -108,4 +132,5 @@ export const imagensOtimizadasSchema = z.array(imagemSchema).superRefine((arquiv
 });
 
 export type Imagem = z.infer<typeof imagemSchema>;
+export type Imagens = z.infer<typeof imagensSchema>;
 export type ImagensOtimizadas = z.infer<typeof imagensOtimizadasSchema>;
