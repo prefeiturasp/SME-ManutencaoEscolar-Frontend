@@ -34,6 +34,47 @@ function preparar() {
 }
 
 describe("Detalhes da solicitação", () => {
+  it("apresenta os dados em leitura para SME aguardando análise", async () => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: "SME" } } as LoginUser });
+    buscar.mockResolvedValue({
+      uuid: "s1", situacao: "aguardando_analise_gme_sme", fase: "solicitacao",
+      tipo_atendimento: "comum", unidade_educacional: { nome: "Escola" },
+      informacoes_adicionais: "Informações existentes", servicos: [],
+    });
+    try {
+      preparar();
+      await screen.findByText("Escola");
+      expect(screen.getByRole("combobox", { name: "Tipo de atendimento" })).toBeDisabled();
+      expect(screen.getByLabelText("Informações adicionais (opcional)")).toHaveAttribute("readonly");
+    } finally {
+      useUsuarioStore.setState({ usuario: null });
+    }
+  });
+  it.each(["UE", "DRE", "SME"])("exibe o responsável salvo para o perfil %s", async (perfil) => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
+    buscar.mockResolvedValue({
+      uuid: "s1",
+      situacao: "aguardando_analise_dre",
+      fase: "solicitacao",
+      tipo_atendimento: "comum",
+      unidade_educacional: {
+        nome: "Escola",
+        responsaveis: [{ uuid: "r1", nome: "Maria" }],
+      },
+      servidor_responsavel_ue: { uuid: "r1", nome: "Maria" },
+      informacoes_adicionais: "",
+      servicos: [],
+    });
+    try {
+      preparar();
+      await screen.findByText("Escola");
+      const campo = screen.queryByLabelText("Servidor responsável pelo cadastro");
+      expect(campo).toBeDisabled();
+      expect(campo).toHaveValue("Maria");
+    } finally {
+      useUsuarioStore.setState({ usuario: null });
+    }
+  });
   it.each([
     ["DRE", "ue", "aguardando_analise_dre", true],
     ["DRE", "ue", "necessidade_revisao_dre", true],
@@ -49,6 +90,7 @@ describe("Detalhes da solicitação", () => {
       buscar.mockResolvedValue({
         uuid: "s1",
         solicitante,
+        criado_por_perfil: solicitante.toUpperCase(),
         situacao,
         fase: "solicitacao",
         tipo_atendimento: "comum",
@@ -86,6 +128,7 @@ describe("Detalhes da solicitação", () => {
       useUsuarioStore.setState({ usuario: { perfil: { codigo: "DRE" } } as LoginUser });
       buscar.mockResolvedValue({
         uuid: "s1",
+        criado_por_perfil: "DRE",
         situacao,
         fase: "solicitacao",
         tipo_atendimento: "comum",
@@ -132,8 +175,10 @@ describe("Detalhes da solicitação", () => {
     ["execucao_agendada", false],
     [undefined, false],
   ])("controla edição pela situação %s", async (situacao, permitido) => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE" } } as LoginUser });
     buscar.mockResolvedValue({
       uuid: "s1",
+      criado_por_perfil: "UE",
       situacao,
       tipo_atendimento: "comum",
       unidade_educacional: { nome: "Escola" },
@@ -202,8 +247,10 @@ describe("Detalhes da solicitação", () => {
     }
   });
   it("carrega os detalhes e permite consultar sem editar nem salvar", async () => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE" } } as LoginUser });
     buscar.mockResolvedValue({
       uuid: "s1",
+      criado_por_perfil: "UE",
       codigo: 123,
       situacao: "nao_enviado_dre",
       tipo_atendimento: "comum",

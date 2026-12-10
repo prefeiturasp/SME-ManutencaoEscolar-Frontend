@@ -13,6 +13,7 @@ import { useTodasUnidadesEducacionais } from "@/features/unidade_educacional/hoo
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   consultar: vi.fn(),
+  buscarDetalhe: vi.fn(),
   semOpcoes: false,
   semSituacoes: false,
   carregandoOpcoes: false,
@@ -48,6 +49,9 @@ vi.mock("@/features/unidade_educacional/hooks/useUnidadesEducacionais", () => ({
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("../hooks/useSolicitacoesManutencao", () => ({
   useSolicitacoesManutencao: mocks.consultar,
+}));
+vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
+  buscarSolicitacaoManutencaoAction: mocks.buscarDetalhe,
 }));
 vi.mock("../components/list/EnviarSolicitacaoDreModal", () => ({
   EnviarSolicitacaoDreModal: ({ uuid, onFechar }: { uuid: string; onFechar: () => void }) => (
@@ -91,6 +95,7 @@ async function escolher(
 }
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.buscarDetalhe.mockResolvedValue({ criado_por_perfil: "UE" });
   useUsuarioStore.getState().limparUsuario();
   mocks.servicos.data = [
     { value: "s-pintura", label: "Pintura" },
@@ -118,6 +123,17 @@ beforeEach(() => {
 });
 
 describe("SolicitacaoManutencaoLista", () => {
+  it("busca o perfil no detalhe quando a listagem não o informa e mantém a regra de situação", async () => {
+    useUsuarioStore.setState({ usuario: { nome: "DRE", codigoRfOuCpf: "", cargo: "", funcionalidades: [], unidadeEducacional: null, diretoriaRegional: null, perfil: { codigo: "DRE", descricao: "DRE" } } });
+    mocks.consultar.mockReturnValue({
+      data: { count: 1, results: [{ ...solicitacao, situacao: "nao_enviado_gme_sme", solicitante: "UE" }] },
+      isLoading: false, isFetching: false, isError: false,
+    });
+    mocks.buscarDetalhe.mockResolvedValue({ criado_por_perfil: "DRE" });
+    preparar();
+    expect(await screen.findByRole("link", { name: "Editar solicitação 0012345" })).toHaveAttribute("href", "/solicitacao_manutencao/s1/editar-dre");
+    expect(mocks.buscarDetalhe).toHaveBeenCalledWith("s1");
+  });
   it("mostra o carregamento inicial sem dados e sem antecipar a mensagem de lista vazia", () => {
     mocks.consultar.mockReturnValue({
       data: undefined,

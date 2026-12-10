@@ -82,6 +82,7 @@ beforeEach(() => {
   mocks.consulta.isPending = false;
   mocks.consulta.isError = false;
   mocks.consulta.data = {
+    criado_por_perfil: "UE",
     uuid: "sol1",
     situacao: "necessidade_revisao_ue",
     username: "26755818011",
@@ -102,6 +103,12 @@ beforeEach(() => {
 function modal() {
   return vi.mocked(ConfirmarSolicitacaoManutencaoModal).mock.lastCall![0];
 }
+
+it("bloqueia acesso direto pela UE a uma solicitação criada pela DRE", () => {
+  mocks.consulta.data.criado_por_perfil = "DRE";
+  render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(screen.getByRole("alert")).toHaveTextContent("não está disponível para edição");
+});
 function itens() {
   return vi.mocked(EditarServicosManutencao).mock.lastCall![0];
 }

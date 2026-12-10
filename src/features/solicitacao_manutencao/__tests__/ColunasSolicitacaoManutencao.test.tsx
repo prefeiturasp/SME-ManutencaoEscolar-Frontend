@@ -54,12 +54,12 @@ it.each([
 
 it.each([
   ["DRE", "nao_enviado_gme_sme", true],
-  ["UE", "nao_enviado_gme_sme", true],
+  ["UE", "nao_enviado_gme_sme", false],
   ["DRE", "necessidade_revisao_dre", true],
-  ["UE", "necessidade_revisao_dre", true],
+  ["UE", "necessidade_revisao_dre", false],
   ["UE", "aguardando_analise_gme_sme", false],
   [undefined, "nao_enviado_gme_sme", false],
-] as const)("controla edição da DRE para %s em %s", (solicitante, situacao, permitido) => {
+] as const)("controla edição da DRE para criador %s em %s", (criador, situacao, permitido) => {
   const colunas = criarColunasSolicitacaoManutencao({
     fases: [],
     situacoes: [],
@@ -72,7 +72,8 @@ it.each([
         uuid: "sol1",
         codigo: "0001",
         situacao,
-        solicitante,
+        criado_por_perfil: criador,
+        solicitante: "DRE",
         fase: "solicitacao",
         tipo_atendimento: "comum",
         data_envio: null,
@@ -85,7 +86,7 @@ it.each([
       "/solicitacao_manutencao/sol1/editar-dre",
     );
   } else {
-    expect(screen.getByRole("button", { name: "Editar solicitação 0001" })).toBeDisabled();
+    expect(screen.queryByRole("link", { name: "Editar solicitação 0001" })).not.toBeInTheDocument();
   }
 });
 
@@ -98,6 +99,7 @@ it.each(["necessidade_revisao_ue", "nao_enviado_dre"])(
       <>
         {acoes.renderizar!({
           uuid: "sol1",
+          criado_por_perfil: "UE",
           codigo: "0001",
           situacao,
           fase: "solicitacao",
@@ -116,6 +118,23 @@ it.each(["necessidade_revisao_ue", "nao_enviado_dre"])(
     );
   },
 );
+
+it("oferece edição e análise para solicitação da UE criada pela DRE em revisão", () => {
+  const colunas = criarColunasSolicitacaoManutencao({
+    fases: [], situacoes: [], tipos: [], ehGestorDre: true,
+  });
+  render(<>{colunas.find((coluna) => coluna.id === "acoes")!.renderizar!({
+    uuid: "sol1", codigo: "0001", situacao: "necessidade_revisao_dre",
+    criado_por_perfil: "DRE", solicitante: "UE", fase: "solicitacao",
+    tipo_atendimento: "comum", data_envio: null,
+  })}</>);
+  expect(screen.getByRole("link", { name: "Editar solicitação 0001" })).toHaveAttribute(
+    "href", "/solicitacao_manutencao/sol1/editar-dre",
+  );
+  expect(screen.getByRole("link", { name: "Analisar solicitação 0001" })).toHaveAttribute(
+    "href", "/solicitacao_manutencao/analisar/sol1",
+  );
+});
 
 it.each([
   ["aguardando_analise_gme_sme", true],

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { SolicitacaoManutencaoResumo } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 import { podeAnalisarSolicitacaoDre } from "@/features/solicitacao_manutencao/utils/podeAnalisarSolicitacaoDre";
+import { podeEditarSolicitacao } from "@/features/solicitacao_manutencao/utils/podeEditarSolicitacao";
 import { format, isValid, parseISO } from "date-fns";
 import { FileText, Pencil, Search, Send } from "lucide-react";
 import Link from "next/link";
@@ -130,11 +131,7 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
         if (opcoes.ehGestorSme) return renderizarAcoesSme(solicitacao);
         const podeAnalisar = opcoes.ehGestorDre && podeAnalisarSolicitacaoDre(solicitacao);
         const rotaEdicao = opcoes.ehGestorDre ? "editar-dre" : "editar";
-        const podeEditar = opcoes.ehGestorDre
-          ? ["nao_enviado_gme_sme", "necessidade_revisao_dre"].includes(solicitacao.situacao) &&
-            ["dre", "ue"].includes((solicitacao.solicitante ?? "").trim().toLowerCase())
-          : solicitacao.situacao === "necessidade_revisao_ue" ||
-            solicitacao.situacao === "nao_enviado_dre";
+        const podeEditar = podeEditarSolicitacao(solicitacao, opcoes.ehGestorDre ? "DRE" : "UE");
         return (
           <div className="flex w-max gap-2">
             <Tooltip>

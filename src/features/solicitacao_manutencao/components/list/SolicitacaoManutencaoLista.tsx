@@ -9,11 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useOpcoesSolicitacaoManutencao } from "@/features/solicitacao_manutencao/hooks/useOpcoesSolicitacaoManutencao";
 import { useSolicitacoesManutencao } from "@/features/solicitacao_manutencao/hooks/useSolicitacoesManutencao";
+import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
 import type {
   SolicitacaoManutencaoFiltrosValues,
   SolicitacaoManutencaoResumo,
 } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
+import { useQueries } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -35,6 +37,25 @@ const FILTROS_INICIAIS: SolicitacaoManutencaoFiltrosValues = {
   data_envio_before: "",
 };
 const ROTA_CADASTRO = "/solicitacao_manutencao/nova-solicitacao";
+
+function obterFiltrosVisiveis(
+  aplicados: SolicitacaoManutencaoFiltrosValues,
+  ehGestorDre: boolean,
+  ehGestorSme: boolean,
+) {
+  if (ehGestorDre) return aplicados;
+  const filtrosComuns = {
+    codigo: aplicados.codigo,
+    fase: aplicados.fase,
+    situacao: aplicados.situacao,
+    tipo_atendimento: aplicados.tipo_atendimento,
+    data_envio_after: aplicados.data_envio_after,
+    data_envio_before: aplicados.data_envio_before,
+  };
+  if (ehGestorSme)
+    return { ...filtrosComuns, solicitante: aplicados.solicitante, servico: aplicados.servico };
+  return filtrosComuns;
+}
 
 export function SolicitacaoManutencaoLista() {
   const [selecionarSolicitante, setSelecionarSolicitante] = useState(false);
@@ -81,24 +102,35 @@ export function SolicitacaoManutencaoLista() {
     page: pagina,
     page_size: registrosPorPagina,
   });
-  const solicitacoes = data?.results ?? [];
+  const solicitacoesListadas = data?.results ?? [];
+  const situacoesEditaveis = ehGestorDre
+    ? ["nao_enviado_gme_sme", "necessidade_revisao_dre"]
+    : ["nao_enviado_dre", "necessidade_revisao_ue"];
+  const semPerfilCriador = solicitacoesListadas.filter(
+    (solicitacao) =>
+      !ehGestorSme &&
+      !solicitacao.criado_por_perfil &&
+      situacoesEditaveis.includes(solicitacao.situacao),
+  );
+  const detalhes = useQueries({
+    queries: semPerfilCriador.map((solicitacao) => ({
+      queryKey: ["solicitacoes-manutencao", "detalhe", solicitacao.uuid],
+      queryFn: () => buscarSolicitacaoManutencaoAction(solicitacao.uuid),
+      refetchOnWindowFocus: false,
+    })),
+  });
+  const perfisPorUuid = new Map(
+    semPerfilCriador.map((solicitacao, indice) => [
+      solicitacao.uuid,
+      detalhes[indice].data?.criado_por_perfil,
+    ]),
+  );
+  const solicitacoes = solicitacoesListadas.map((solicitacao) => ({
+    ...solicitacao,
+    criado_por_perfil: solicitacao.criado_por_perfil || perfisPorUuid.get(solicitacao.uuid),
+  }));
   const total = data?.count ?? 0;
-  const filtrosComuns = {
-    codigo: aplicados.codigo,
-    fase: aplicados.fase,
-    situacao: aplicados.situacao,
-    tipo_atendimento: aplicados.tipo_atendimento,
-    data_envio_after: aplicados.data_envio_after,
-    data_envio_before: aplicados.data_envio_before,
-  };
-  const filtrosSme = {
-    ...filtrosComuns,
-    solicitante: aplicados.solicitante,
-    servico: aplicados.servico,
-  };
-  let filtrosVisiveis = filtrosComuns;
-  if (ehGestorDre) filtrosVisiveis = aplicados;
-  else if (ehGestorSme) filtrosVisiveis = filtrosSme;
+  const filtrosVisiveis = obterFiltrosVisiveis(aplicados, ehGestorDre, ehGestorSme);
   const possuiFiltros = Object.values(filtrosVisiveis).some((valor) => valor.length > 0);
 
   const semFiltroDescricao = ehGestorSme
