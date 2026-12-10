@@ -10,12 +10,10 @@ export function DetalhesSolicitacaoManutencao({
   solicitacao,
   hrefEditar,
   exibirSituacao = false,
-  permitirExibirResponsavel = true,
 }: Readonly<{
   solicitacao: SolicitacaoManutencaoDetalhe;
   hrefEditar?: string;
   exibirSituacao?: boolean;
-  permitirExibirResponsavel?: boolean;
 }>) {
   const responsavel = solicitacao.servidor_responsavel_ue;
   return (
@@ -27,7 +25,7 @@ export function DetalhesSolicitacaoManutencao({
       )}
       <FasesSolicitacaoManutencao fase={solicitacao.fase} />
       <DadosSolicitacaoManutencao
-        exibirServidorResponsavel={permitirExibirResponsavel && Boolean(responsavel)}
+        exibirServidorResponsavel={Boolean(responsavel)}
         nomeServidorResponsavel={responsavel?.nome}
         valor={solicitacao.tipo_atendimento}
         situacao={

@@ -40,8 +40,10 @@ export function InformacoesDre({
   return (
     <section aria-label="Informações da DRE" className="rounded-lg bg-white p-6 text-gray">
       <h2 className="mb-4 flex items-center gap-3 text-lg font-semibold">
-        <Building2 className="size-5 text-primary" aria-hidden="true" />
-        Informações da DRE
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <Building2 className="size-5" aria-hidden="true" />
+        </span>
+        <span>Informações da DRE</span>
       </h2>
       {!diretoria && !solicitacao && (
         <p role="alert" className="mb-4 text-sm text-destructive">

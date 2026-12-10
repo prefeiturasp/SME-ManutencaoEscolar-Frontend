@@ -78,7 +78,6 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
       {data && !isError && (
         <DetalhesSolicitacaoManutencao
           solicitacao={data}
-          permitirExibirResponsavel={perfil !== "UE"}
           hrefEditar={hrefEditar}
           exibirSituacao={
             (perfil === "DRE" || perfil === "UE") && data.situacao === "aguardando_analise_dre"

@@ -50,10 +50,7 @@ describe("Detalhes da solicitação", () => {
       useUsuarioStore.setState({ usuario: null });
     }
   });
-  it.each([
-    ["UE", false],
-    ["DRE", true],
-  ])("controla a exibição do responsável para o perfil %s", async (perfil, deveExibir) => {
+  it.each(["UE", "DRE", "SME"])("exibe o responsável salvo para o perfil %s", async (perfil) => {
     useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
     buscar.mockResolvedValue({
       uuid: "s1",
@@ -72,12 +69,8 @@ describe("Detalhes da solicitação", () => {
       preparar();
       await screen.findByText("Escola");
       const campo = screen.queryByLabelText("Servidor responsável pelo cadastro");
-      if (deveExibir) {
-        expect(campo).toBeDisabled();
-        expect(campo).toHaveValue("Maria");
-      } else {
-        expect(campo).not.toBeInTheDocument();
-      }
+      expect(campo).toBeDisabled();
+      expect(campo).toHaveValue("Maria");
     } finally {
       useUsuarioStore.setState({ usuario: null });
     }
