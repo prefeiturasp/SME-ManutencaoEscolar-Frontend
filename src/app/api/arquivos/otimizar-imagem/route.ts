@@ -135,7 +135,14 @@ export async function POST(request: Request) {
         "Cache-Control": "no-store",
       },
     });
-  } catch {
+  } catch (error_) {
+    console.error("[Otimização de imagem] Erro ao processar arquivo:", {
+      nomeArquivo: arquivo.name,
+      tipo: arquivo.type,
+      tamanho: arquivo.size,
+      error_,
+    });
+
     return respostaErro("Não foi possível otimizar a imagem enviada.", 422);
   }
 }
