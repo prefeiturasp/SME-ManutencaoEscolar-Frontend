@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { expect, it, vi } from "vitest";
-import { buscarDiretoriaRegionalAction } from "../service/buscarDiretoriaRegional.api";
 import { useDetalheDiretoriaRegional } from "../hooks/useDetalheDiretoriaRegional";
+import { buscarDiretoriaRegionalAction } from "../service/buscarDiretoriaRegional.api";
 
 vi.mock("../service/buscarDiretoriaRegional.api", () => ({
   buscarDiretoriaRegionalAction: vi.fn(),
@@ -24,7 +24,7 @@ it("consulta a diretoria pelo ID e não consulta automaticamente sem ID", async 
   );
   const { result, rerender } = renderHook(
     ({ id }: { id?: string }) => useDetalheDiretoriaRegional(id),
-    { initialProps: { id: undefined }, wrapper },
+    { initialProps: { id: undefined as string | undefined }, wrapper },
   );
   expect(buscar).not.toHaveBeenCalled();
   await result.current.refetch();

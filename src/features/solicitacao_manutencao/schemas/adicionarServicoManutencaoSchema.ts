@@ -26,7 +26,7 @@ export const servicoManutencaoSchema = z
           error: "Selecione um arquivo válido.",
         })
         .refine(
-          (arquivo) => /\.(png|jpe?g)$/i.test(arquivo.name),
+          (arquivo) => /\.(png|jpe?g|webp)$/i.test(arquivo.name),
           "Selecione arquivos PNG, JPG, JPEG.",
         ),
     ),

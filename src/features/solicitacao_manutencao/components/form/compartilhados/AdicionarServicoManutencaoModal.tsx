@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { servicoManutencaoSchema } from "@/features/solicitacao_manutencao/schemas/adicionarServicoManutencaoSchema";
+import { otimizarImagemNoServidor } from "@/services/arquivos/otimizar-imagem";
 
 function juntarArquivos(atuais: File[], selecionados: File[]): File[] {
   const novos = selecionados.filter(
@@ -71,17 +72,40 @@ export function AdicionarServicoManutencaoModal({
   });
   const erros = validacao.success ? {} : z.flattenError(validacao.error).fieldErrors;
   const valido = validacao.success;
+  const [otimizandoArquivos, setOtimizandoArquivos] = useState(false);
 
-  function selecionarArquivos(event: ChangeEvent<HTMLInputElement>) {
+  async function selecionarArquivos(event: ChangeEvent<HTMLInputElement>) {
     const selecionados = Array.from(event.target.files ?? []);
     event.target.value = "";
+
     if (!selecionados.length) return;
+
     if (selecionados.some((arquivo) => !/\.(png|jpe?g)$/i.test(arquivo.name))) {
       setErroArquivo("Selecione arquivos PNG, JPG e JPEG.");
       return;
     }
+
     setErroArquivo("");
-    setArquivos((atuais) => juntarArquivos(atuais, selecionados));
+    setOtimizandoArquivos(true);
+
+    try {
+      const arquivosOtimizados = await Promise.all(
+        selecionados.map((arquivo) => otimizarImagemNoServidor(arquivo)),
+      );
+
+      setArquivos((atuais) => juntarArquivos(atuais, arquivosOtimizados));
+    } catch (error_) {
+      // Mantém os arquivos originais caso a otimização falhe.
+      setArquivos((atuais) => juntarArquivos(atuais, selecionados));
+
+      setErroArquivo(
+        error_ instanceof Error
+          ? `${error_.message} Os arquivos originais foram mantidos.`
+          : "Não foi possível otimizar as imagens. Os arquivos originais foram mantidos.",
+      );
+    } finally {
+      setOtimizandoArquivos(false);
+    }
   }
 
   function removerArquivo(indice: number) {
@@ -124,6 +148,14 @@ export function AdicionarServicoManutencaoModal({
         : {}),
     });
     onOpenChange(false);
+  }
+
+  const possuiArquivos = arquivos.length + arquivosExistentes.length > 0;
+  let textoSelecaoArquivos = "Nenhum arquivo selecionado";
+  if (otimizandoArquivos) {
+    textoSelecaoArquivos = "Otimizando imagens...";
+  } else if (possuiArquivos) {
+    textoSelecaoArquivos = "Selecione novos arquivos";
   }
 
   return (
@@ -229,9 +261,7 @@ export function AdicionarServicoManutencaoModal({
                 <Label htmlFor={`${id}-arquivos`}>Fotos do local do reparo</Label>
                 <div className="relative flex h-10 items-center overflow-hidden rounded-md border border-input">
                   <span className="min-w-0 flex-1 truncate px-3 text-sm text-muted-foreground">
-                    {arquivos.length + arquivosExistentes.length
-                      ? "Selecione novos arquivos"
-                      : "Nenhum arquivo selecionado"}
+                    {textoSelecaoArquivos}
                   </span>
                   <span className="flex h-full shrink-0 items-center gap-2 bg-primary px-4 text-sm font-semibold text-white">
                     <Upload className="size-4" />
@@ -248,6 +278,7 @@ export function AdicionarServicoManutencaoModal({
                     aria-describedby={`${id}-formatos`}
                     className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                     onChange={selecionarArquivos}
+                    disabled={otimizandoArquivos}
                   />
                 </div>
                 <p id={`${id}-formatos`} className="text-xs">
@@ -314,6 +345,7 @@ export function AdicionarServicoManutencaoModal({
             galeria={galeria}
             valido={valido}
             editar={Boolean(servicoInicial)}
+            otimizandoArquivos={otimizandoArquivos}
             onAdicionar={confirmarAdicionar}
           />
         </Dialog.Content>
@@ -439,6 +471,7 @@ type AcoesModalServicoProps = {
   galeria: ReturnType<typeof useGaleriaArquivosServico>;
   valido: boolean;
   editar: boolean;
+  otimizandoArquivos: boolean;
   onAdicionar: () => void;
 };
 
@@ -448,8 +481,15 @@ function AcoesModalServico({
   galeria,
   valido,
   editar,
+  otimizandoArquivos,
   onAdicionar,
 }: Readonly<AcoesModalServicoProps>) {
+  let textoBotao = "Adicionar serviço";
+  if (otimizandoArquivos) {
+    textoBotao = "Otimizando imagens...";
+  } else if (editar) {
+    textoBotao = "Salvar alterações";
+  }
   return (
     <div className="mt-8 flex shrink-0 flex-wrap justify-end gap-2">
       {exibirGaleria && (
@@ -473,11 +513,11 @@ function AcoesModalServico({
         <span className={valido ? "inline-flex" : "inline-flex cursor-not-allowed"}>
           <Button
             type="button"
-            disabled={!valido}
+            disabled={!valido || otimizandoArquivos}
             variant={valido ? "default" : "blocked"}
             onClick={onAdicionar}
           >
-            {editar ? "Salvar alterações" : "Adicionar serviço"}
+            {textoBotao}
           </Button>
         </span>
       )}
