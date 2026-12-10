@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  empresaSchema,
-  type EmpresaSchema,
-} from "@/features/empresa/schemas/empresa.schema";
+import { empresaSchema, type EmpresaSchema } from "@/features/empresa/schemas/empresa.schema";
 
 describe("empresaSchema", () => {
   const validData = {
@@ -69,9 +66,7 @@ describe("empresaSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe(
-          "Razão social é obrigatória!",
-        );
+        expect(result.error.issues[0].message).toBe("Razão social é obrigatória!");
       }
     });
 
@@ -83,9 +78,7 @@ describe("empresaSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe(
-          "Logradouro é obrigatório!",
-        );
+        expect(result.error.issues[0].message).toBe("Logradouro é obrigatório!");
       }
     });
 
@@ -153,9 +146,7 @@ describe("empresaSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe(
-          "CNPJ deve conter 14 dígitos!",
-        );
+        expect(result.error.issues[0].message).toBe("CNPJ deve conter 14 dígitos!");
       }
     });
 
@@ -167,9 +158,7 @@ describe("empresaSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe(
-          "CNPJ deve conter 14 dígitos!",
-        );
+        expect(result.error.issues[0].message).toBe("CNPJ deve conter 14 dígitos!");
       }
     });
   });
@@ -201,9 +190,7 @@ describe("empresaSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe(
-          "CEP deve conter 8 dígitos!",
-        );
+        expect(result.error.issues[0].message).toBe("CEP deve conter 8 dígitos!");
       }
     });
   });
@@ -508,9 +495,7 @@ describe("empresaSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe(
-          "Adicione ao menos um responsável técnico!",
-        );
+        expect(result.error.issues[0].message).toBe("Adicione ao menos um responsável técnico!");
       }
     });
 
@@ -570,14 +555,8 @@ describe("empresaSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe(
-          "Já existe um responsável técnico deste tipo.",
-        );
-        expect(result.error.issues[0].path).toEqual([
-          "responsaveis_tecnicos",
-          1,
-          "tipo",
-        ]);
+        expect(result.error.issues[0].message).toBe("Já existe um responsável técnico deste tipo.");
+        expect(result.error.issues[0].path).toEqual(["responsaveis_tecnicos", 1, "tipo"]);
       }
     });
 
@@ -595,11 +574,7 @@ describe("empresaSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(
-          result.error.issues.some(
-            (issue) => issue.message === "Tipo inválido!",
-          ),
-        ).toBe(true);
+        expect(result.error.issues.some((issue) => issue.message === "Tipo inválido!")).toBe(true);
       }
     });
 
@@ -618,9 +593,7 @@ describe("empresaSchema", () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(
-          result.error.issues.some(
-            (issue) => issue.message === "Nome completo é obrigatório!",
-          ),
+          result.error.issues.some((issue) => issue.message === "Nome completo é obrigatório!"),
         ).toBe(true);
       }
     });
@@ -639,11 +612,9 @@ describe("empresaSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(
-          result.error.issues.some(
-            (issue) => issue.message === "E-mail inválido!",
-          ),
-        ).toBe(true);
+        expect(result.error.issues.some((issue) => issue.message === "E-mail inválido!")).toBe(
+          true,
+        );
       }
     });
 
@@ -678,9 +649,7 @@ describe("empresaSchema", () => {
 
       expect(result.success).toBe(true);
       if (result.success) {
-        expect(result.data.responsaveis_tecnicos[0].telefone).toBe(
-          "11987654321",
-        );
+        expect(result.data.responsaveis_tecnicos[0].telefone).toBe("11987654321");
       }
     });
 
@@ -699,11 +668,9 @@ describe("empresaSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(
-          result.error.issues.some(
-            (issue) => issue.message === "Telefone inválido!",
-          ),
-        ).toBe(true);
+        expect(result.error.issues.some((issue) => issue.message === "Telefone inválido!")).toBe(
+          true,
+        );
       }
     });
   });
@@ -730,32 +697,90 @@ describe("empresaSchema - logo", () => {
     ],
   };
 
-  it.each([undefined, null, "https://minio.exemplo.com/empresas/logos/a.png"])(
-    "aceita logo ausente, nula ou já salva (%s)",
-    (logo) => {
-      expect(empresaSchema.safeParse({ ...base, logo }).success).toBe(true);
-    },
-  );
+  const TAMANHO_MAXIMO = 2 * 1024 * 1024;
 
-  it.each(["logo.png", "logo.jpg", "LOGO.JPEG"])("aceita o arquivo %s", (nome) => {
-    const logo = new File(["x"], nome, { type: "image/png" });
+  function criarLogo(nome: string, tipo: string, tamanho = 1): File {
+    return new File([new Uint8Array(tamanho)], nome, { type: tipo });
+  }
 
-    expect(empresaSchema.safeParse({ ...base, logo }).success).toBe(true);
+  it.each([
+    ["logo ausente", undefined],
+    ["logo nula", null],
+    ["logo já salva", "https://minio.exemplo.com/empresas/logos/a.png"],
+  ])("aceita %s", (_, logo) => {
+    const resultado = empresaSchema.safeParse({ ...base, logo });
+
+    expect(resultado.success).toBe(true);
   });
 
-  it.each(["logo.gif", "logo.pdf", "logo"])("rejeita o arquivo %s", (nome) => {
-    const resultado = empresaSchema.safeParse({ ...base, logo: new File(["x"], nome) });
+  it.each([
+    ["logo.png", "image/png"],
+    ["logo.jpg", "image/jpeg"],
+    ["LOGO.JPEG", "image/jpeg"],
+  ])("aceita o arquivo %s", (nome, tipo) => {
+    const resultado = empresaSchema.safeParse({
+      ...base,
+      logo: criarLogo(nome, tipo),
+    });
 
-    expect(resultado.success).toBe(false);
-    expect(resultado.error?.issues[0].message).toBe("A logo deve ser um arquivo PNG, JPG ou JPEG.");
+    expect(resultado.success).toBe(true);
   });
 
-  it("rejeita arquivo acima de 2 MB", () => {
-    const grande = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "logo.png");
-
-    const resultado = empresaSchema.safeParse({ ...base, logo: grande });
+  it.each([
+    ["logo.gif", "image/gif"],
+    ["logo.pdf", "application/pdf"],
+    ["logo", "image/png"],
+  ])("rejeita o arquivo %s", (nome, tipo) => {
+    const resultado = empresaSchema.safeParse({
+      ...base,
+      logo: criarLogo(nome, tipo),
+    });
 
     expect(resultado.success).toBe(false);
-    expect(resultado.error?.issues[0].message).toBe("A logo não pode ultrapassar 2 MB.");
+
+    expect(resultado.error?.issues).toContainEqual(
+      expect.objectContaining({
+        message: "A logo deve ser um arquivo PNG, JPG, JPEG ou WEBP.",
+      }),
+    );
+  });
+
+  it("rejeita extensão incompatível com o MIME", () => {
+    const resultado = empresaSchema.safeParse({
+      ...base,
+      logo: criarLogo("logo.png", "image/jpeg"),
+    });
+
+    expect(resultado.success).toBe(false);
+
+    expect(resultado.error?.issues).toContainEqual(
+      expect.objectContaining({
+        message: "A extensão do arquivo não corresponde ao seu tipo.",
+      }),
+    );
+  });
+
+  it("rejeita imagem acima de 2 MB", () => {
+    const resultado = empresaSchema.safeParse({
+      ...base,
+      logo: criarLogo("logo.png", "image/png", TAMANHO_MAXIMO + 1),
+    });
+
+    expect(resultado.success).toBe(false);
+
+    expect(resultado.error?.issues).toContainEqual(
+      expect.objectContaining({
+        message: "A logo não pode ultrapassar 2 MB.",
+      }),
+    );
+  });
+
+  it("aceita imagem com exatamente 2 MB", () => {
+    const resultado = empresaSchema.safeParse({
+      ...base,
+      logo: criarLogo("logo.png", "image/png", TAMANHO_MAXIMO),
+    });
+
+    expect(resultado.success).toBe(true);
   });
 });

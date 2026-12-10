@@ -1,12 +1,17 @@
 import { z } from "zod";
-import { unmaskCnpj, unmaskCep } from "@/utils/formatadores";
+
 import { ESTADOS_VALUES } from "@/constants/constants";
-import {
-  LOGO_EXTENSOES_PERMITIDAS,
-  LOGO_TAMANHO_MAXIMO_BYTES,
-} from "../constants/empresa.constants";
+import { criarImagemSchema } from "@/schemas/imagem.schema";
+import { unmaskCep, unmaskCnpj } from "@/utils/formatadores";
+
 import { responsavelTecnicoSchema } from "./responsavelTecnico.schema";
 
+const logoImagemSchema = criarImagemSchema({
+  mensagens: {
+    tamanhoMaximo: "A logo não pode ultrapassar 2 MB.",
+    formatoInvalido: "A logo deve ser um arquivo PNG, JPG, JPEG ou WEBP.",
+  },
+});
 export const empresaSchema = z.object({
   nome: z.string().trim().min(1, "Nome é obrigatório!").max(255),
   cnpj: z
@@ -23,24 +28,16 @@ export const empresaSchema = z.object({
       message: "Status é obrigatório!",
     })
     .transform((value) => value === "true"),
-  razao_social: z
-    .string()
-    .trim()
-    .min(1, "Razão social é obrigatória!")
-    .max(255),
+  razao_social: z.string().trim().min(1, "Razão social é obrigatória!").max(255),
   link_rastreio: z
     .string()
     .trim()
     .max(255)
     .optional()
     .or(z.literal(""))
-    .refine(
-      (value) =>
-        !value || value.startsWith("http://") || value.startsWith("https://"),
-      {
-        message: 'O endereço deve começar com "http://" ou "https://".',
-      },
-    ),
+    .refine((value) => !value || value.startsWith("http://") || value.startsWith("https://"), {
+      message: 'O endereço deve começar com "http://" ou "https://".',
+    }),
   cep: z
     .string()
     .min(1, "CEP é obrigatório!")
@@ -57,51 +54,41 @@ export const empresaSchema = z.object({
     .string()
     .trim()
     .min(1, "Estado é obrigatório!")
-    .refine(
-      (value) =>
-        ESTADOS_VALUES.includes(value as (typeof ESTADOS_VALUES)[number]),
-      {
-        message: "Estado inválido!",
-      },
-    ),
+    .refine((value) => ESTADOS_VALUES.includes(value as (typeof ESTADOS_VALUES)[number]), {
+      message: "Estado inválido!",
+    }),
   logo: z
     .union([z.instanceof(File), z.string(), z.null()])
     .optional()
-    .superRefine((valor, ctx) => {
-      if (!(valor instanceof File)) return;
-
-      const extensao = valor.name.slice(valor.name.lastIndexOf(".") + 1).toLowerCase();
-
-      if (
-        !LOGO_EXTENSOES_PERMITIDAS.includes(
-          extensao as (typeof LOGO_EXTENSOES_PERMITIDAS)[number],
-        )
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message: "A logo deve ser um arquivo PNG, JPG ou JPEG.",
-        });
+    .superRefine((valor, contexto) => {
+      if (!(valor instanceof File)) {
         return;
       }
 
-      if (valor.size > LOGO_TAMANHO_MAXIMO_BYTES) {
-        ctx.addIssue({
-          code: "custom",
-          message: "A logo não pode ultrapassar 2 MB.",
-        });
+      const resultado = logoImagemSchema.safeParse(valor);
+
+      if (resultado.success) {
+        return;
       }
+
+      resultado.error.issues.forEach((issue) => {
+        contexto.addIssue({
+          code: "custom",
+          message: issue.message,
+        });
+      });
     }),
   responsaveis_tecnicos: z
     .array(responsavelTecnicoSchema)
     .min(1, "Adicione ao menos um responsável técnico!")
-    .superRefine((responsaveis, ctx) => {
+    .superRefine((responsaveis, contexto) => {
       const tiposVistos = new Set<string>();
 
       responsaveis.forEach((responsavel, index) => {
         if (!responsavel.tipo) return;
 
         if (tiposVistos.has(responsavel.tipo)) {
-          ctx.addIssue({
+          contexto.addIssue({
             code: "custom",
             path: [index, "tipo"],
             message: "Já existe um responsável técnico deste tipo.",

@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 
 import {
@@ -8,39 +7,40 @@ import {
   TIPOS_MIME_IMAGEM_PERMITIDOS,
 } from "@/constants/imagens";
 
+interface MensagensImagem {
+  tamanhoMaximo: string;
+  formatoInvalido: string;
+  tipoMimeInvalido: string;
+  extensaoMimeIncompativel: string;
+}
+
+interface OpcoesImagemSchema {
+  extensoesPermitidas?: readonly string[];
+  tiposMimePermitidos?: readonly string[];
+  mensagens?: Partial<MensagensImagem>;
+}
+
+const MENSAGENS_PADRAO: MensagensImagem = {
+  tamanhoMaximo: "A imagem deve ter no máximo 2 MB.",
+  formatoInvalido: "A imagem deve ser um arquivo PNG, JPG, JPEG ou WEBP.",
+  tipoMimeInvalido: "Tipo de arquivo não permitido.",
+  extensaoMimeIncompativel: "A extensão do arquivo não corresponde ao seu tipo.",
+};
 /**
- * Valida individualmente um arquivo de imagem.
+ * Cria um schema para validar individualmente um arquivo de imagem.
  *
- * Regras:
- * - Tamanho máximo de 2 MB.
- * - Extensões permitidas: JPG, JPEG, PNG e WEBP.
- * - Tipos MIME permitidos: image/jpeg, image/png e image/webp.
+ * Permite personalizar extensões, tipos MIME e mensagens de validação.
+ * Quando não informados, utiliza os valores padrão do projeto.
  */
-export const imagemSchema = z.instanceof(File).superRefine((arquivo, contexto) => {
-  if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) {
-    contexto.addIssue({
-      code: "custom",
-      message: "A imagem deve ter no máximo 2 MB.",
-    });
-  }
+export function criarImagemSchema(opcoes: OpcoesImagemSchema = {}) {
+  const extensoesPermitidas = opcoes.extensoesPermitidas ?? EXTENSOES_IMAGEM_PERMITIDAS;
 
-  const extensao = arquivo.name.split(".").pop()?.toLowerCase();
+  const tiposMimePermitidos = opcoes.tiposMimePermitidos ?? TIPOS_MIME_IMAGEM_PERMITIDOS;
 
-  if (!extensao || !EXTENSOES_IMAGEM_PERMITIDAS.includes(extensao)) {
-    contexto.addIssue({
-      code: "custom",
-      message: "Formato de arquivo inválido! Formatos permitidos: PNG, JPG, JPEG e WEBP.",
-    });
-    return;
-  }
-
-  if (!TIPOS_MIME_IMAGEM_PERMITIDOS.includes(arquivo.type)) {
-    contexto.addIssue({
-      code: "custom",
-      message: "Tipo de arquivo não permitido.",
-    });
-    return;
-  }
+  const mensagens = {
+    ...MENSAGENS_PADRAO,
+    ...opcoes.mensagens,
+  };
 
   const mimePorExtensao: Record<string, string> = {
     jpg: "image/jpeg",
@@ -49,39 +49,63 @@ export const imagemSchema = z.instanceof(File).superRefine((arquivo, contexto) =
     webp: "image/webp",
   };
 
-  if (mimePorExtensao[extensao] !== arquivo.type) {
-    contexto.addIssue({
-      code: "custom",
-      message: "A extensão do arquivo não corresponde ao seu tipo.",
-    });
-  }
-});
+  return z.instanceof(File).superRefine((arquivo, contexto) => {
+    if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) {
+      contexto.addIssue({
+        code: "custom",
+        message: mensagens.tamanhoMaximo,
+      });
+    }
+
+    const extensao = arquivo.name.split(".").pop()?.toLowerCase();
+
+    if (!extensao || !extensoesPermitidas.includes(extensao)) {
+      contexto.addIssue({
+        code: "custom",
+        message: mensagens.formatoInvalido,
+      });
+      return;
+    }
+
+    if (!tiposMimePermitidos.includes(arquivo.type)) {
+      contexto.addIssue({
+        code: "custom",
+        message: mensagens.tipoMimeInvalido,
+      });
+      return;
+    }
+
+    if (mimePorExtensao[extensao] !== arquivo.type) {
+      contexto.addIssue({
+        code: "custom",
+        message: mensagens.extensaoMimeIncompativel,
+      });
+    }
+  });
+}
 
 /**
- * Valida uma coleção de imagens.
- *
- * Os erros individuais são adicionados no nível da coleção,
- * permitindo que formulários com um campo do tipo File[]
- * apresentem a mensagem diretamente no campo, sem o índice do arquivo.
+ * Schema padrão para validação individual de imagens.
  */
-export const imagensSchema = z
-  .array(z.instanceof(File))
-  .superRefine((arquivos, contexto) => {
-    arquivos.forEach((arquivo) => {
-      const resultado = imagemSchema.safeParse(arquivo);
+export const imagemSchema = criarImagemSchema();
 
-      if (resultado.success) {
-        return;
-      }
+/**
+ * Valida uma coleção de imagens utilizando as mensagens padrão.
+ */
+export const imagensSchema = z.array(z.instanceof(File)).superRefine((arquivos, contexto) => {
+  arquivos.forEach((arquivo) => {
+    const resultado = imagemSchema.safeParse(arquivo);
 
-      resultado.error.issues.forEach((issue) => {
-        contexto.addIssue({
-          code: "custom",
-          message: issue.message,
-        });
+    if (resultado.success) return;
+
+    resultado.error.issues.forEach((issue) => {
+      contexto.addIssue({
+        code: "custom",
+        message: issue.message,
       });
     });
   });
+});
 
 /**
  * Verifica se a soma dos arquivos ultrapassa o limite permitido.
