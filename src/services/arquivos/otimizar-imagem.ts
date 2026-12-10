@@ -35,11 +35,11 @@ export async function otimizarImagemNoServidor(arquivo: File): Promise<File> {
   const formulario = new FormData();
   formulario.append("arquivo", arquivo);
 
-  const resposta = await fetch("/app/api/arquivos/otimizar-imagem", {
+  const resposta = await fetch("/api/arquivos/otimizar-imagem", {
     method: "POST",
     body: formulario,
   });
-  console.log("a resposta >>> ", resposta);
+  console.log("a resposta.json ", resposta);
 
   if (!resposta.ok) {
     let mensagem = "Não foi possível otimizar a imagem. Tente novamente.";
