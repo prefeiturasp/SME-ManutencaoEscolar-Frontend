@@ -4,7 +4,7 @@ import { TIPOS_MIME_IMAGEM } from "@/constants/imagens";
  * Envia uma imagem ao servidor Next.js para otimização e conversão para WebP.
  *
  * Esta função é responsável por integrar o frontend à API de otimização
- * disponibilizada pela rota `/api/arquivos/otimizar-imagem`.
+ * disponibilizada pela rota `/otimizacao/arquivos/otimizar-imagem`.
  *
  * Fluxo de execução:
  * - Verifica se o tipo do arquivo está entre os formatos de imagem permitidos.
@@ -35,7 +35,7 @@ export async function otimizarImagemNoServidor(arquivo: File): Promise<File> {
   const formulario = new FormData();
   formulario.append("arquivo", arquivo);
 
-  const resposta = await fetch("/api/arquivos/otimizar-imagem", {
+  const resposta = await fetch("/otimizacao/arquivos/otimizar-imagem", {
     method: "POST",
     body: formulario,
   });

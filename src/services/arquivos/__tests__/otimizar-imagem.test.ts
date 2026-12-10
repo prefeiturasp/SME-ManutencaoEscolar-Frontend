@@ -34,7 +34,7 @@ describe("otimizarImagemNoServidor", () => {
 
     expect(fetchSpy).toHaveBeenCalledOnce();
     expect(fetchSpy).toHaveBeenCalledWith(
-      "/api/arquivos/otimizar-imagem",
+      "/otimizacao/arquivos/otimizar-imagem",
       expect.objectContaining({ method: "POST", body: expect.any(FormData) }),
     );
     expect(resultado).toBeInstanceOf(File);
