@@ -28,7 +28,6 @@ import { TIPOS_MIME_IMAGEM } from "@/constants/imagens";
  *               uma falha na comunicação com o servidor.
  */
 export async function otimizarImagemNoServidor(arquivo: File): Promise<File> {
-  console.log("arquivo.type", arquivo.type);
   if (!TIPOS_MIME_IMAGEM.includes(arquivo.type)) {
     return arquivo;
   }

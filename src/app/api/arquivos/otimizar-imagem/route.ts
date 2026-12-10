@@ -103,7 +103,7 @@ export async function POST(request: Request) {
 
   const extensao = arquivo.name.split(".").pop()?.toLowerCase();
   if (!extensao || !EXTENSOES_IMAGEM.includes(extensao)) {
-    return respostaErro("Formato de imagem não permitido. Utilize JPG ou PNG.", 415);
+    return respostaErro("Formato de imagem não permitido. Utilize JPG, JPEG ou PNG.", 415);
   }
 
   const tipoMimePermitido = TIPOS_MIME_IMAGEM.includes(arquivo.type);

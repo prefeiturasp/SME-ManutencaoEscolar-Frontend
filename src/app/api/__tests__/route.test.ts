@@ -75,11 +75,6 @@ describe("POST /api/arquivos/otimizar-imagem", () => {
 
     const resposta = await POST(criarRequisicao(arquivo));
 
-    console.log("Resposta do teste Sharp:", {
-      status: resposta.status,
-      body: await resposta.clone().json(),
-    });
-
     expect(resposta.status).toBe(422);
   });
 });
