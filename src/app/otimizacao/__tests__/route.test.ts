@@ -23,7 +23,7 @@ function criarRequisicao(arquivo?: File): Request {
   } as unknown as Request;
 }
 
-describe("POST /api/arquivos/otimizar-imagem", () => {
+describe("POST /otimizacao/arquivos/otimizar-imagem", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     cookies.mockResolvedValue({
