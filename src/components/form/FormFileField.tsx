@@ -44,14 +44,7 @@ export function FormFileField<T extends FieldValues>({
   const [otimizando, setOtimizando] = useState(false);
   const [erroOtimizacao, setErroOtimizacao] = useState("");
 
-  const {
-    control,
-    clearErrors,
-    getFieldState,
-    formState,
-    trigger,
-    setError,
-  } = useFormContext<T>();
+  const { control, clearErrors, getFieldState, formState, trigger, setError } = useFormContext<T>();
 
   const errorMessage = getFieldState(name, formState).error?.message;
 
@@ -119,7 +112,7 @@ export function FormFileField<T extends FieldValues>({
                 id={String(name)}
                 readOnly
                 placeholder="Nenhum arquivo selecionado"
-                value={nomesArquivos}
+                value={otimizando ? "Otimizando arquivos..." : nomesArquivos}
                 aria-invalid={Boolean(errorMessage)}
                 disabled={otimizando}
                 onClick={() => inputRef.current?.click()}
@@ -187,12 +180,6 @@ export function FormFileField<T extends FieldValues>({
                     });
                 }}
               />
-
-              {otimizando && (
-                <p className="text-xs text-muted-foreground" role="status">
-                  Otimizando arquivos...
-                </p>
-              )}
 
               {erroOtimizacao && (
                 <p className="text-xs text-destructive" role="alert">
