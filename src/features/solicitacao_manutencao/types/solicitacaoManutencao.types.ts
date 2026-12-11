@@ -184,6 +184,9 @@ export type SolicitacaoManutencaoDetalhe = SolicitacaoManutencaoResumo & {
   diretoria_regional?: DiretoriaRegional | null;
   criado_por_nome?: string | null;
   criado_por_username?: string | null;
+  criado_em?: string | null;
+  atualizado_por_nome?: string | null;
+  atualizado_em?: string | null;
   unidade_educacional:
     (UnidadeEducacionalUsuario & Pick<UnidadeEducacional, "responsaveis">) | null;
   informacoes_adicionais: string;

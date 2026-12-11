@@ -156,10 +156,11 @@ function SituacaoSolicitacao({ valor }: Readonly<{ valor: string }>) {
     .find((opcao) => opcao.value === valor)?.label;
   const rotulosPadrao: Record<string, string> = {
     aguardando_analise_dre: "Aguardando análise da DRE",
+    aguardando_analise_gme_sme: "Aguardando análise GME/SME",
     nao_enviado_dre: "Não enviada para a DRE",
   };
   return (
-    <span className="rounded-md bg-orange-500 px-2 py-1 text-xs font-medium text-white">
+    <span className="rounded-md bg-[#F38D1C] px-2 py-1 text-xs font-medium text-white">
       {rotulo ?? rotulosPadrao[valor] ?? valor}
     </span>
   );
