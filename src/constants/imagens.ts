@@ -1,14 +1,14 @@
-import { TAMANHO_MAXIMO_TOTAL_ARQUIVOS } from "./constants";
+import { TAMANHO_MAXIMO_ARQUIVO, TAMANHO_MAXIMO_TOTAL_ARQUIVOS } from "./constants";
 
 /**
  * Tamanho máximo permitido para cada imagem: 2 MB.
  */
-export const TAMANHO_MAXIMO_IMAGEM = 2 * 1024 * 1024;
+export const TAMANHO_MAXIMO_IMAGEM = TAMANHO_MAXIMO_ARQUIVO;
 
 /**
  * Tamanho máximo acumulado permitido para um conjunto de imagens: 10 MB.
  */
-export const TAMANHO_MAXIMO_TOTAL_IMAGENS = TAMANHO_MAXIMO_TOTAL_ARQUIVOS
+export const TAMANHO_MAXIMO_TOTAL_IMAGENS = TAMANHO_MAXIMO_TOTAL_ARQUIVOS;
 /**
  * Extensões de imagens aceitas no upload.
  */

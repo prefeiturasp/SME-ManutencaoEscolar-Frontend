@@ -4,7 +4,6 @@ import { InfoIcon, Trash2 } from "lucide-react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import {
-  FormError,
   FormFileField,
   FormMaskedField,
   FormSection,
@@ -18,19 +17,16 @@ import {
   TIPO_RESPONSAVEL_TECNICO_OPCOES,
   TIPOS_ENGENHEIRO_RESPONSAVEL_TECNICO,
 } from "@/features/empresa/constants/empresa.constants";
-import type { EmpresaSchema } from "@/features/empresa/schemas/empresa.schema";
-import { RESPONSAVEL_TECNICO_VAZIO } from "@/features/empresa/schemas/responsavelTecnico.schema";
 import {
   excedeLimiteTotalAnexosResponsaveis,
   MENSAGEM_LIMITE_TOTAL_ANEXOS,
+  obterErroValidacaoAnexoResponsavelTecnico,
 } from "@/features/empresa/schemas/arquivoResponsavelTecnico.schema";
+import type { EmpresaSchema } from "@/features/empresa/schemas/empresa.schema";
+import { RESPONSAVEL_TECNICO_VAZIO } from "@/features/empresa/schemas/responsavelTecnico.schema";
 import type { ResponsavelTecnico } from "@/features/empresa/types/responsavelTecnico.types";
 import { cn } from "@/lib/utils";
-import {
-  formatarDataHora,
-  maskTelefone,
-  unmaskTelefone,
-} from "@/utils/formatadores";
+import { formatarDataHora, maskTelefone, unmaskTelefone } from "@/utils/formatadores";
 import { ArquivosCard } from "./ArquivosCard";
 
 interface ResponsavelTecnicoStepProps {
@@ -43,21 +39,37 @@ export function ResponsavelTecnicoStep({
   ultimoAlterado,
 }: ResponsavelTecnicoStepProps) {
   const { control, setValue } = useFormContext<EmpresaSchema>();
+
   const { fields, append, remove } = useFieldArray({
     control,
     name: "responsaveis_tecnicos",
   });
+
   const responsaveis =
-    useWatch({ control, name: "responsaveis_tecnicos" }) ?? [];
+    useWatch({
+      control,
+      name: "responsaveis_tecnicos",
+    }) ?? [];
+
+  const limiteTotalExcedido = excedeLimiteTotalAnexosResponsaveis(responsaveis);
+
+  // Identifica o último responsável técnico que possui anexos.
+  const indiceUltimoResponsavelComAnexos = responsaveis.reduce(
+    (ultimoIndice, responsavel, index) =>
+      (responsavel?.anexos?.length ?? 0) > 0 ? index : ultimoIndice,
+    -1,
+  );
 
   function removerAnexo(responsavelIndex: number, anexoIndex: number) {
-    /* v8 ignore next */
     const anexos = responsaveis[responsavelIndex]?.anexos ?? [];
 
     setValue(
       `responsaveis_tecnicos.${responsavelIndex}.anexos`,
       anexos.filter((_, index) => index !== anexoIndex),
-      { shouldDirty: true, shouldValidate: true },
+      {
+        shouldDirty: true,
+        shouldValidate: true,
+      },
     );
   }
 
@@ -65,9 +77,18 @@ export function ResponsavelTecnicoStep({
     <div className="space-y-8">
       {fields.map((field, index) => {
         const anexosDoResponsavel = responsaveis[index]?.anexos ?? [];
+
         const arquivos = anexosDoResponsavel.map((anexo) =>
           anexo instanceof File ? { nome: anexo.name } : anexo,
         );
+
+        const errosDosArquivos = anexosDoResponsavel.map((anexo) =>
+          anexo instanceof File ? obterErroValidacaoAnexoResponsavelTecnico(anexo) : undefined,
+        );
+
+        // O erro global será passado somente ao último responsável
+        // que possui arquivos.
+        const exibirErroTotal = limiteTotalExcedido && index === indiceUltimoResponsavelComAnexos;
 
         const tiposUsadosPorOutros = new Set(
           responsaveis
@@ -79,14 +100,13 @@ export function ResponsavelTecnicoStep({
         const opcoesTipo = TIPO_RESPONSAVEL_TECNICO_OPCOES.filter(
           (opcao) => !tiposUsadosPorOutros.has(opcao.value),
         );
-        const tipoEngenheiroSelecionado =
-          TIPOS_ENGENHEIRO_RESPONSAVEL_TECNICO.includes(
-            responsaveis[index]
-              ?.tipo as (typeof TIPOS_ENGENHEIRO_RESPONSAVEL_TECNICO)[number],
-          );
+
+        const tipoEngenheiroSelecionado = TIPOS_ENGENHEIRO_RESPONSAVEL_TECNICO.includes(
+          responsaveis[index]?.tipo as (typeof TIPOS_ENGENHEIRO_RESPONSAVEL_TECNICO)[number],
+        );
 
         return (
-          <Card key={field.id} className="p-6 my-4">
+          <Card key={field.id} className="my-4 p-6">
             <CardContent className="p-0">
               <FormSection
                 title={`Dados do responsável técnico ${index + 1}`}
@@ -96,7 +116,7 @@ export function ResponsavelTecnicoStep({
                     <Button
                       type="button"
                       variant="destructive"
-                      className="border border-destructive rounded-md"
+                      className="rounded-md border border-destructive"
                       onClick={() => remove(index)}
                       aria-label={`Remover responsável técnico ${index + 1}`}
                     >
@@ -161,17 +181,17 @@ export function ResponsavelTecnicoStep({
                     }
                     className="md:col-span-3"
                     limparAposSelecao
-                    accept=".pdf,.xls,.xlsx,.png,.jpg,.jpeg,.webp"
-                    helperText={
-                      "Formatos: PDF, XLS, XLSX, PNG, JPG, JPEG e WEBP. Imagens devem ter até 2 MB cada. " +
-                      "Limite total dos anexos: 10 MB."
-                    }
+                    accept=".pdf,.png,.jpg,.jpeg,.webp"
+                    helperText="Formatos suportados: pdf, png, jpeg, jpg e webp"
+                    exibirErro={false}
                   />
 
                   {arquivos.length > 0 && (
                     <div className="space-y-2 md:col-span-3">
                       <ArquivosCard
                         anexos={arquivos}
+                        erros={errosDosArquivos}
+                        erroTotal={exibirErroTotal ? MENSAGEM_LIMITE_TOTAL_ANEXOS : undefined}
                         onRemover={(idx) => removerAnexo(index, idx)}
                       />
                     </div>
@@ -182,14 +202,12 @@ export function ResponsavelTecnicoStep({
                       <InfoIcon className="h-5 w-5 shrink-0 text-primary" />
 
                       <div className="space-y-1">
-                        <p className="text-sm font-semibold text-primary">
-                          Atenção!
-                        </p>
+                        <p className="text-sm font-semibold text-primary">Atenção!</p>
+
                         <p className="text-sm text-primary">
-                          Para os cargos de &ldquo;engenheiro civil&rdquo; e
-                          &ldquo;engenheiro eletricista&rdquo; é necessário
-                          inserir ao menos um documento comprobatório no campo
-                          de anexos.
+                          Para os cargos de &ldquo;engenheiro civil&rdquo; e &ldquo;engenheiro
+                          eletricista&rdquo; é necessário inserir ao menos um documento
+                          comprobatório no campo de anexos.
                         </p>
                       </div>
                     </div>
@@ -201,28 +219,23 @@ export function ResponsavelTecnicoStep({
         );
       })}
 
-      {excedeLimiteTotalAnexosResponsaveis(responsaveis) && (
-        <FormError message={MENSAGEM_LIMITE_TOTAL_ANEXOS} />
-      )}
-
       <div
-        className={cn(
-          "flex items-center gap-4",
-          modoEdicao ? "justify-between" : "justify-end",
-        )}
+        className={cn("flex items-center gap-4", modoEdicao ? "justify-between" : "justify-end")}
       >
         {modoEdicao && ultimoAlterado && (
-          <div className="mt-0 flex flex-col items-start font-bold text-gray text-[12px]">
+          <div className="mt-0 flex flex-col items-start text-[12px] font-bold text-gray">
             <p>
               Inserido por {ultimoAlterado.criado_por ?? "Não informado"} em{" "}
               {formatarDataHora(ultimoAlterado.criado_em)}
             </p>
+
             <p>
               Alterado por {ultimoAlterado.atualizado_por ?? "Não informado"} em{" "}
               {formatarDataHora(ultimoAlterado.atualizado_em)}
             </p>
           </div>
         )}
+
         <Button
           type="button"
           variant="outline"

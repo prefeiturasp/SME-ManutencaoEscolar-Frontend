@@ -47,4 +47,5 @@ export const STATUS_OPCOES = [
   },
 ] as const;
 
+export const TAMANHO_MAXIMO_ARQUIVO = 2 * 1024 * 1024;
 export const TAMANHO_MAXIMO_TOTAL_ARQUIVOS = 10 * 1024 * 1024;
