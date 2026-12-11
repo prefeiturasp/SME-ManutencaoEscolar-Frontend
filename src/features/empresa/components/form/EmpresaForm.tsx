@@ -19,6 +19,7 @@ import {
   type EmpresaSchema,
   type EmpresaSchemaOutput,
 } from "@/features/empresa/schemas/empresa.schema";
+import { excedeLimiteTotalAnexosResponsaveis } from "@/features/empresa/schemas/arquivoResponsavelTecnico.schema";
 import { RESPONSAVEL_TECNICO_VAZIO } from "@/features/empresa/schemas/responsavelTecnico.schema";
 import type { EmpresaFormValues } from "@/features/empresa/types/empresa.types";
 import type { ResponsavelTecnicoFormValues } from "@/features/empresa/types/responsavelTecnico.types";
@@ -125,6 +126,7 @@ export function EmpresaForm({ uuid }: { readonly uuid?: string }) {
                   arquivo_url: anexo.arquivo_url,
                   anexado_por: anexo.anexado_por,
                   anexado_em: anexo.anexado_em,
+                  tamanho_bytes: anexo.tamanho_bytes,
                 })) ?? [],
             }))
           : [RESPONSAVEL_TECNICO_VAZIO],
@@ -165,6 +167,7 @@ export function EmpresaForm({ uuid }: { readonly uuid?: string }) {
       return !responsavel.anexos?.length;
     });
 
+  const excedeuLimiteTotalAnexos = excedeLimiteTotalAnexosResponsaveis(responsaveisTecnicos);
   const salvando = modoEdicao ? atualizarEmpresa.isPending : criarEmpresa.isPending;
   const exibirFormulario = !carregandoEmpresa && !isError && (!modoEdicao || Boolean(empresa));
 
@@ -172,7 +175,7 @@ export function EmpresaForm({ uuid }: { readonly uuid?: string }) {
     carregandoEmpresa ||
     salvando ||
     faltouCampoEmpresa ||
-    (ultimaEtapa && faltouCampoResponsavelTecnico);
+    (ultimaEtapa && (faltouCampoResponsavelTecnico || excedeuLimiteTotalAnexos));
 
   async function salvar() {
     const valido = await form.trigger();

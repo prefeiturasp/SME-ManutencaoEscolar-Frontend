@@ -4,6 +4,7 @@ import { InfoIcon, Trash2 } from "lucide-react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import {
+  FormError,
   FormFileField,
   FormMaskedField,
   FormSection,
@@ -19,6 +20,10 @@ import {
 } from "@/features/empresa/constants/empresa.constants";
 import type { EmpresaSchema } from "@/features/empresa/schemas/empresa.schema";
 import { RESPONSAVEL_TECNICO_VAZIO } from "@/features/empresa/schemas/responsavelTecnico.schema";
+import {
+  excedeLimiteTotalAnexosResponsaveis,
+  MENSAGEM_LIMITE_TOTAL_ANEXOS,
+} from "@/features/empresa/schemas/arquivoResponsavelTecnico.schema";
 import type { ResponsavelTecnico } from "@/features/empresa/types/responsavelTecnico.types";
 import { cn } from "@/lib/utils";
 import {
@@ -156,7 +161,11 @@ export function ResponsavelTecnicoStep({
                     }
                     className="md:col-span-3"
                     limparAposSelecao
-                    helperText="Formatos suportados: pdf, png, jpeg e jpg."
+                    accept=".pdf,.xls,.xlsx,.png,.jpg,.jpeg,.webp"
+                    helperText={
+                      "Formatos: PDF, XLS, XLSX, PNG, JPG, JPEG e WEBP. Imagens devem ter até 2 MB cada. " +
+                      "Limite total dos anexos: 10 MB."
+                    }
                   />
 
                   {arquivos.length > 0 && (
@@ -191,6 +200,10 @@ export function ResponsavelTecnicoStep({
           </Card>
         );
       })}
+
+      {excedeLimiteTotalAnexosResponsaveis(responsaveis) && (
+        <FormError message={MENSAGEM_LIMITE_TOTAL_ANEXOS} />
+      )}
 
       <div
         className={cn(

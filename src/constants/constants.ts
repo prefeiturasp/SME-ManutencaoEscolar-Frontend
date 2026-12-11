@@ -46,3 +46,5 @@ export const STATUS_OPCOES = [
     label: "Inativo",
   },
 ] as const;
+
+export const TAMANHO_MAXIMO_TOTAL_ARQUIVOS = 10 * 1024 * 1024;

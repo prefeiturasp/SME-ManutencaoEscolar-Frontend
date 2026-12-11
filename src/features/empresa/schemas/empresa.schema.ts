@@ -4,6 +4,10 @@ import { ESTADOS_VALUES } from "@/constants/constants";
 import { criarImagemSchema } from "@/schemas/imagem.schema";
 import { unmaskCep, unmaskCnpj } from "@/utils/formatadores";
 
+import {
+  excedeLimiteTotalAnexosResponsaveis,
+  MENSAGEM_LIMITE_TOTAL_ANEXOS,
+} from "./arquivoResponsavelTecnico.schema";
 import { responsavelTecnicoSchema } from "./responsavelTecnico.schema";
 
 const logoImagemSchema = criarImagemSchema({
@@ -98,7 +102,18 @@ export const empresaSchema = z.object({
         tiposVistos.add(responsavel.tipo);
       });
     }),
-});
+})
+  .superRefine((empresa, contexto) => {
+    if (!excedeLimiteTotalAnexosResponsaveis(empresa.responsaveis_tecnicos)) {
+      return;
+    }
+
+    contexto.addIssue({
+      code: "custom",
+      path: ["responsaveis_tecnicos"],
+      message: MENSAGEM_LIMITE_TOTAL_ANEXOS,
+    });
+  });
 
 export type EmpresaSchema = z.input<typeof empresaSchema>;
 export type EmpresaSchemaOutput = z.output<typeof empresaSchema>;
