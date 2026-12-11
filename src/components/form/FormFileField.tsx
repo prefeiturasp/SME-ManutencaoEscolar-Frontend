@@ -1,13 +1,15 @@
 "use client";
 
 import { Paperclip, Trash2, Upload } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Controller, FieldPath, FieldValues, useFormContext } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { TAMANHO_MAXIMO_ARQUIVO } from "@/constants/constants";
 import { cn } from "@/lib/utils";
+import { otimizarImagemNoServidor } from "@/services/arquivos/otimizar-imagem";
 
 import { FormError } from "./FormError";
 
@@ -22,6 +24,7 @@ interface FormFileFieldProps<T extends FieldValues> {
   readonly variant?: "default" | "documento";
   readonly description?: string;
   readonly exibirErro?: boolean;
+  readonly otimizarImagens?: boolean;
 }
 
 export function FormFileField<T extends FieldValues>({
@@ -35,10 +38,20 @@ export function FormFileField<T extends FieldValues>({
   variant = "default",
   description,
   exibirErro = true,
+  otimizarImagens = false,
 }: FormFileFieldProps<T>) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [otimizando, setOtimizando] = useState(false);
+  const [erroOtimizacao, setErroOtimizacao] = useState("");
 
-  const { control, clearErrors, getFieldState, formState, trigger } = useFormContext<T>();
+  const {
+    control,
+    clearErrors,
+    getFieldState,
+    formState,
+    trigger,
+    setError,
+  } = useFormContext<T>();
 
   const errorMessage = getFieldState(name, formState).error?.message;
 
@@ -82,7 +95,12 @@ export function FormFileField<T extends FieldValues>({
                     type="button"
                     className="flex size-7 shrink-0 items-center justify-center rounded text-trash-color hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destructive"
                     aria-label={`Remover arquivo ${nomesArquivos}`}
-                    onClick={() => field.onChange([])}
+                    disabled={otimizando}
+                    onClick={() => {
+                      setErroOtimizacao("");
+                      clearErrors(name);
+                      field.onChange([]);
+                    }}
                   >
                     <Trash2 className="size-5" />
                   </button>
@@ -103,6 +121,7 @@ export function FormFileField<T extends FieldValues>({
                 placeholder="Nenhum arquivo selecionado"
                 value={nomesArquivos}
                 aria-invalid={Boolean(errorMessage)}
+                disabled={otimizando}
                 onClick={() => inputRef.current?.click()}
                 className={cn("cursor-pointer flex-1 rounded-r-none", documento && "sr-only")}
               />
@@ -110,6 +129,7 @@ export function FormFileField<T extends FieldValues>({
               <input
                 ref={inputRef}
                 type="file"
+                disabled={otimizando}
                 multiple={multiple}
                 accept={accept}
                 className="hidden"
@@ -118,21 +138,72 @@ export function FormFileField<T extends FieldValues>({
 
                   if (novosArquivos.length === 0) return;
 
-                  field.onChange(
-                    limparAposSelecao ? [...arquivos, ...novosArquivos] : novosArquivos,
-                  );
-
-                  clearErrors(name);
                   event.target.value = "";
+                  setErroOtimizacao("");
+                  clearErrors(name);
 
-                  // Executa a validação imediatamente após selecionar os arquivos.
-                  void trigger(name);
+                  if (!otimizarImagens) {
+                    field.onChange(
+                      limparAposSelecao ? [...arquivos, ...novosArquivos] : novosArquivos,
+                    );
+                    void trigger(name);
+                    return;
+                  }
+
+                  setOtimizando(true);
+                  setError(name, {
+                    type: "manual",
+                    message: "Aguarde a otimização dos arquivos.",
+                  });
+
+                  void Promise.all(
+                    novosArquivos.map((arquivo) =>
+                      arquivo.size <= TAMANHO_MAXIMO_ARQUIVO
+                        ? otimizarImagemNoServidor(arquivo)
+                        : Promise.resolve(arquivo),
+                    ),
+                  )
+                    .then((arquivosOtimizados) => {
+                      field.onChange(
+                        limparAposSelecao
+                          ? [...arquivos, ...arquivosOtimizados]
+                          : arquivosOtimizados,
+                      );
+                    })
+                    .catch((error_: unknown) => {
+                      field.onChange(
+                        limparAposSelecao ? [...arquivos, ...novosArquivos] : novosArquivos,
+                      );
+                      setErroOtimizacao(
+                        error_ instanceof Error
+                          ? `${error_.message} Os arquivos originais foram mantidos.`
+                          : "Não foi possível otimizar as imagens. Os arquivos originais foram mantidos.",
+                      );
+                    })
+                    .finally(() => {
+                      setOtimizando(false);
+                      clearErrors(name);
+                      void trigger(name);
+                    });
                 }}
               />
+
+              {otimizando && (
+                <p className="text-xs text-muted-foreground" role="status">
+                  Otimizando arquivos...
+                </p>
+              )}
+
+              {erroOtimizacao && (
+                <p className="text-xs text-destructive" role="alert">
+                  {erroOtimizacao}
+                </p>
+              )}
 
               <Button
                 type="button"
                 variant={documento ? "outline" : "default"}
+                disabled={otimizando}
                 onClick={() => inputRef.current?.click()}
                 className={cn(
                   "rounded-l-none rounded-r-md",
