@@ -20,10 +20,7 @@ vi.mock("@/components/ui/button", async (importOriginal) => {
   const { Button: RealButton } = await importOriginal<typeof import("@/components/ui/button")>();
   return {
     Button: (props: React.ComponentProps<typeof RealButton>) => {
-      if (
-        props.children === "Cadastrar profissional" ||
-        props.children === "Salvar"
-      ) {
+      if (props.children === "Cadastrar profissional" || props.children === "Salvar") {
         mocks.submitClick = () => props.onClick?.({} as React.MouseEvent<HTMLButtonElement>);
       }
       return <RealButton {...props} />;
@@ -225,8 +222,19 @@ describe("ProfissionalForm", () => {
     expect(screen.getByLabelText("Registro")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cadastrar profissional" })).toBeDisabled();
     const arquivo = new File(["registro"], "registro.png", { type: "image/png" });
-    fireEvent.change(screen.getByLabelText("Registro"), { target: { files: [arquivo] } });
-    fireEvent.click(screen.getByRole("button", { name: "Cadastrar profissional" }));
+    fireEvent.change(screen.getByLabelText("Registro"), {
+      target: { files: [arquivo] },
+    });
+
+    const botaoCadastrar = screen.getByRole("button", {
+      name: "Cadastrar profissional",
+    });
+
+    await waitFor(() => {
+      expect(botaoCadastrar).toBeEnabled();
+    });
+
+    fireEvent.click(botaoCadastrar);
     await waitFor(() => expect(mocks.mutate).toHaveBeenCalledOnce());
     const [payload, callbacks] = mocks.mutate.mock.calls[0];
     expect(payload).toMatchObject({
@@ -307,9 +315,18 @@ describe("ProfissionalForm", () => {
   });
 
   it.each([
-    [{ cpf: true, rg: false }, "Já existe um profissional cadastrado com este CPF. Verifique os dados informados ou consulte o cadastro existente antes de continuar."],
-    [{ cpf: false, rg: true }, "Já existe um profissional cadastrado com este RG. Verifique os dados informados ou consulte o cadastro existente antes de continuar."],
-    [{ cpf: true, rg: true }, "Já existe um profissional cadastrado com o CPF e o RG informados. Verifique os dados ou consulte o cadastro existente antes de continuar."],
+    [
+      { cpf: true, rg: false },
+      "Já existe um profissional cadastrado com este CPF. Verifique os dados informados ou consulte o cadastro existente antes de continuar.",
+    ],
+    [
+      { cpf: false, rg: true },
+      "Já existe um profissional cadastrado com este RG. Verifique os dados informados ou consulte o cadastro existente antes de continuar.",
+    ],
+    [
+      { cpf: true, rg: true },
+      "Já existe um profissional cadastrado com o CPF e o RG informados. Verifique os dados ou consulte o cadastro existente antes de continuar.",
+    ],
   ])("abre o modal de duplicidade no cadastro (%j)", async (duplicidade, mensagem) => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<ProfissionalForm />);
@@ -345,8 +362,20 @@ describe("ProfissionalForm", () => {
             uuid: "funcao-1",
             uuid_cargo: "cargo-1",
             nome_cargo: "Engenheiro",
-            documentos: [{ uuid: "documento-1", nome_original: "registro.pdf", arquivo: "https://example.com/registro.pdf" }],
-            documentos_exigidos: exigidosDe([{ uuid: "documento-1", nome_original: "registro.pdf", arquivo: "https://example.com/registro.pdf" }]),
+            documentos: [
+              {
+                uuid: "documento-1",
+                nome_original: "registro.pdf",
+                arquivo: "https://example.com/registro.pdf",
+              },
+            ],
+            documentos_exigidos: exigidosDe([
+              {
+                uuid: "documento-1",
+                nome_original: "registro.pdf",
+                arquivo: "https://example.com/registro.pdf",
+              },
+            ]),
           },
         ],
       },
@@ -752,7 +781,9 @@ describe("ProfissionalForm", () => {
       isError: false,
     });
     rerender(<ProfissionalForm uuid="profissional-2" />);
-    await waitFor(() => expect(screen.getByLabelText("Nome do profissional")).toHaveValue("Sem função"));
+    await waitFor(() =>
+      expect(screen.getByLabelText("Nome do profissional")).toHaveValue("Sem função"),
+    );
   });
 
   it("usa fallbacks de documento e auditoria da função e trata erro de edição", async () => {
@@ -797,7 +828,9 @@ describe("ProfissionalForm", () => {
 
     render(<ProfissionalForm uuid="profissional-1" />);
     await waitFor(() =>
-      expect(screen.getByRole("link", { name: "Baixar arquivo Documento atual" })).toBeInTheDocument(),
+      expect(
+        screen.getByRole("link", { name: "Baixar arquivo Documento atual" }),
+      ).toBeInTheDocument(),
     );
     expect(screen.getByText(/Função inserida por Não informado em/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
