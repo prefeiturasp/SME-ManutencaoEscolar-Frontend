@@ -1,8 +1,8 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
@@ -58,7 +58,7 @@ describe("LogoEmpresaField", () => {
     expect(screen.getByText("Logo da empresa")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Nenhuma imagem selecionada")).toHaveValue("");
     expect(screen.getByRole("button", { name: /escolher imagem/i })).toBeInTheDocument();
-    expect(screen.getByText("Formatos suportados: png, jpeg e jpg.")).toBeInTheDocument();
+    expect(screen.getByText("Formatos suportados: jpg, jpeg, png, webp.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /remover logo/i })).not.toBeInTheDocument();
   });
 
@@ -128,7 +128,7 @@ describe("LogoEmpresaField", () => {
     });
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "A logo deve ser um arquivo PNG, JPG ou JPEG.",
+      " logo deve ser um arquivo PNG, JPG, JPEG ou WEBP.",
     );
     expect(screen.queryByAltText(/prévia da logo/i)).not.toBeInTheDocument();
   });
@@ -145,5 +145,21 @@ describe("LogoEmpresaField", () => {
     await user.click(screen.getByPlaceholderText("Nenhuma imagem selecionada"));
     await user.click(screen.getByRole("button", { name: /escolher imagem/i }));
     expect(clique).toHaveBeenCalledTimes(2);
+  });
+
+  it("aceita imagem WebP e mostra a prévia", async () => {
+    const user = userEvent.setup();
+
+    render(<Wrapper logo={null} />);
+
+    const arquivo = new File(["img"], "logo.webp", {
+      type: "image/webp",
+    });
+
+    await user.upload(screen.getByTestId("logo-input"), arquivo);
+
+    expect(valorAtual).toBe(arquivo);
+
+    expect(screen.getByAltText("Prévia da logo logo.webp")).toBeInTheDocument();
   });
 });

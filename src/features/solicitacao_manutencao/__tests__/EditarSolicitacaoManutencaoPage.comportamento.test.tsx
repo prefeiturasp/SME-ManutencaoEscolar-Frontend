@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
-import { EditarSolicitacaoManutencaoPage } from "../components/form/ue/EditarSolicitacaoManutencaoPage";
-import { EditarServicosManutencao } from "../components/form/ue/EditarServicosManutencao";
-import { ConfirmarSolicitacaoManutencaoModal } from "../components/form/ue/ConfirmarSolicitacaoManutencaoModal";
 import { DadosSolicitacaoManutencao } from "../components/form/compartilhados/DadosSolicitacaoManutencao";
+import { ConfirmarSolicitacaoManutencaoModal } from "../components/form/ue/ConfirmarSolicitacaoManutencaoModal";
+import { EditarServicosManutencao } from "../components/form/ue/EditarServicosManutencao";
+import { EditarSolicitacaoManutencaoPage } from "../components/form/ue/EditarSolicitacaoManutencaoPage";
 import { useSolicitacaoManutencaoEnviadaStore } from "../stores/useSolicitacaoManutencaoEnviadaStore";
 
 const mocks = vi.hoisted(() => ({
@@ -174,7 +174,7 @@ it("salva sem envio, altera tipo e informações e preserva a identidade dos ser
   fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), {
     target: { value: "Nova observação" },
   });
-  const novo = new File(["nova"], "nova.jpg");
+  const novo = new File(["nova"], "nova.jpg", { type: "image/jpeg" });
   act(() => itens().onChange(itens().valor.map((item) => ({ ...item, novosArquivos: [novo] }))));
   fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
   expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -269,7 +269,7 @@ it("não abre confirmação enquanto uma gravação está pendente", () => {
 
 it("envia serviço novo com arquivo sem exigir uma lista de anexos existentes", async () => {
   render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
-  const novo = new File(["nova"], "nova.jpg");
+  const novo = new File(["nova"], "nova.jpg", { type: "image/jpeg" });
   act(() =>
     itens().onChange([
       { ...itens().valor[0], arquivos: undefined, novosArquivos: [novo] },

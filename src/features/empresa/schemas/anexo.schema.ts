@@ -6,6 +6,7 @@ export const anexoSchema = z.object({
   arquivo_url: z.url().optional(),
   anexado_por: z.string().trim().max(255).optional(),
   anexado_em: z.string().trim().optional(),
+  tamanho_bytes: z.number().int().nonnegative().nullish(),
 });
 
 export type AnexoSchema = z.infer<typeof anexoSchema>;

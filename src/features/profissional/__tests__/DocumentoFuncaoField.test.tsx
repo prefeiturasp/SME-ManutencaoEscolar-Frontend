@@ -120,7 +120,7 @@ describe("DocumentoFuncaoField", () => {
     });
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Formato de arquivo inválido! Formatos permitidos: PNG, JPG e JPEG.",
+      "A imagem deve ser um arquivo PNG, JPG, JPEG ou WEBP.",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Remover arquivo documento.pdf" }));

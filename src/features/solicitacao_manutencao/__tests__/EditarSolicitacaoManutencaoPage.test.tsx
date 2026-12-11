@@ -1,9 +1,9 @@
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { EditarSolicitacaoManutencaoPage } from "../components/form/ue/EditarSolicitacaoManutencaoPage";
-import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import {
   editarEEnviarSolicitacaoManutencaoAction,
   editarSolicitacaoManutencaoAction,
@@ -24,7 +24,17 @@ vi.mock("@/services/arquivos/otimizar-imagem", () => ({
   otimizarImagemNoServidor: vi.fn(async (arquivo: File) => arquivo),
 }));
 beforeEach(() => {
-  useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE", descricao: "UE" }, nome: "UE", codigoRfOuCpf: "", cargo: "", diretoriaRegional: null, unidadeEducacional: null, funcionalidades: [] } });
+  useUsuarioStore.setState({
+    usuario: {
+      perfil: { codigo: "UE", descricao: "UE" },
+      nome: "UE",
+      codigoRfOuCpf: "",
+      cargo: "",
+      diretoriaRegional: null,
+      unidadeEducacional: null,
+      funcionalidades: [],
+    },
+  });
   vi.clearAllMocks();
   vi.mocked(editarSolicitacaoManutencaoAction).mockResolvedValue({ success: true, codigo: "0012" });
   vi.mocked(editarEEnviarSolicitacaoManutencaoAction).mockResolvedValue({
@@ -323,7 +333,7 @@ it("permite visualizar imagem nova e remover pela galeria sem aceitar PDF", asyn
     const modal = within(screen.getByRole("dialog"));
     const input = modal.getByLabelText("Fotos do local do reparo");
     fireEvent.change(input, { target: { files: [new File(["pdf"], "anexo.pdf")] } });
-    expect(modal.getByRole("alert")).toHaveTextContent("Selecione arquivos PNG, JPG e JPEG.");
+    expect(modal.getByRole("alert")).toHaveTextContent("Selecione arquivos PNG, JPG, JPEG e WEBP.");
     fireEvent.change(input, {
       target: { files: [new File(["foto"], "nova.jpg", { type: "image/jpeg" })] },
     });

@@ -26,11 +26,22 @@ export function ServicosManutencao({
   const [servicoManutencaoEmEdicao, setServicoManutencaoEmEdicao] = useState<ServicoManutencao>();
   const [servicosInternos, setServicosInternos] = useState<ServicoManutencao[]>([]);
   const servicos = valor ?? servicosInternos;
+  const tamanhoArquivosOutrosServicos = servicos
+    .filter((servico) => servico.id !== servicoManutencaoEmEdicao?.id)
+    .flatMap((servico) => servico.arquivos)
+    .reduce((total, arquivo) => total + arquivo.size, 0);
 
   function atualizar(proximos: ServicoManutencao[]) {
     setServicosInternos(proximos);
     onChange?.(proximos);
   }
+  // const tamanhoArquivosOutrosServicos = servicos.reduce((total, servico) => {
+  //   if (servico.id === servicoManutencaoEmEdicao?.id) {
+  //     return total;
+  //   }
+
+  //   return total + servico.arquivos.reduce((subtotal, arquivo) => subtotal + arquivo.size, 0);
+  // }, 0);
 
   return (
     <Card>
@@ -185,6 +196,7 @@ export function ServicosManutencao({
           onOpenChange={setAberto}
           opcoes={opcoes}
           servicoInicial={servicoManutencaoEmEdicao}
+          tamanhoArquivosOutrosServicos={tamanhoArquivosOutrosServicos}
           onAdicionar={(servico) =>
             atualizar(
               servicoManutencaoEmEdicao
