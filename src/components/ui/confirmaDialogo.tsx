@@ -32,7 +32,9 @@ type ConfirmDialogProps = {
   loadingLabel?: string;
   confirmDisabled?: boolean;
   confirmClassName?: string;
+  cancelClassName?: string;
   contentClassName?: string;
+  descriptionClassName?: string;
   closeOnConfirm?: boolean;
 
   onOpenChange: (open: boolean) => void;
@@ -58,7 +60,9 @@ export function ConfirmDialog({
   loadingLabel = "Excluindo...",
   confirmDisabled = false,
   confirmClassName,
+  cancelClassName,
   contentClassName,
+  descriptionClassName,
   closeOnConfirm = true,
   onOpenChange,
   onConfirm,
@@ -93,14 +97,14 @@ export function ConfirmDialog({
 
           {description && (
             <AlertDialogDescription asChild>
-              <div className="text-sm text-gray">{description}</div>
+              <div className={cn("text-sm text-gray", descriptionClassName)}>{description}</div>
             </AlertDialogDescription>
           )}
         </AlertDialogHeader>
 
         <AlertDialogFooter className="mt-8">
           <AlertDialogCancel asChild className="cursor-pointer">
-            <Button variant="outline" disabled={loading} onClick={onCancel}>
+            <Button variant="outline" className={cancelClassName} disabled={loading} onClick={onCancel}>
               {cancelLabel}
             </Button>
           </AlertDialogCancel>

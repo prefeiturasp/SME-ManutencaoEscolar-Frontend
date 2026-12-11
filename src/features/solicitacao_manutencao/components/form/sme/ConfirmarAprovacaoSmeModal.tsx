@@ -37,9 +37,12 @@ export function ConfirmarAprovacaoSmeModal({
     <ConfirmDialog
       open
       size="md"
+      descriptionClassName="w-full"
       title="Aprovar solicitação"
       cancelLabel="Voltar e revisar"
+      cancelClassName="border-primary-dark text-primary-dark"
       confirmLabel="Aprovar solicitação"
+      confirmClassName="disabled:text-[var(--blocked-foreground)] disabled:opacity-100"
       confirmDisabled={!isValid || isSubmitting || processando}
       loading={isSubmitting || processando}
       loadingLabel="Aprovando..."
@@ -51,7 +54,8 @@ export function ConfirmarAprovacaoSmeModal({
       description={
         <>
           <p className="text-gray">
-            Adicione um comentário no campo de observações e confirme a aprovação da solicitação.
+            Adicione um comentário no campo “observações” e confirme a aprovação da solicitação.
+            Após o envio, as informações não poderão mais ser editadas.
           </p>
           <div className="mt-4 space-y-1">
             <Label htmlFor={`${id}-observacoes`} className="text-sm font-semibold">

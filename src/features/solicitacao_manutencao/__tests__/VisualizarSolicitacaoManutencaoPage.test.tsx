@@ -34,6 +34,20 @@ function preparar() {
 }
 
 describe("Detalhes da solicitação", () => {
+  it.each(["UE", "DRE"])("exibe para %s a situação aguardando análise GME/SME", async (perfil) => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
+    buscar.mockResolvedValue({
+      uuid: "s1", situacao: "aguardando_analise_gme_sme", fase: "solicitacao",
+      tipo_atendimento: "comum", unidade_educacional: { nome: "Escola" },
+      informacoes_adicionais: "", servicos: [],
+    });
+    try {
+      preparar();
+      expect(await screen.findByText("Aguardando análise GME/SME")).toBeInTheDocument();
+    } finally {
+      useUsuarioStore.setState({ usuario: null });
+    }
+  });
   it("apresenta os dados em leitura para SME aguardando análise", async () => {
     useUsuarioStore.setState({ usuario: { perfil: { codigo: "SME" } } as LoginUser });
     buscar.mockResolvedValue({
@@ -44,6 +58,7 @@ describe("Detalhes da solicitação", () => {
     try {
       preparar();
       await screen.findByText("Escola");
+      expect(screen.getByText("Aguardando análise GME/SME")).toBeInTheDocument();
       expect(screen.getByRole("combobox", { name: "Tipo de atendimento" })).toBeDisabled();
       expect(screen.getByLabelText("Informações adicionais (opcional)")).toHaveAttribute("readonly");
     } finally {
