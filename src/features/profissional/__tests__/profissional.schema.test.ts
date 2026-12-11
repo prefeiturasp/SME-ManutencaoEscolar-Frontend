@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { TAMANHO_MAXIMO_IMAGEM } from "@/constants/imagens";
 import { profissionalSchema } from "../schemas/profissional.schema";
+import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 
 const dadosValidos = {
   nome: "João da Silva",
@@ -114,7 +115,7 @@ describe("profissionalSchema", () => {
     expect(resultado.error?.issues).toContainEqual(
       expect.objectContaining({
         message: "A imagem deve ter no máximo 2 MB.",
-        path: ["funcoes", 0, "documentos", 0, "arquivo"],
+        path: ["funcoes", 0, "documentos", 0, "arquivo", 0],
       }),
     );
   });
@@ -138,8 +139,8 @@ describe("profissionalSchema", () => {
 
       expect(resultado.error?.issues).toContainEqual(
         expect.objectContaining({
-          message: "Formato de arquivo inválido! Formatos permitidos: PNG, JPG, JPEG e WEBP.",
-          path: ["funcoes", 0, "documentos", 0, "arquivo"],
+          message: "A imagem deve ser um arquivo PNG, JPG, JPEG ou WEBP.",
+          path: ["funcoes", 0, "documentos", 0, "arquivo", 0],
         }),
       );
     },
@@ -163,7 +164,7 @@ describe("profissionalSchema", () => {
     expect(resultado.error?.issues).toContainEqual(
       expect.objectContaining({
         message: "A extensão do arquivo não corresponde ao seu tipo.",
-        path: ["funcoes", 0, "documentos", 0, "arquivo"],
+        path: ["funcoes", 0, "documentos", 0, "arquivo", 0],
       }),
     );
   });
@@ -252,7 +253,7 @@ describe("profissionalSchema", () => {
 
     if (!resultado.success) {
       const errosDeLimite = resultado.error.issues.filter(
-        (issue) => issue.message === "A soma dos arquivos não pode ultrapassar 10 MB!",
+        (issue) => issue.message === MENSAGEM_LIMITE_TOTAL_ARQUIVOS,
       );
 
       expect(errosDeLimite).toHaveLength(6);

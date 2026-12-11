@@ -6,6 +6,7 @@ import { dadosSolicitacaoManutencaoSchema } from "../schemas/dadosSolicitacaoMan
 import { informacoesAdicionaisSchema } from "../schemas/informacoesAdicionaisSchema";
 import { servicosManutencaoSchema } from "../schemas/servicosManutencaoSchema";
 import { solicitacaoManutencaoSchema } from "../schemas/solicitacaoManutencaoSchema";
+import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 
 function criarArquivo(nome: string, tamanho = 1, tipo = "image/jpeg"): File {
   return new File([new Uint8Array(tamanho)], nome, { type: tipo });
@@ -147,7 +148,7 @@ describe("schemas de solicitação", () => {
     if (!resultado.success) {
       expect(resultado.error.issues).toContainEqual(
         expect.objectContaining({
-          message: "A soma dos arquivos não pode ultrapassar 10 MB!",
+          message: MENSAGEM_LIMITE_TOTAL_ARQUIVOS,
           path: ["servicos"],
         }),
       );

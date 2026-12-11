@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 import { Mensagens } from "@/constants/mensagens";
@@ -9,6 +10,7 @@ import { servicosManutencaoSchema } from "./servicosManutencaoSchema";
 
 export { servicoManutencaoSchema } from "./adicionarServicoManutencaoSchema";
 
+
 export const solicitacaoManutencaoSchema = z
   .object({
     unidade_educacional: z.string().trim().min(1, Mensagens.campo_obrigatorio),
@@ -17,7 +19,9 @@ export const solicitacaoManutencaoSchema = z
     ...informacoesAdicionaisSchema.shape,
   })
   .superRefine((solicitacao, contexto) => {
-    const arquivos = solicitacao.servicos.flatMap((servico) => servico.arquivos);
+    const arquivos = solicitacao.servicos.flatMap(
+      (servico) => servico.arquivos,
+    );
 
     if (!excedeLimiteTotalImagens(arquivos, "solicitacaoManutencaoSchema")) {
       return;
@@ -26,6 +30,6 @@ export const solicitacaoManutencaoSchema = z
     contexto.addIssue({
       code: "custom",
       path: ["servicos"],
-      message: "A soma dos arquivos não pode ultrapassar 10 MB!",
+      message: MENSAGEM_LIMITE_TOTAL_IMAGENS,
     });
   });

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { excedeLimiteTotalImagens, imagensSchema } from "@/schemas/imagem.schema";
 import { unmaskCpf } from "@/utils/formatadores";
+import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 
 const documentoSchema = z
   .object({
@@ -75,7 +76,7 @@ export const profissionalSchema = z
 
       contexto.addIssue({
         code: "custom",
-        message: "A soma dos arquivos não pode ultrapassar 10 MB!",
+        message: MENSAGEM_LIMITE_TOTAL_ARQUIVOS,
         path: ["funcoes", indiceFuncao, "documentos", indiceDocumento, "arquivo"],
       });
     });

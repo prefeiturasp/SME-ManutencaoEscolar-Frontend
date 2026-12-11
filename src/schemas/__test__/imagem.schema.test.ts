@@ -8,6 +8,7 @@ import {
   imagensSchema,
 } from "../imagem.schema";
 
+import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 import { TAMANHO_MAXIMO_IMAGEM } from "@/constants/imagens";
 
 const MEGABYTE = 1024 * 1024;
@@ -334,7 +335,7 @@ describe("imagensOtimizadasSchema", () => {
     if (!resultado.success) {
       expect(resultado.error.issues).toContainEqual(
         expect.objectContaining({
-          message: "A soma dos arquivos não pode ultrapassar 10 MB!",
+          message: MENSAGEM_LIMITE_TOTAL_ARQUIVOS,
         }),
       );
     }

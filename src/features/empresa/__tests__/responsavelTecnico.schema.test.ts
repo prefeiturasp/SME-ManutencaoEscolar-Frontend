@@ -15,9 +15,7 @@ describe("responsavelTecnicoSchema", () => {
     email: "joao.silva@gmail.com",
     numero_crea: "1234567890/A",
     numero_art: "2026/000000-0",
-    anexos: [
-      new File(["conteudo"], "documento.pdf", { type: "application/pdf" }),
-    ],
+    anexos: [new File(["conteudo"], "documento.pdf", { type: "application/pdf" })],
   };
 
   it("deve aceitar dados válidos", () => {
@@ -82,9 +80,7 @@ describe("responsavelTecnicoSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe(
-          "Nome completo é obrigatório!",
-        );
+        expect(result.error.issues[0].message).toBe("Nome completo é obrigatório!");
       }
     });
 
@@ -279,9 +275,7 @@ describe("responsavelTecnicoSchema", () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(
-          result.error.issues.some(
-            (issue) => issue.message === "Número do CREA-SP é obrigatório!",
-          ),
+          result.error.issues.some((issue) => issue.message === "Número do CREA-SP é obrigatório!"),
         ).toBe(true);
       }
     });
@@ -297,9 +291,7 @@ describe("responsavelTecnicoSchema", () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(
-          result.error.issues.some(
-            (issue) => issue.message === "Número da ART é obrigatório!",
-          ),
+          result.error.issues.some((issue) => issue.message === "Número da ART é obrigatório!"),
         ).toBe(true);
       }
     });
@@ -329,19 +321,26 @@ describe("responsavelTecnicoSchema", () => {
       expect(result.success).toBe(true);
     });
 
-    it("deve aceitar PDF acima de 2 MB, pois o limite compartilhado é para imagens", () => {
-      const pdf = new File(
-        [new Uint8Array(TAMANHO_MAXIMO_IMAGEM + 1)],
-        "documento.pdf",
-        { type: "application/pdf" },
-      );
+    it("deve rejeitar PDF acima de 2 MB", () => {
+      const pdf = new File([new Uint8Array(TAMANHO_MAXIMO_IMAGEM + 1)], "documento.pdf", {
+        type: "application/pdf",
+      });
 
       const result = responsavelTecnicoSchema.safeParse({
         ...validData,
         anexos: [pdf],
       });
 
-      expect(result.success).toBe(true);
+      expect(result.success).toBe(false);
+
+      if (!result.success) {
+        expect(result.error.issues).toContainEqual(
+          expect.objectContaining({
+            path: ["anexos"],
+            message: "O arquivo deve ter no máximo 2 MB.",
+          }),
+        );
+      }
     });
 
     it.each([
@@ -361,11 +360,9 @@ describe("responsavelTecnicoSchema", () => {
     });
 
     it("deve rejeitar imagem acima de 2 MB", () => {
-      const imagem = new File(
-        [new Uint8Array(TAMANHO_MAXIMO_IMAGEM + 1)],
-        "foto.png",
-        { type: "image/png" },
-      );
+      const imagem = new File([new Uint8Array(TAMANHO_MAXIMO_IMAGEM + 1)], "foto.png", {
+        type: "image/png",
+      });
 
       const result = responsavelTecnicoSchema.safeParse({
         ...validData,

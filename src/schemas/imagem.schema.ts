@@ -6,6 +6,7 @@ import {
   TAMANHO_MAXIMO_TOTAL_IMAGENS,
   TIPOS_MIME_IMAGEM_PERMITIDOS,
 } from "@/constants/imagens";
+import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 
 interface MensagensImagem {
   tamanhoMaximo: string;
@@ -109,18 +110,6 @@ export function excedeLimiteTotalImagens(
 
   const ultrapassouLimite = tamanhoTotal > TAMANHO_MAXIMO_TOTAL_IMAGENS;
 
-  console.log(`[${origem}] Soma dos arquivos:`, {
-    quantidadeArquivos: arquivos.length,
-    tamanhosBytes: arquivos.map((arquivo) => ({
-      nome: arquivo.name,
-      tamanho: arquivo.size,
-    })),
-    tamanhoTotalBytes: tamanhoTotal,
-    tamanhoTotalMB: Number((tamanhoTotal / (1024 * 1024)).toFixed(2)),
-    limiteMB: TAMANHO_MAXIMO_TOTAL_IMAGENS / (1024 * 1024),
-    ultrapassouLimite,
-  });
-
   return ultrapassouLimite;
 }
 
@@ -138,7 +127,7 @@ export const imagensOtimizadasSchema = imagensSchema.superRefine((arquivos, cont
 
   contexto.addIssue({
     code: "custom",
-    message: "A soma dos arquivos não pode ultrapassar 10 MB!",
+    message: MENSAGEM_LIMITE_TOTAL_ARQUIVOS,
   });
 });
 

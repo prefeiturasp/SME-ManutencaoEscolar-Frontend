@@ -310,7 +310,7 @@ export function AdicionarServicoManutencaoModal({
                   <FormError message={erros.arquivos[0]} />
                 )}
                 {excedeLimiteTotal && (
-                  <FormError message="A soma dos arquivos não pode ultrapassar 10 MB!" />
+                  <FormError message={MENSAGEM_LIMITE_TOTAL_ARQUIVOS} />
                 )}
               </div>
               <ListaArquivosServico

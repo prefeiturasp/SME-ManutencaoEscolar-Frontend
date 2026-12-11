@@ -182,7 +182,7 @@ export function ResponsavelTecnicoStep({
                     className="md:col-span-3"
                     limparAposSelecao
                     accept=".pdf,.png,.jpg,.jpeg,.webp"
-                    helperText="Formatos suportados: pdf, png, jpeg, jpg e webp"
+                    helperText="Formatos suportados: pdf, png, jpeg, jpg e webp. Imagens devem ter até 2 MB"
                     exibirErro={false}
                   />
 
