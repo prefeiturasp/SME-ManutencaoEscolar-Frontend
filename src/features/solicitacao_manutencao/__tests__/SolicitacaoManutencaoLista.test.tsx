@@ -58,6 +58,11 @@ vi.mock("../components/list/EnviarSolicitacaoDreModal", () => ({
     <button onClick={onFechar}>Fechar envio {uuid}</button>
   ),
 }));
+vi.mock("../components/list/EnviarSolicitacaoGmeSmeListaModal", () => ({
+  EnviarSolicitacaoGmeSmeListaModal: ({ uuid, onFechar }: { uuid: string; onFechar: () => void }) => (
+    <button onClick={onFechar}>Fechar envio GME/SME {uuid}</button>
+  ),
+}));
 
 const solicitacao: SolicitacaoManutencaoResumo = {
   uuid: "s1",
@@ -123,6 +128,14 @@ beforeEach(() => {
 });
 
 describe("SolicitacaoManutencaoLista", () => {
+  it("abre e fecha a confirmação de envio da DRE pela lista", async () => {
+    useUsuarioStore.setState({ usuario: { nome: "DRE", codigoRfOuCpf: "", cargo: "", funcionalidades: [], unidadeEducacional: null, diretoriaRegional: null, perfil: { codigo: "DRE", descricao: "DRE" } } });
+    mocks.consultar.mockReturnValue({ data: { count: 1, results: [{ ...solicitacao, situacao: "nao_enviado_gme_sme", criado_por_perfil: "DRE" }] }, isLoading: false, isFetching: false, isError: false });
+    const user = preparar();
+    await user.click(screen.getByRole("button", { name: "Enviar para GME/SME 0012345" }));
+    await user.click(screen.getByRole("button", { name: "Fechar envio GME/SME s1" }));
+    expect(screen.queryByRole("button", { name: "Fechar envio GME/SME s1" })).not.toBeInTheDocument();
+  });
   it("busca o perfil no detalhe quando a listagem não o informa e mantém a regra de situação", async () => {
     useUsuarioStore.setState({ usuario: { nome: "DRE", codigoRfOuCpf: "", cargo: "", funcionalidades: [], unidadeEducacional: null, diretoriaRegional: null, perfil: { codigo: "DRE", descricao: "DRE" } } });
     mocks.consultar.mockReturnValue({

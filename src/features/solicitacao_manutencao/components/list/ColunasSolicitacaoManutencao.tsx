@@ -210,9 +210,9 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
                     size="icon"
                     aria-label={`${rotuloEnviar} ${solicitacao.codigo}`}
                     disabled={
-                      opcoes.ehGestorDre ||
                       !opcoes.onEnviar ||
-                      solicitacao.situacao !== "nao_enviado_dre"
+                      solicitacao.situacao !==
+                        (opcoes.ehGestorDre ? "nao_enviado_gme_sme" : "nao_enviado_dre")
                     }
                     onClick={() => opcoes.onEnviar?.(solicitacao)}
                     className="disabled:pointer-events-auto disabled:cursor-not-allowed"
