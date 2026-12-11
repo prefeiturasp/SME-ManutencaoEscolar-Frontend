@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { FormProvider, useForm } from "react-hook-form";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DocumentoFuncaoField } from "@/features/profissional/components/form/DocumentoFuncaoField";
 import {
@@ -10,9 +10,18 @@ import {
   type ProfissionalSchemaOutput,
 } from "@/features/profissional/schemas/profissional.schema";
 
-const { baixarArquivo } = vi.hoisted(() => ({ baixarArquivo: vi.fn() }));
+const { baixarArquivo, otimizarImagemNoServidor } = vi.hoisted(() => ({
+  baixarArquivo: vi.fn(),
+  otimizarImagemNoServidor: vi.fn(
+    async (arquivo: File) =>
+      new File(["webp"], arquivo.name.replace(/\.(jpe?g|png)$/i, ".webp"), {
+        type: "image/webp",
+      }),
+  ),
+}));
 
 vi.mock("@/utils/arquivo", () => ({ baixarArquivo }));
+vi.mock("@/services/arquivos/otimizar-imagem", () => ({ otimizarImagemNoServidor }));
 
 function Wrapper({
   comDocumento = false,
@@ -55,6 +64,9 @@ function Wrapper({
 }
 
 describe("DocumentoFuncaoField", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
   it("exibe o estado vazio e abre o seletor de arquivos", () => {
     const { container } = render(<Wrapper semArquivoInicial />);
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
@@ -128,6 +140,18 @@ describe("DocumentoFuncaoField", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("otimiza uma imagem selecionada e armazena o arquivo WebP", async () => {
+    const { container } = render(<Wrapper comValidacao />);
+    const imagem = new File(["png"], "documento.png", { type: "image/png" });
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [imagem] },
+    });
+
+    expect(await screen.findByText("documento.webp")).toBeInTheDocument();
+    expect(otimizarImagemNoServidor).toHaveBeenCalledWith(imagem);
+  });
+
   it("não exibe erro ao selecionar um arquivo válido", async () => {
     const { container } = render(<Wrapper comValidacao />);
 
@@ -135,7 +159,7 @@ describe("DocumentoFuncaoField", () => {
       target: { files: [new File(["x"], "documento.png", { type: "image/png" })] },
     });
 
-    expect(await screen.findByText("documento.png")).toBeInTheDocument();
+    expect(await screen.findByText("documento.webp")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
