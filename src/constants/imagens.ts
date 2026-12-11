@@ -1,14 +1,9 @@
-import { TAMANHO_MAXIMO_ARQUIVO, TAMANHO_MAXIMO_TOTAL_ARQUIVOS } from "./constants";
 
-/**
- * Tamanho máximo permitido para cada imagem: 2 MB.
- */
-export const TAMANHO_MAXIMO_IMAGEM = TAMANHO_MAXIMO_ARQUIVO;
+export {
+  TAMANHO_MAXIMO_ARQUIVO as TAMANHO_MAXIMO_IMAGEM,
+  TAMANHO_MAXIMO_TOTAL_ARQUIVOS as TAMANHO_MAXIMO_TOTAL_IMAGENS,
+} from "./constants";
 
-/**
- * Tamanho máximo acumulado permitido para um conjunto de imagens: 10 MB.
- */
-export const TAMANHO_MAXIMO_TOTAL_IMAGENS = TAMANHO_MAXIMO_TOTAL_ARQUIVOS;
 /**
  * Extensões de imagens aceitas no upload.
  */
@@ -17,7 +12,11 @@ export const EXTENSOES_IMAGEM_PERMITIDAS = ["jpg", "jpeg", "png", "webp"];
 /**
  * Tipos MIME aceitos no upload de imagens.
  */
-export const TIPOS_MIME_IMAGEM_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"];
+export const TIPOS_MIME_IMAGEM_PERMITIDOS = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
 
 /**
  * Formatos de imagem que precisam passar pela otimização com Sharp.

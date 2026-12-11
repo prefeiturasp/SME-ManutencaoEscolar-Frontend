@@ -5,9 +5,7 @@ import { FormError } from "@/components/form/FormError";
 import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { useEditarSolicitacaoDre } from "@/features/solicitacao_manutencao/hooks/useEditarSolicitacaoDre";
-import {
-  solicitacaoManutencaoSchema,
-} from "@/features/solicitacao_manutencao/schemas/solicitacaoManutencaoSchema";
+import { solicitacaoManutencaoSchema } from "@/features/solicitacao_manutencao/schemas/solicitacaoManutencaoSchema";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
 import { useSolicitacaoManutencaoEnviadaStore } from "@/features/solicitacao_manutencao/stores/useSolicitacaoManutencaoEnviadaStore";
 import type {
@@ -30,7 +28,6 @@ import { ServicosManutencao } from "../compartilhados/ServicosManutencao";
 import { ConfirmarSolicitacaoManutencaoModal } from "../ue/ConfirmarSolicitacaoManutencaoModal";
 import { DadosUnidadeEducacional } from "../ue/DadosUnidadeEducacional";
 import { InformacoesDre } from "./InformacoesDre";
-import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 
 export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
@@ -48,6 +45,23 @@ export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
   if (!podeEditarSolicitacao(data, perfil))
     return <p role="alert">Esta solicitação não está disponível para edição na situação atual.</p>;
   return <FormularioEdicaoDre key={uuid} solicitacao={data} />;
+}
+
+function incluirResponsavelSalvo(
+  opcoes: { value: string; label: string }[],
+  responsavel: string,
+  responsavelSalvo: { uuid: string; nome: string } | null | undefined,
+): void {
+  const responsavelJaExiste = opcoes.some((item) => item.value === responsavel);
+
+  const deveIncluir = responsavel === responsavelSalvo?.uuid && !responsavelJaExiste;
+
+  if (deveIncluir && responsavelSalvo) {
+    opcoes.push({
+      value: responsavelSalvo.uuid,
+      label: responsavelSalvo.nome,
+    });
+  }
 }
 
 function FormularioEdicaoDre({
@@ -86,13 +100,7 @@ function FormularioEdicaoDre({
     value: item.uuid,
     label: item.nome,
   }));
-  const responsavelSalvo = solicitacao.servidor_responsavel_ue;
-  if (
-    responsavel === responsavelSalvo?.uuid &&
-    !opcoesResponsaveis.some((item) => item.value === responsavel)
-  ) {
-    opcoesResponsaveis.push({ value: responsavelSalvo.uuid, label: responsavelSalvo.nome });
-  }
+  incluirResponsavelSalvo(opcoesResponsaveis, responsavel, solicitacao.servidor_responsavel_ue);
   const [servicos, setServicos] = useState<ServicoManutencao[]>(() =>
     solicitacao.servicos.map((servico, indice) => ({
       id: servico.uuid ?? String(servico.id ?? indice),
@@ -114,10 +122,8 @@ function FormularioEdicaoDre({
     servicos,
   });
   const erroLimiteTotalImagens = validacao.success
-  ? undefined
-  : validacao.error.issues.find(
-        (issue) => issue.message === MENSAGEM_LIMITE_TOTAL_ARQUIVOS,
-      )?.message;
+    ? undefined
+    : validacao.error.issues.find((issue) => issue.path[0] === "servicos")?.message;
   const dadosAtuais = { tipo, informacoes, unidade: unidade?.uuid ?? "", responsavel, servicos };
   const [dadosIniciais] = useState(() => JSON.stringify(dadosAtuais));
   const alterado = JSON.stringify(dadosAtuais) !== dadosIniciais;
