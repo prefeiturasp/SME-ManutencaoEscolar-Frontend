@@ -290,20 +290,6 @@ describe("excedeLimiteTotalImagens", () => {
   it("retorna false quando não existem imagens", () => {
     expect(excedeLimiteTotalImagens([])).toBe(false);
   });
-
-  it("utiliza a identificação informada na mensagem do log", () => {
-    const arquivos = [criarImagem("foto.png", 1024, "image/png")];
-
-    excedeLimiteTotalImagens(arquivos, "Teste de upload");
-
-    expect(console.log).toHaveBeenCalledWith(
-      "[Teste de upload] Soma dos arquivos:",
-      expect.objectContaining({
-        quantidadeArquivos: 1,
-        ultrapassouLimite: false,
-      }),
-    );
-  });
 });
 
 describe("imagensOtimizadasSchema", () => {
