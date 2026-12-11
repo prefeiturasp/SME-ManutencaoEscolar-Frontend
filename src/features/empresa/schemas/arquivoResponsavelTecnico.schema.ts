@@ -14,10 +14,10 @@ const MIME_POR_EXTENSAO: Record<string, string> = {
 };
 
 /**
- * Valida documentos PDF e planilhas Excel.
+ * Valida documentos PDF.
  *
  * Regras:
- * - Aceita PDF, XLS e XLSX.
+ * - Aceita somente PDF.
  * - Cada arquivo pode ter no máximo 2 MB.
  * - A extensão deve corresponder ao tipo MIME.
  */
@@ -37,7 +37,7 @@ export const documentoResponsavelTecnicoSchema = z
     if (!mimeEsperado) {
       contexto.addIssue({
         code: "custom",
-        message: "Formato de arquivo inválido! Formatos permitidos: PDF, XLS e XLSX.",
+        message: "Formato de arquivo inválido! Formato permitido: PDF.",
       });
       return;
     }
@@ -48,7 +48,7 @@ export const documentoResponsavelTecnicoSchema = z
         message:
           extensao === "pdf"
             ? "O arquivo PDF deve possuir o tipo application/pdf."
-            : "O tipo da planilha Excel não corresponde à extensão informada.",
+            : "O tipo do arquivo não corresponde à extensão informada.",
       });
     }
   });
