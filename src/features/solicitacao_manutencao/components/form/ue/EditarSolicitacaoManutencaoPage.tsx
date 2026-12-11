@@ -3,6 +3,7 @@
 import { FormError } from "@/components/form/FormError";
 import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
+import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 import { useEditarSolicitacaoManutencao } from "@/features/solicitacao_manutencao/hooks/useEditarSolicitacaoManutencao";
 import { solicitacaoManutencaoSchema } from "@/features/solicitacao_manutencao/schemas/solicitacaoManutencaoSchema";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
@@ -106,7 +107,8 @@ function FormularioEdicao({
   });
   const erroLimiteTotalImagens = validacao.success
     ? undefined
-    : validacao.error.issues.find((issue) => issue.path[0] === "servicos")?.message;
+    : validacao.error.issues.find((issue) => issue.message === MENSAGEM_LIMITE_TOTAL_ARQUIVOS)
+        ?.message;
   const botaoDesabilitado = !validacao.success || isPending;
 
   async function salvar(enviar: boolean) {

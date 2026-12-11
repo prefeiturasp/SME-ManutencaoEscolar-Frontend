@@ -5,7 +5,9 @@ import { FormError } from "@/components/form/FormError";
 import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { useEditarSolicitacaoDre } from "@/features/solicitacao_manutencao/hooks/useEditarSolicitacaoDre";
-import { solicitacaoManutencaoSchema } from "@/features/solicitacao_manutencao/schemas/solicitacaoManutencaoSchema";
+import {
+  solicitacaoManutencaoSchema,
+} from "@/features/solicitacao_manutencao/schemas/solicitacaoManutencaoSchema";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
 import { useSolicitacaoManutencaoEnviadaStore } from "@/features/solicitacao_manutencao/stores/useSolicitacaoManutencaoEnviadaStore";
 import type {
@@ -28,6 +30,7 @@ import { ServicosManutencao } from "../compartilhados/ServicosManutencao";
 import { ConfirmarSolicitacaoManutencaoModal } from "../ue/ConfirmarSolicitacaoManutencaoModal";
 import { DadosUnidadeEducacional } from "../ue/DadosUnidadeEducacional";
 import { InformacoesDre } from "./InformacoesDre";
+import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 
 export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
@@ -112,7 +115,9 @@ function FormularioEdicaoDre({
   });
   const erroLimiteTotalImagens = validacao.success
   ? undefined
-  : validacao.error.issues.find((issue) => issue.path[0] === "servicos")?.message;
+  : validacao.error.issues.find(
+        (issue) => issue.message === MENSAGEM_LIMITE_TOTAL_ARQUIVOS,
+      )?.message;
   const dadosAtuais = { tipo, informacoes, unidade: unidade?.uuid ?? "", responsavel, servicos };
   const [dadosIniciais] = useState(() => JSON.stringify(dadosAtuais));
   const alterado = JSON.stringify(dadosAtuais) !== dadosIniciais;

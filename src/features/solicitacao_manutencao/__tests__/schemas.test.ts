@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 import { TAMANHO_MAXIMO_IMAGEM } from "@/constants/imagens";
 import { servicoManutencaoSchema } from "../schemas/adicionarServicoManutencaoSchema";
 import { dadosSolicitacaoManutencaoSchema } from "../schemas/dadosSolicitacaoManutencaoSchema";
 import { informacoesAdicionaisSchema } from "../schemas/informacoesAdicionaisSchema";
 import { servicosManutencaoSchema } from "../schemas/servicosManutencaoSchema";
 import { solicitacaoManutencaoSchema } from "../schemas/solicitacaoManutencaoSchema";
-import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 
 function criarArquivo(nome: string, tamanho = 1, tipo = "image/jpeg"): File {
   return new File([new Uint8Array(tamanho)], nome, { type: tipo });

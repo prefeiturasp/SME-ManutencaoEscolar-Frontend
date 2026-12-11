@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 import { TAMANHO_MAXIMO_TOTAL_IMAGENS } from "@/constants/imagens";
 import {
   imagensSelecionadasSchema,
