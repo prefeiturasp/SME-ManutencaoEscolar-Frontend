@@ -1,10 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import type { LoginUser } from "@/features/login/types/login.types";
 import { AnalisarSolicitacaoPorPerfil } from "../components/form/compartilhados/AnalisarSolicitacaoPorPerfil";
+import { AnalisarSolicitacaoManutencaoPage } from "../components/form/sme/AnalisarSolicitacaoManutencaoPage";
+import { ConfirmarAprovacaoSmeModal } from "../components/form/sme/ConfirmarAprovacaoSmeModal";
+import { ConfirmDialog } from "@/components/ui/confirmaDialogo";
 
 const { buscar, aprovar, push, sucesso } = vi.hoisted(() => ({
   buscar: vi.fn(),
@@ -14,6 +17,10 @@ const { buscar, aprovar, push, sucesso } = vi.hoisted(() => ({
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/ui/toast-custom", () => ({ toastSucesso: sucesso }));
+vi.mock("@/components/ui/confirmaDialogo", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/components/ui/confirmaDialogo")>();
+  return { ...original, ConfirmDialog: vi.fn(original.ConfirmDialog) };
+});
 vi.mock("../services/aprovarSolicitacaoSme.api", () => ({ aprovarSolicitacaoSmeAction: aprovar }));
 vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
   buscarSolicitacaoManutencaoAction: buscar,
@@ -114,4 +121,76 @@ it("bloqueia a análise da SME fora da situação permitida", async () => {
   buscar.mockResolvedValue({ situacao: "aprovada_gme_sme" });
   renderizar("SME");
   expect(await screen.findByRole("alert")).toHaveTextContent("não está disponível para análise");
+});
+
+it("mostra erro inesperado na aprovação", async () => {
+  buscar.mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  aprovar.mockRejectedValueOnce(new Error("falha"));
+  renderizar("SME");
+  const user = userEvent.setup();
+  await screen.findByRole("heading", { name: "Decisão da GME/SME" });
+  await user.click(screen.getByRole("combobox", { name: "Situação" }));
+  await user.click(screen.getByRole("option", { name: "Aprovado GME/SME" }));
+  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  await user.type(screen.getByLabelText("Observações"), "Conferido");
+  await user.click(screen.getByRole("button", { name: "Aprovar solicitação" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível aprovar a solicitação");
+  await user.click(screen.getByRole("button", { name: "Voltar e revisar" }));
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+});
+it("permite tentar novamente após erro ao carregar a solicitação", async () => {
+  buscar.mockReset().mockRejectedValueOnce(new Error("falha")).mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  renderizar("SME");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível carregar");
+  await userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+  expect(await screen.findByRole("heading", { name: "Decisão da GME/SME" })).toBeInTheDocument();
+});
+it("restringe diretamente a tela de análise ao perfil SME", () => {
+  useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE" } } as LoginUser });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={client}><AnalisarSolicitacaoManutencaoPage uuid="sol1" /></QueryClientProvider>);
+  expect(screen.getByRole("alert")).toHaveTextContent("apenas para a GME/SME");
+});
+it("valida observação vazia e permite fechar o modal", async () => {
+  const fechar = vi.fn();
+  render(<ConfirmarAprovacaoSmeModal onFechar={fechar} onConfirmar={vi.fn()} processando={false} erro="" />);
+  const campo = screen.getByLabelText("Observações");
+  await userEvent.click(campo);
+  await userEvent.tab();
+  expect(await screen.findByText("Campo obrigatório")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
+  expect(fechar).toHaveBeenCalledOnce();
+});
+
+it("exibe o título quando a API retorna erro sem mensagem", async () => {
+  buscar.mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  aprovar.mockResolvedValueOnce({ success: false, title: "Aprovação bloqueada", message: "" });
+  renderizar("SME");
+  const user = userEvent.setup();
+  await screen.findByRole("heading", { name: "Decisão da GME/SME" });
+  await user.click(screen.getByRole("combobox", { name: "Situação" }));
+  await user.click(screen.getByRole("option", { name: "Aprovado GME/SME" }));
+  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  await user.type(screen.getByLabelText("Observações"), "Conferido");
+  await user.click(screen.getByRole("button", { name: "Aprovar solicitação" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Aprovação bloqueada");
+});
+it("impede confirmações duplicadas e fechamento durante o envio", async () => {
+  let concluir!: (resultado: { success: boolean; data: { detail: string } }) => void;
+  buscar.mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  aprovar.mockReset().mockReturnValueOnce(new Promise((resolve) => { concluir = resolve; }));
+  renderizar("SME");
+  const user = userEvent.setup();
+  await screen.findByRole("heading", { name: "Decisão da GME/SME" });
+  await user.click(screen.getByRole("combobox", { name: "Situação" }));
+  await user.click(screen.getByRole("option", { name: "Aprovado GME/SME" }));
+  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  await user.type(screen.getByLabelText("Observações"), "Conferido");
+  const confirmar = vi.mocked(ConfirmDialog).mock.lastCall![0].onConfirm;
+  await act(async () => { void confirmar(); void confirmar(); });
+  await waitFor(() => expect(aprovar).toHaveBeenCalledTimes(1));
+  act(() => { vi.mocked(ConfirmDialog).mock.lastCall![0].onOpenChange(true); vi.mocked(ConfirmDialog).mock.lastCall![0].onOpenChange(false); });
+  expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  await act(async () => concluir({ success: true, data: { detail: "Aprovada" } }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
 });
