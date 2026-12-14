@@ -6,7 +6,10 @@ import { servicoManutencaoSchema } from "../schemas/adicionarServicoManutencaoSc
 import { dadosSolicitacaoManutencaoSchema } from "../schemas/dadosSolicitacaoManutencaoSchema";
 import { informacoesAdicionaisSchema } from "../schemas/informacoesAdicionaisSchema";
 import { servicosManutencaoSchema } from "../schemas/servicosManutencaoSchema";
-import { solicitacaoManutencaoSchema } from "../schemas/solicitacaoManutencaoSchema";
+import {
+  solicitacaoDreSchema,
+  solicitacaoManutencaoSchema,
+} from "../schemas/solicitacaoManutencaoSchema";
 
 function criarArquivo(nome: string, tamanho = 1, tipo = "image/jpeg"): File {
   return new File([new Uint8Array(tamanho)], nome, { type: tipo });
@@ -142,6 +145,47 @@ describe("schemas de solicitação", () => {
     const resultado = solicitacaoManutencaoSchema.safeParse(
       criarSolicitacaoComQuantidadeDeImagens(6),
     );
+
+    expect(resultado.success).toBe(false);
+
+    if (!resultado.success) {
+      expect(resultado.error.issues).toContainEqual(
+        expect.objectContaining({
+          message: MENSAGEM_LIMITE_TOTAL_ARQUIVOS,
+          path: ["servicos"],
+        }),
+      );
+    }
+  });
+});
+
+describe("solicitacaoDreSchema", () => {
+  it("aceita solicitação com diretoria regional válida", () => {
+    const resultado = solicitacaoDreSchema.safeParse({
+      tipo_atendimento: "comum",
+      diretoria_regional: "diretoria-1",
+      servicos: [servico()],
+    });
+
+    expect(resultado.success).toBe(true);
+  });
+
+  it("rejeita diretoria regional vazia", () => {
+    const resultado = solicitacaoDreSchema.safeParse({
+      tipo_atendimento: "comum",
+      diretoria_regional: " ",
+      servicos: [servico()],
+    });
+
+    expect(resultado.success).toBe(false);
+  });
+
+  it("rejeita solicitação DRE que ultrapassa 10 MB", () => {
+    const resultado = solicitacaoDreSchema.safeParse({
+      tipo_atendimento: "comum",
+      diretoria_regional: "diretoria-1",
+      servicos: criarSolicitacaoComQuantidadeDeImagens(6).servicos,
+    });
 
     expect(resultado.success).toBe(false);
 

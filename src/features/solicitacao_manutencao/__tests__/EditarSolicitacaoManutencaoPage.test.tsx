@@ -354,3 +354,30 @@ it("permite visualizar imagem nova e remover pela galeria sem aceitar PDF", asyn
     vi.unstubAllGlobals();
   }
 });
+
+it("deve exibir erro quando os arquivos adicionados ultrapassarem o limite total", async () => {
+  preparar("nao_enviado_dre");
+
+  await screen.findByText("Escola da solicitação");
+
+  const user = userEvent.setup();
+
+  await user.click(screen.getByRole("button", { name: "Editar serviço de Sala" }));
+
+  const modal = within(screen.getByRole("dialog"));
+  const input = modal.getByLabelText("Fotos do local do reparo");
+
+  const arquivos = Array.from(
+    { length: 6 },
+    (_, index) =>
+      new File([new Uint8Array(2 * 1024 * 1024)], `foto-${index}.jpg`, { type: "image/jpeg" }),
+  );
+
+  fireEvent.change(input, {
+    target: { files: arquivos },
+  });
+
+  expect(await screen.findByText(/10 MB/i)).toBeInTheDocument();
+
+  expect(screen.getByRole("button", { name: "Salvar alterações" })).toBeDisabled();
+});

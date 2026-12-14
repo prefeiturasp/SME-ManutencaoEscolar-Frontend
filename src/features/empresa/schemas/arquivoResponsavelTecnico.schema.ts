@@ -31,8 +31,8 @@ export const documentoResponsavelTecnicoSchema = z
       });
     }
 
-    const extensao = arquivo.name.split(".").pop()?.toLowerCase();
-    const mimeEsperado = extensao ? MIME_POR_EXTENSAO[extensao] : undefined;
+    const extensao = arquivo.name.split(".").pop()?.toLowerCase() ?? "";
+    const mimeEsperado = MIME_POR_EXTENSAO[extensao];
 
     if (!mimeEsperado) {
       contexto.addIssue({
@@ -45,10 +45,7 @@ export const documentoResponsavelTecnicoSchema = z
     if (arquivo.type !== mimeEsperado) {
       contexto.addIssue({
         code: "custom",
-        message:
-          extensao === "pdf"
-            ? "O arquivo PDF deve possuir o tipo application/pdf."
-            : "O tipo do arquivo não corresponde à extensão informada.",
+        message: "O arquivo PDF deve possuir o tipo application/pdf.",
       });
     }
   });
