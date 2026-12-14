@@ -1,6 +1,32 @@
 import { render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { criarColunasSolicitacaoManutencao } from "../components/list/ColunasSolicitacaoManutencao";
+
+it("habilita o envio da DRE apenas para solicitações não enviadas à GME/SME", async () => {
+  const onEnviar = vi.fn();
+  const colunas = criarColunasSolicitacaoManutencao({
+    fases: [],
+    situacoes: [],
+    tipos: [],
+    ehGestorDre: true,
+    onEnviar,
+  });
+  const solicitacao = {
+    uuid: "sol1",
+    codigo: "0001",
+    situacao: "nao_enviado_gme_sme",
+    fase: "solicitacao",
+    tipo_atendimento: "comum" as const,
+    data_envio: null,
+  };
+  const acoes = colunas.find((coluna) => coluna.id === "acoes")!;
+  const { rerender } = render(<>{acoes.renderizar!(solicitacao)}</>);
+  await userEvent.click(screen.getByRole("button", { name: "Enviar para GME/SME 0001" }));
+  expect(onEnviar).toHaveBeenCalledWith(solicitacao);
+  rerender(<>{acoes.renderizar!({ ...solicitacao, situacao: "aguardando_analise_gme_sme" })}</>);
+  expect(screen.getByRole("button", { name: "Enviar para GME/SME 0001" })).toBeDisabled();
+});
 
 it.each([
   [true, "aguardando_analise_dre", "ue", true],

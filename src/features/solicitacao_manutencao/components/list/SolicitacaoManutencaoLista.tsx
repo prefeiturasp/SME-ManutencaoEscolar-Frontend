@@ -22,6 +22,7 @@ import { useState } from "react";
 import { criarColunasSolicitacaoManutencao } from "./ColunasSolicitacaoManutencao";
 import { SolicitacaoManutencaoFiltros } from "./SolicitacaoManutencaoFiltros";
 import { EnviarSolicitacaoDreModal } from "./EnviarSolicitacaoDreModal";
+import { EnviarSolicitacaoGmeSmeListaModal } from "./EnviarSolicitacaoGmeSmeListaModal";
 import { SelecionarSolicitanteModal } from "./SelecionarSolicitanteModal";
 
 const FILTROS_INICIAIS: SolicitacaoManutencaoFiltrosValues = {
@@ -74,7 +75,7 @@ export function SolicitacaoManutencaoLista() {
     tipos: tipos.data ?? [],
     ehGestorDre,
     ehGestorSme,
-    onEnviar: ehUe ? setSolicitacaoParaEnviar : undefined,
+    onEnviar: ehUe || ehGestorDre ? setSolicitacaoParaEnviar : undefined,
   });
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS);
   const [aplicados, setAplicados] = useState(FILTROS_INICIAIS);
@@ -259,6 +260,13 @@ export function SolicitacaoManutencaoLista() {
       )}
       {ehUe && solicitacaoParaEnviar && (
         <EnviarSolicitacaoDreModal
+          key={solicitacaoParaEnviar.uuid}
+          uuid={solicitacaoParaEnviar.uuid}
+          onFechar={() => setSolicitacaoParaEnviar(null)}
+        />
+      )}
+      {ehGestorDre && solicitacaoParaEnviar && (
+        <EnviarSolicitacaoGmeSmeListaModal
           key={solicitacaoParaEnviar.uuid}
           uuid={solicitacaoParaEnviar.uuid}
           onFechar={() => setSolicitacaoParaEnviar(null)}
