@@ -27,6 +27,7 @@ import { InformacoesAdicionais } from "../compartilhados/InformacoesAdicionais";
 import { ServicosManutencao } from "../compartilhados/ServicosManutencao";
 import { ConfirmarSolicitacaoManutencaoModal } from "../ue/ConfirmarSolicitacaoManutencaoModal";
 import { DadosUnidadeEducacional } from "../ue/DadosUnidadeEducacional";
+import { ExcluirSolicitacaoDreModal } from "./ExcluirSolicitacaoDreModal";
 import { InformacoesDre } from "./InformacoesDre";
 
 export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
@@ -192,6 +193,9 @@ function FormularioEdicaoDre({
           <Button asChild variant="outline">
             <Link href="/solicitacao_manutencao">Voltar</Link>
           </Button>
+          {solicitacao.situacao === "nao_enviado_gme_sme" && (
+            <ExcluirSolicitacaoDreModal uuid={solicitacao.uuid} />
+          )}
           <Button
             type="button"
             disabled={!valido || !alterado}

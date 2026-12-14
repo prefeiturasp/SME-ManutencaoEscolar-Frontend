@@ -12,6 +12,7 @@ type ExcluirEntidadeModalProps = Readonly<{
   titulo: string;
   descricao?: string;
   textoBotao: string;
+  textoBotaoConfirmar?: string;
   mensagemSucesso: string;
   mensagemErro: string;
   rotaRetorno: string;
@@ -36,6 +37,7 @@ export function ExcluirEntidadeModal({
   titulo,
   descricao = "A ação não poderá ser desfeita. Tem certeza que deseja continuar?",
   textoBotao,
+  textoBotaoConfirmar = textoBotao,
   mensagemSucesso,
   mensagemErro,
   rotaRetorno,
@@ -94,7 +96,7 @@ export function ExcluirEntidadeModal({
         loading={loading}
         title={titulo}
         description={descricao}
-        confirmLabel={textoBotao}
+        confirmLabel={textoBotaoConfirmar}
         onConfirm={confirmarExclusao}
         onOpenChange={setModalAberto}
       />
