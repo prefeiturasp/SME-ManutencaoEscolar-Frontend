@@ -9,6 +9,7 @@ vi.mock("next/headers", () => ({ cookies }));
 vi.mock("@/actions/arquivos/otimizar-imagem", () => ({ otimizarImagem }));
 
 import { POST } from "@/app/otimizacao/arquivos/otimizar-imagem/route";
+import { TAMANHO_MAXIMO_ARQUIVO } from "@/constants/constants";
 
 function criarRequisicao(arquivo?: File): Request {
   const formulario = new FormData();
@@ -96,7 +97,7 @@ describe("POST /otimizacao/arquivos/otimizar-imagem", () => {
   });
 
   it("retorna 413 quando o arquivo ultrapassa 2 MB", async () => {
-    const arquivo = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "foto.jpg", {
+    const arquivo = new File([new Uint8Array(TAMANHO_MAXIMO_ARQUIVO + 1)], "foto.jpg", {
       type: "image/jpeg",
     });
 

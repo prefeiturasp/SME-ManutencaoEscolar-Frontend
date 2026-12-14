@@ -114,4 +114,12 @@ describe("arquivoResponsavelTecnico.schema", () => {
   it("mantém a mensagem de limite definida", () => {
     expect(MENSAGEM_LIMITE_TOTAL_ANEXOS).toContain("10 MB");
   });
+
+  it("deve utilizar o schema de documento para arquivos PDF", () => {
+    const arquivo = new File(["pdf"], "documento.pdf", {
+      type: "application/pdf",
+    });
+
+    expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBeUndefined();
+  });
 });

@@ -475,6 +475,18 @@ describe("responsavelTecnicoSchema", () => {
         );
       }
     });
+    it("deve validar anexo com extensão de imagem", () => {
+      const arquivo = new File(["imagem"], "documento.png", {
+        type: "image/png",
+      });
+
+      const result = responsavelTecnicoSchema.safeParse({
+        ...validData,
+        anexos: [arquivo],
+      });
+
+      expect(result.success).toBe(true);
+    });
   });
 
   describe("RESPONSAVEL_TECNICO_VAZIO", () => {

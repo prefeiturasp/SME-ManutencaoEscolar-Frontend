@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { TAMANHO_MAXIMO_IMAGEM } from "@/constants/imagens";
 import { empresaSchema, type EmpresaSchema } from "@/features/empresa/schemas/empresa.schema";
+import { TAMANHO_MAXIMO_ARQUIVO } from "@/constants/constants";
 
 describe("empresaSchema", () => {
   const validData = {
@@ -675,7 +676,6 @@ describe("empresaSchema", () => {
       }
     });
     it("deve rejeitar empresa quando a soma dos anexos dos responsáveis técnicos ultrapassar 10 MB", () => {
-      const tamanhoAnexo = 2 * 1024 * 1024;
       const responsaveis = Array.from({ length: 6 }, (_, index) => ({
         tipo: index === 0 ? "preposto" : `tipo-${index}`,
         nome: `Responsável ${index}`,
@@ -684,7 +684,7 @@ describe("empresaSchema", () => {
         anexos: [
           {
             nome: `documento-${index}.pdf`,
-            tamanho_bytes: tamanhoAnexo,
+            tamanho_bytes: TAMANHO_MAXIMO_ARQUIVO,
           },
         ],
       }));

@@ -201,7 +201,7 @@ export function DocumentoFuncaoField({
                       field.onBlur();
                       setErroOtimizacao(
                         error_ instanceof Error
-                          ? `${error_.message} O arquivo original foi mantido.`
+                          ? `${error_.message}. O arquivo original foi mantido.`
                           : "Não foi possível otimizar a imagem. O arquivo original foi mantido.",
                       );
                     })
