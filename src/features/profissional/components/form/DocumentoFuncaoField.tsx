@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Download, Paperclip, Trash2, Upload } from "lucide-react";
@@ -14,9 +13,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { ProfissionalSchema } from "@/features/profissional/schemas/profissional.schema";
 import { imagemSchema } from "@/schemas/imagem.schema";
 import { otimizarImagemNoServidor } from "@/services/arquivos/otimizar-imagem";
-import type { ProfissionalSchema } from "@/features/profissional/schemas/profissional.schema";
 import { baixarArquivo } from "@/utils/arquivo";
 
 interface DocumentoFuncaoFieldProps {
@@ -37,8 +36,7 @@ export function DocumentoFuncaoField({
   const { clearErrors, control, getFieldState, setError, setValue, trigger } =
     useFormContext<ProfissionalSchema>();
 
-  const nomeCampo =
-    `funcoes.${indiceFuncao}.documentos.${indiceDocumento}.arquivo` as const;
+  const nomeCampo = `funcoes.${indiceFuncao}.documentos.${indiceDocumento}.arquivo` as const;
 
   const nomeCampoErro = `${nomeCampo}.0` as FieldPath<ProfissionalSchema>;
 
@@ -58,9 +56,7 @@ export function DocumentoFuncaoField({
         {label}
       </Label>
 
-      <p className="text-sm text-gray">
-        Selecione o arquivo obrigatório deste cargo.
-      </p>
+      <p className="text-sm text-gray">Selecione o arquivo obrigatório deste cargo.</p>
 
       <Controller
         control={control}
@@ -69,16 +65,11 @@ export function DocumentoFuncaoField({
           const arquivos = field.value ?? [];
           const arquivoSelecionado = arquivos[0];
 
-          const nomeAtual =
-            documentoAtual?.nome_original ?? "Documento atual";
+          const nomeAtual = documentoAtual?.nome_original ?? "Documento atual";
 
-          const urlAtual = documentoAtual?.uuid
-            ? documentoAtual.arquivo_url
-            : undefined;
+          const urlAtual = documentoAtual?.uuid ? documentoAtual.arquivo_url : undefined;
 
-          const nomeExibido =
-            arquivoSelecionado?.name ??
-            (urlAtual ? nomeAtual : undefined);
+          const nomeExibido = arquivoSelecionado?.name ?? (urlAtual ? nomeAtual : undefined);
 
           const erroArquivo =
             getFieldState(nomeCampoErro, formStateArquivo).error?.message ??
@@ -92,10 +83,7 @@ export function DocumentoFuncaoField({
                     <Paperclip className="size-4" />
                   </span>
 
-                  <span
-                    className="min-w-0 flex-1 truncate"
-                    title={nomeExibido}
-                  >
+                  <span className="min-w-0 flex-1 truncate" title={nomeExibido}>
                     {nomeExibido}
                   </span>
 
@@ -157,15 +145,10 @@ export function DocumentoFuncaoField({
               ) : (
                 <div className="flex items-center gap-2 px-1 py-2 text-sm text-muted-foreground">
                   <span className="flex size-8 shrink-0 items-center justify-center rounded bg-blocked">
-                    <Paperclip
-                      className="size-4 text-blocked-foreground"
-                      aria-hidden="true"
-                    />
+                    <Paperclip className="size-4 text-blocked-foreground" aria-hidden="true" />
                   </span>
 
-                  <span className="text-[#BFBFC2]">
-                    Selecione um arquivo
-                  </span>
+                  <span className="text-[#BFBFC2]">Selecione um arquivo</span>
                 </div>
               )}
 
@@ -230,11 +213,7 @@ export function DocumentoFuncaoField({
                 }}
               />
 
-              {otimizando && (
-                <p className="text-xs text-muted-foreground" role="status">
-                  Otimizando imagem...
-                </p>
-              )}
+              {otimizando && <p className="text-xs text-muted-foreground">Otimizando imagem...</p>}
 
               <Button
                 type="button"
