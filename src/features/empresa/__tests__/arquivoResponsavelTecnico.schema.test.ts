@@ -122,4 +122,61 @@ describe("arquivoResponsavelTecnico.schema", () => {
 
     expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBeUndefined();
   });
+
+  it("deve validar imagem utilizando imagemSchema", () => {
+    const arquivo = new File([new Uint8Array([137, 80, 78, 71])], "foto.png", {
+      type: "image/png",
+    });
+
+    expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBeUndefined();
+  });
+
+  it("deve validar PDF utilizando documentoResponsavelTecnicoSchema", () => {
+    const arquivo = new File(["conteudo PDF"], "documento.pdf", { type: "application/pdf" });
+
+    expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBeUndefined();
+  });
+
+  it("deve retornar erro quando imagem possuir formato inválido", () => {
+    const arquivo = new File(["conteudo"], "foto.png", { type: "application/pdf" });
+
+    expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBeDefined();
+  });
+
+  // --- Novos testes para cobrir as linhas demarcadas ---
+
+  it("extrai extensão em maiúsculas e valida PDF (linha 34)", () => {
+    const arquivo = new File(["pdf"], "DOCUMENTO.PDF", {
+      type: "application/pdf",
+    });
+
+    expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBeUndefined();
+  });
+
+  it("trata arquivo sem extensão como não-PDF e usa documentoResponsavelTecnicoSchema (linhas 34 e 59-61)", () => {
+    const arquivo = new File(["pdf"], "documento", {
+      type: "application/pdf",
+    });
+
+    const erro = obterErroValidacaoAnexoResponsavelTecnico(arquivo);
+
+    expect(erro).toBeDefined();
+    expect(erro).toContain("Formato de arquivo inválido");
+  });
+
+  it("seleciona imagemSchema para extensão de imagem permitida (linhas 59-61)", () => {
+    const arquivo = new File([new Uint8Array([137, 80, 78, 71])], "FOTO.PNG", {
+      type: "image/png",
+    });
+
+    expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBeUndefined();
+  });
+
+  it("seleciona documentoResponsavelTecnicoSchema para extensão PDF (linhas 59-61)", () => {
+    const arquivo = new File(["pdf"], "documento.PDF", {
+      type: "application/pdf",
+    });
+
+    expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBeUndefined();
+  });
 });
