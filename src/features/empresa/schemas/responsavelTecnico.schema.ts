@@ -7,6 +7,7 @@ import {
 import { imagemSchema } from "@/schemas/imagem.schema";
 import { unmaskTelefone } from "@/utils/formatadores";
 
+import { EXTENSOES_IMAGEM_PERMITIDAS } from "@/constants/imagens";
 import { anexoSchema } from "./anexo.schema";
 import { documentoResponsavelTecnicoSchema } from "./arquivoResponsavelTecnico.schema";
 
@@ -18,8 +19,7 @@ const anexosResponsavelTecnicoSchema = z
       if (!(anexo instanceof File)) return;
 
       const extensao = anexo.name.split(".").pop()?.toLowerCase();
-      const extensoesImagem = ["jpg", "jpeg", "png", "webp", "gif"];
-      const ehExtensaoImagem = extensoesImagem.includes(extensao ?? "");
+      const ehExtensaoImagem = EXTENSOES_IMAGEM_PERMITIDAS.includes(extensao ?? "");
       const schemaArquivo = ehExtensaoImagem ? imagemSchema : documentoResponsavelTecnicoSchema;
       const resultado = schemaArquivo.safeParse(anexo);
 

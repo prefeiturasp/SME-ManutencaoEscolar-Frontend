@@ -393,7 +393,7 @@ describe("responsavelTecnicoSchema", () => {
         expect(result.error.issues).toContainEqual(
           expect.objectContaining({
             path: ["anexos"],
-            message: "A imagem deve ser um arquivo PNG, JPG, JPEG ou WEBP.",
+            message: "Formato de arquivo inválido! Formato permitido: PDF.",
           }),
         );
       }

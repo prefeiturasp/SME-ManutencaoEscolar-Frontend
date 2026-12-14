@@ -1,8 +1,7 @@
-
 "use client";
 
 import { Download, Paperclip, Trash2, Upload } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   Controller,
   useFormContext,
@@ -15,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ProfissionalSchema } from "@/features/profissional/schemas/profissional.schema";
+import { imagemSchema } from "@/schemas/imagem.schema";
+import { otimizarImagemNoServidor } from "@/services/arquivos/otimizar-imagem";
 import { baixarArquivo } from "@/utils/arquivo";
 
 interface DocumentoFuncaoFieldProps {
@@ -29,12 +30,13 @@ export function DocumentoFuncaoField({
   label,
 }: DocumentoFuncaoFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [otimizando, setOtimizando] = useState(false);
+  const [erroOtimizacao, setErroOtimizacao] = useState("");
 
-  const { clearErrors, control, getFieldState, setValue, trigger } =
+  const { clearErrors, control, getFieldState, setError, setValue, trigger } =
     useFormContext<ProfissionalSchema>();
 
-  const nomeCampo =
-    `funcoes.${indiceFuncao}.documentos.${indiceDocumento}.arquivo` as const;
+  const nomeCampo = `funcoes.${indiceFuncao}.documentos.${indiceDocumento}.arquivo` as const;
 
   const nomeCampoErro = `${nomeCampo}.0` as FieldPath<ProfissionalSchema>;
 
@@ -54,9 +56,7 @@ export function DocumentoFuncaoField({
         {label}
       </Label>
 
-      <p className="text-sm text-gray">
-        Selecione o arquivo obrigatório deste cargo.
-      </p>
+      <p className="text-sm text-gray">Selecione o arquivo obrigatório deste cargo.</p>
 
       <Controller
         control={control}
@@ -65,16 +65,11 @@ export function DocumentoFuncaoField({
           const arquivos = field.value ?? [];
           const arquivoSelecionado = arquivos[0];
 
-          const nomeAtual =
-            documentoAtual?.nome_original ?? "Documento atual";
+          const nomeAtual = documentoAtual?.nome_original ?? "Documento atual";
 
-          const urlAtual = documentoAtual?.uuid
-            ? documentoAtual.arquivo_url
-            : undefined;
+          const urlAtual = documentoAtual?.uuid ? documentoAtual.arquivo_url : undefined;
 
-          const nomeExibido =
-            arquivoSelecionado?.name ??
-            (urlAtual ? nomeAtual : undefined);
+          const nomeExibido = arquivoSelecionado?.name ?? (urlAtual ? nomeAtual : undefined);
 
           const erroArquivo =
             getFieldState(nomeCampoErro, formStateArquivo).error?.message ??
@@ -88,10 +83,7 @@ export function DocumentoFuncaoField({
                     <Paperclip className="size-4" />
                   </span>
 
-                  <span
-                    className="min-w-0 flex-1 truncate"
-                    title={nomeExibido}
-                  >
+                  <span className="min-w-0 flex-1 truncate" title={nomeExibido}>
                     {nomeExibido}
                   </span>
 
@@ -123,6 +115,7 @@ export function DocumentoFuncaoField({
                     <TooltipTrigger asChild>
                       <button
                         type="button"
+                        disabled={otimizando}
                         className="flex size-7 shrink-0 items-center justify-center rounded text-trash-color hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destructive"
                         aria-label={`Remover arquivo ${nomeExibido}`}
                         onClick={() => {
@@ -152,19 +145,20 @@ export function DocumentoFuncaoField({
               ) : (
                 <div className="flex items-center gap-2 px-1 py-2 text-sm text-muted-foreground">
                   <span className="flex size-8 shrink-0 items-center justify-center rounded bg-blocked">
-                    <Paperclip
-                      className="size-4 text-blocked-foreground"
-                      aria-hidden="true"
-                    />
+                    <Paperclip className="size-4 text-blocked-foreground" aria-hidden="true" />
                   </span>
 
-                  <span className="text-[#BFBFC2]">
-                    Selecione um arquivo
-                  </span>
+                  <span className="text-[#BFBFC2]">Selecione um arquivo</span>
                 </div>
               )}
 
-              {erroArquivo && (fieldState.isTouched || arquivoSelecionado) && (
+              {erroOtimizacao && (
+                <p className="text-sm text-destructive" role="alert">
+                  {erroOtimizacao}
+                </p>
+              )}
+
+              {erroArquivo && !otimizando && (fieldState.isTouched || arquivoSelecionado) && (
                 <p className="text-sm text-destructive" role="alert">
                   {erroArquivo}
                 </p>
@@ -172,6 +166,7 @@ export function DocumentoFuncaoField({
 
               <input
                 ref={inputRef}
+                disabled={otimizando}
                 id={nomeCampo}
                 type="file"
                 className="hidden"
@@ -180,17 +175,49 @@ export function DocumentoFuncaoField({
 
                   if (!arquivo) return;
 
-                  field.onChange([arquivo]);
-                  field.onBlur();
-
                   event.target.value = "";
+                  setErroOtimizacao("");
 
-                  void trigger(nomeCampo);
+                  const resultadoValidacao = imagemSchema.safeParse(arquivo);
+                  if (!resultadoValidacao.success) {
+                    field.onChange([arquivo]);
+                    field.onBlur();
+                    void trigger(nomeCampo);
+                    return;
+                  }
+
+                  setOtimizando(true);
+                  setError(nomeCampo, {
+                    type: "manual",
+                    message: "Aguarde a otimização da imagem.",
+                  });
+                  void otimizarImagemNoServidor(arquivo)
+                    .then((arquivoOtimizado) => {
+                      field.onChange([arquivoOtimizado]);
+                      field.onBlur();
+                    })
+                    .catch((error_: unknown) => {
+                      field.onChange([arquivo]);
+                      field.onBlur();
+                      setErroOtimizacao(
+                        error_ instanceof Error
+                          ? `${error_.message} O arquivo original foi mantido.`
+                          : "Não foi possível otimizar a imagem. O arquivo original foi mantido.",
+                      );
+                    })
+                    .finally(() => {
+                      setOtimizando(false);
+                      clearErrors(nomeCampo);
+                      void trigger(nomeCampo);
+                    });
                 }}
               />
 
+              {otimizando && <p className="text-xs text-muted-foreground">Otimizando imagem...</p>}
+
               <Button
                 type="button"
+                disabled={otimizando}
                 variant="outline"
                 onClick={() => inputRef.current?.click()}
                 className="mt-auto max-w-full rounded-md"

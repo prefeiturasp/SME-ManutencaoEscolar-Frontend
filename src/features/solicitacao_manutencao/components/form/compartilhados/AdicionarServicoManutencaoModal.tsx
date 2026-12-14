@@ -303,16 +303,14 @@ export function AdicionarServicoManutencaoModal({
                   PNG, JPG, JPEG e WEBP
                 </p>
                 {erroArquivo && (
-                  <p role="alert" className="text-sm text-destructive">
+                  <p role="alert" className="text-xs text-destructive">
                     {erroArquivo}
                   </p>
                 )}
                 {tocados.arquivos && !erroArquivo && erros.arquivos && (
                   <FormError message={erros.arquivos[0]} />
                 )}
-                {excedeLimiteTotal && (
-                  <FormError message={MENSAGEM_LIMITE_TOTAL_ARQUIVOS} />
-                )}
+                {excedeLimiteTotal && <FormError message={MENSAGEM_LIMITE_TOTAL_ARQUIVOS} />}
               </div>
               <ListaArquivosServico
                 arquivos={arquivos}

@@ -1,10 +1,22 @@
 import { useEffect } from "react";
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { FieldPath, FormProvider, useForm, UseFormReturn } from "react-hook-form";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FormFileField } from "@/components/form/FormFileField";
+
+const { otimizarImagemNoServidor } = vi.hoisted(() => ({
+  otimizarImagemNoServidor: vi.fn(async (arquivo: File) =>
+    arquivo.type === "application/pdf"
+      ? arquivo
+      : new File(["webp"], arquivo.name.replace(/\.(jpe?g|png)$/i, ".webp"), {
+          type: "image/webp",
+        }),
+  ),
+}));
+
+vi.mock("@/services/arquivos/otimizar-imagem", () => ({ otimizarImagemNoServidor }));
 
 interface TestForm {
   arquivos: File[];
@@ -27,6 +39,7 @@ function Wrapper({
   description,
   limparAposSelecao,
   helperText,
+  otimizarImagens,
 }: {
   readonly name?: FieldPath<TestForm>;
   readonly label?: string;
@@ -40,6 +53,7 @@ function Wrapper({
   readonly description?: string;
   readonly limparAposSelecao?: boolean;
   readonly helperText?: string;
+  readonly otimizarImagens?: boolean;
 }) {
   const methods = useForm<TestForm>({
     defaultValues: valorInicial === undefined ? {} : { arquivos: valorInicial },
@@ -69,6 +83,7 @@ function Wrapper({
         description={description}
         limparAposSelecao={limparAposSelecao}
         helperText={helperText}
+        otimizarImagens={otimizarImagens}
       />
     </FormProvider>
   );
@@ -81,6 +96,7 @@ function getHiddenFileInput(container: HTMLElement) {
 describe("FormFileField", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.clearAllMocks();
   });
 
   it("deve renderizar label, placeholder e botão de escolher arquivo", () => {
@@ -288,6 +304,54 @@ describe("FormFileField", () => {
 
     expect(methodsRef?.getValues("arquivos")).toEqual([primeiro, segundo]);
     expect(screen.getByPlaceholderText("Nenhum arquivo selecionado")).toHaveValue("");
+  });
+
+  it("otimiza imagens e mantém PDFs sem conversão no upload do responsável técnico", async () => {
+    let methodsRef: UseFormReturn<TestForm> | undefined;
+    const { container } = render(
+      <Wrapper
+        limparAposSelecao
+        otimizarImagens
+        onMethodsReady={(methods) => {
+          methodsRef = methods;
+        }}
+      />,
+    );
+    const imagem = new File(["png"], "foto.png", { type: "image/png" });
+    const pdf = criarArquivo("laudo.pdf");
+
+    fireEvent.change(getHiddenFileInput(container), { target: { files: [imagem, pdf] } });
+
+    await waitFor(() => {
+      expect(methodsRef?.getValues("arquivos").map((arquivo) => arquivo.name)).toEqual([
+        "foto.webp",
+        "laudo.pdf",
+      ]);
+    });
+    expect(otimizarImagemNoServidor).toHaveBeenCalledTimes(2);
+    expect(otimizarImagemNoServidor).toHaveBeenCalledWith(imagem);
+    expect(otimizarImagemNoServidor).toHaveBeenCalledWith(pdf);
+  });
+
+  it("mantém os arquivos originais e exibe erro quando a otimização falha", async () => {
+    vi.mocked(otimizarImagemNoServidor).mockRejectedValueOnce(new Error("Falha na conversão"));
+    let methodsRef: UseFormReturn<TestForm> | undefined;
+    const { container } = render(
+      <Wrapper
+        otimizarImagens
+        onMethodsReady={(methods) => {
+          methodsRef = methods;
+        }}
+      />,
+    );
+    const imagem = new File(["png"], "foto.png", { type: "image/png" });
+
+    fireEvent.change(getHiddenFileInput(container), { target: { files: [imagem] } });
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Falha na conversão");
+    });
+    expect(methodsRef?.getValues("arquivos")).toEqual([imagem]);
   });
 
   it("mostra a ajuda somente quando não há erro", () => {

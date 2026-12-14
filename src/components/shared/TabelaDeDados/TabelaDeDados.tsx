@@ -17,7 +17,7 @@ export function TabelaDeDados<T>({
       className="w-full min-w-0 overflow-x-auto rounded-lg border border-b-0 border-gray-light"
       aria-busy={atualizando}
     >
-      <table className="w-full min-w-max border-collapse text-sm text-gray">
+      <table className="w-full border-collapse text-sm text-gray">
         <thead className="border-b bg-white-smoke">
           <tr>
             {colunas.map((coluna) => (
