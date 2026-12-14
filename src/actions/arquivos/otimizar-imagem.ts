@@ -1,4 +1,4 @@
-import { EXTENSOES_IMAGEM } from "@/constants/imagens";
+import { FORMATOS_IMAGEM_OTIMIZAVEIS  } from "@/constants/imagens";
 import "server-only";
 
 import sharp from "sharp";
@@ -33,7 +33,7 @@ export async function otimizarImagem(arquivo: File): Promise<Buffer> {
   });
 
   const metadados = await imagem.metadata();
-  if (!metadados.format || !EXTENSOES_IMAGEM.includes(metadados.format)) {
+  if (!metadados.format || !FORMATOS_IMAGEM_OTIMIZAVEIS.includes(metadados.format)) {
     throw new Error("O conteúdo do arquivo não corresponde a uma imagem JPG, JPEG ou PNG válida.");
   }
 

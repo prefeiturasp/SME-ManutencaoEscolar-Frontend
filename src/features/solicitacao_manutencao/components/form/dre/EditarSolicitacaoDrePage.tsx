@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { FormError } from "@/components/form/FormError";
+
 import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { useEditarSolicitacaoDre } from "@/features/solicitacao_manutencao/hooks/useEditarSolicitacaoDre";
@@ -45,6 +47,23 @@ export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
   return <FormularioEdicaoDre key={uuid} solicitacao={data} />;
 }
 
+function incluirResponsavelSalvo(
+  opcoes: { value: string; label: string }[],
+  responsavel: string,
+  responsavelSalvo: { uuid: string; nome: string } | null | undefined,
+): void {
+  const responsavelJaExiste = opcoes.some((item) => item.value === responsavel);
+
+  const deveIncluir = responsavel === responsavelSalvo?.uuid && !responsavelJaExiste;
+
+  if (deveIncluir && responsavelSalvo) {
+    opcoes.push({
+      value: responsavelSalvo.uuid,
+      label: responsavelSalvo.nome,
+    });
+  }
+}
+
 function FormularioEdicaoDre({
   solicitacao,
 }: Readonly<{ solicitacao: SolicitacaoManutencaoDetalhe }>) {
@@ -81,13 +100,7 @@ function FormularioEdicaoDre({
     value: item.uuid,
     label: item.nome,
   }));
-  const responsavelSalvo = solicitacao.servidor_responsavel_ue;
-  if (
-    responsavel === responsavelSalvo?.uuid &&
-    !opcoesResponsaveis.some((item) => item.value === responsavel)
-  ) {
-    opcoesResponsaveis.push({ value: responsavelSalvo.uuid, label: responsavelSalvo.nome });
-  }
+  incluirResponsavelSalvo(opcoesResponsaveis, responsavel, solicitacao.servidor_responsavel_ue);
   const [servicos, setServicos] = useState<ServicoManutencao[]>(() =>
     solicitacao.servicos.map((servico, indice) => ({
       id: servico.uuid ?? String(servico.id ?? indice),
@@ -108,6 +121,9 @@ function FormularioEdicaoDre({
     informacoes_adicionais: informacoes,
     servicos,
   });
+  const erroLimiteTotalImagens = validacao.success
+    ? undefined
+    : validacao.error.issues.find((issue) => issue.path[0] === "servicos")?.message;
   const dadosAtuais = { tipo, informacoes, unidade: unidade?.uuid ?? "", responsavel, servicos };
   const [dadosIniciais] = useState(() => JSON.stringify(dadosAtuais));
   const alterado = JSON.stringify(dadosAtuais) !== dadosIniciais;
@@ -233,6 +249,7 @@ function FormularioEdicaoDre({
         exibirGaleria
         exibirVisualizacao
       />
+      {erroLimiteTotalImagens && <FormError message={erroLimiteTotalImagens} />}
       <InformacoesAdicionais valor={informacoes} onChange={setInformacoes} />
       <ConfirmarSolicitacaoManutencaoModal
         aberto={confirmacaoAberta}

@@ -76,7 +76,7 @@ vi.mock("../components/form/compartilhados/ServicosManutencao", () => ({
               servico: "1",
               local_reparo: "Sala",
               descricao: "Reparo",
-              arquivos: [new File(["foto"], "foto.jpg")],
+              arquivos: [new File(["foto"], "foto.jpg", { type: "image/jpeg" })],
             },
           ])
         }
@@ -93,7 +93,7 @@ vi.mock("../components/form/compartilhados/ServicosManutencao", () => ({
               servico_especifico: "Serralheria",
               local_reparo: "Sala",
               descricao: "Reparo",
-              arquivos: [new File(["foto"], "foto.jpg")],
+              arquivos: [new File(["foto"], "foto.jpg", { type: "image/jpeg" })],
             },
           ])
         }
@@ -374,9 +374,13 @@ describe("EditarSolicitacaoDrePage", () => {
         servicos: [],
       });
       render(<EditarSolicitacaoDrePage uuid="sol1" />);
-      expect(screen.getByRole("alert")).toHaveTextContent(
-        id === undefined ? "Não foi possível verificar" : "não está vinculada",
-      );
+      expect(
+        screen.getByText(
+          id === undefined
+            ? "Não foi possível verificar o vínculo da unidade com a sua DRE."
+            : "Esta unidade educacional não está vinculada à sua DRE.",
+        ),
+      ).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Enviar para GME/SME" })).toBeDisabled();
     },
   );
@@ -420,7 +424,7 @@ describe("EditarSolicitacaoDrePage", () => {
     fireEvent.change(screen.getByLabelText("CODESC (Código EOL)"), { target: { value: "456" } });
     fireEvent.click(screen.getByRole("button", { name: "Pesquisar" }));
     if (estado === "erro")
-      expect(screen.getByRole("alert")).toHaveTextContent("Digite um código válido");
+      expect(screen.getByText("Digite um código válido.")).toBeInTheDocument();
     else expect(screen.getByRole("button", { name: "Pesquisando..." })).toBeDisabled();
   });
   it("envia sem alterações os dados da UE com serviço e anexo existentes", () => {

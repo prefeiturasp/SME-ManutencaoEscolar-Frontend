@@ -64,7 +64,7 @@ vi.mock("../components/form/compartilhados/ServicosManutencao", () => ({
               servico: "uuid",
               local_reparo: "Sala",
               descricao: "Reparo",
-              arquivos: [new File(["foto"], "foto.png")],
+              arquivos: [new File(["foto"], "foto.png", { type: "image/png" })],
             },
           ])
         }
@@ -81,7 +81,10 @@ vi.mock("../components/form/compartilhados/ServicosManutencao", () => ({
               servico_especifico: "Serralheria",
               local_reparo: "Portão",
               descricao: "Reparar portão",
-              arquivos: [new File(["foto1"], "portao.png"), new File(["foto2"], "detalhe.jpg")],
+              arquivos: [
+                new File(["foto1"], "portao.png", { type: "image/png" }),
+                new File(["foto2"], "detalhe.jpg", { type: "image/jpeg" }),
+              ],
             },
           ])
         }

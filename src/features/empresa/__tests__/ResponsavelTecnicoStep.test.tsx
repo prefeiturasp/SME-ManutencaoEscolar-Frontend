@@ -25,14 +25,10 @@ function AnexosFormState() {
   });
   const nomes =
     responsaveis?.flatMap((responsavel) =>
-      (responsavel?.anexos ?? []).map((anexo) =>
-        anexo instanceof File ? anexo.name : anexo.nome,
-      ),
+      (responsavel?.anexos ?? []).map((anexo) => (anexo instanceof File ? anexo.name : anexo.nome)),
     ) ?? [];
 
-  return (
-    <output data-testid="anexos-form-state" data-value={nomes.join(",")} />
-  );
+  return <output data-testid="anexos-form-state" data-value={nomes.join(",")} />;
 }
 
 function Wrapper({ defaultValues, modoEdicao, ultimoAlterado }: WrapperProps) {
@@ -114,9 +110,7 @@ describe("ResponsavelTecnicoStep", () => {
   it("não deve exibir o botão remover quando há apenas um responsável técnico", () => {
     renderStep();
 
-    expect(
-      screen.queryByRole("button", { name: /remover/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /remover/i })).not.toBeInTheDocument();
   });
 
   it("deve adicionar um novo responsável técnico ao clicar em adicionar", async () => {
@@ -124,9 +118,7 @@ describe("ResponsavelTecnicoStep", () => {
 
     renderStep();
 
-    await user.click(
-      screen.getByRole("button", { name: /adicionar responsável técnico/i }),
-    );
+    await user.click(screen.getByRole("button", { name: /adicionar responsável técnico/i }));
 
     expect(
       screen.getByRole("heading", { name: /dados do responsável técnico 2/i }),
@@ -138,9 +130,7 @@ describe("ResponsavelTecnicoStep", () => {
 
     renderStep();
 
-    await user.click(
-      screen.getByRole("button", { name: /adicionar responsável técnico/i }),
-    );
+    await user.click(screen.getByRole("button", { name: /adicionar responsável técnico/i }));
 
     expect(screen.getAllByRole("button", { name: /remover/i })).toHaveLength(2);
   });
@@ -150,9 +140,7 @@ describe("ResponsavelTecnicoStep", () => {
 
     renderStep();
 
-    await user.click(
-      screen.getByRole("button", { name: /adicionar responsável técnico/i }),
-    );
+    await user.click(screen.getByRole("button", { name: /adicionar responsável técnico/i }));
 
     const [primeiroRemover] = screen.getAllByRole("button", {
       name: /remover/i,
@@ -165,9 +153,7 @@ describe("ResponsavelTecnicoStep", () => {
         name: /dados do responsável técnico 2/i,
       }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /remover/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /remover/i })).not.toBeInTheDocument();
   });
 
   it("deve desabilitar adicionar quando atingir o limite de tipos", async () => {
@@ -175,16 +161,10 @@ describe("ResponsavelTecnicoStep", () => {
 
     renderStep();
 
-    await user.click(
-      screen.getByRole("button", { name: /adicionar responsável técnico/i }),
-    );
-    await user.click(
-      screen.getByRole("button", { name: /adicionar responsável técnico/i }),
-    );
+    await user.click(screen.getByRole("button", { name: /adicionar responsável técnico/i }));
+    await user.click(screen.getByRole("button", { name: /adicionar responsável técnico/i }));
 
-    expect(
-      screen.getByRole("button", { name: /adicionar responsável técnico/i }),
-    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: /adicionar responsável técnico/i })).toBeDisabled();
   });
 
   it("não deve oferecer um tipo já selecionado em outro responsável técnico", async () => {
@@ -201,12 +181,8 @@ describe("ResponsavelTecnicoStep", () => {
 
     await user.click(tiposTrigger[1]);
 
-    expect(
-      screen.queryByRole("option", { name: /^engenheiro civil$/i }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("option", { name: /^preposto$/i }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /^engenheiro civil$/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /^preposto$/i })).toBeInTheDocument();
   });
 
   it("deve preencher o nome do responsável técnico", async () => {
@@ -237,9 +213,7 @@ describe("ResponsavelTecnicoStep", () => {
 
   it("não deve exibir o alerta de anexo obrigatório para preposto", () => {
     renderStep({
-      responsaveis_tecnicos: [
-        { ...RESPONSAVEL_TECNICO_VAZIO, tipo: "preposto" },
-      ],
+      responsaveis_tecnicos: [{ ...RESPONSAVEL_TECNICO_VAZIO, tipo: "preposto" }],
     });
 
     expect(screen.queryByText(/atenção!/i)).not.toBeInTheDocument();
@@ -275,6 +249,15 @@ describe("ResponsavelTecnicoStep", () => {
     ).toBeInTheDocument();
   });
 
+  it("deve informar os formatos aceitos no campo de anexos", () => {
+    renderStep();
+
+    const fileInput = document.querySelector('input[type="file"]');
+
+    expect(fileInput).toHaveAttribute("accept", ".pdf,.png,.jpg,.jpeg,.webp");
+    expect(screen.getByText(/imagens devem ter até 2 MB/i)).toBeInTheDocument();
+  });
+
   it("deve criar um card e limpar o campo ao selecionar um arquivo de anexo", async () => {
     const user = userEvent.setup();
 
@@ -284,15 +267,11 @@ describe("ResponsavelTecnicoStep", () => {
       type: "application/pdf",
     });
 
-    const fileInput = document.querySelector(
-      'input[type="file"]',
-    ) as HTMLInputElement;
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
 
     await user.upload(fileInput, arquivo);
 
-    expect(
-      screen.getByPlaceholderText("Nenhum arquivo selecionado"),
-    ).toHaveValue("");
+    expect(screen.getByPlaceholderText("Nenhum arquivo selecionado")).toHaveValue("");
     expect(screen.getByText("documento.pdf")).toBeInTheDocument();
   });
 
@@ -319,12 +298,8 @@ describe("ResponsavelTecnicoStep", () => {
       ultimoAlterado: ULTIMO_ALTERADO,
     });
 
-    expect(
-      screen.getByText("Inserido por Maria Souza em 01/03/2026 às 07:00"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Alterado por João Lima em 05/03/2026 às 07:00"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Inserido por Maria Souza em 01/03/2026 às 07:00")).toBeInTheDocument();
+    expect(screen.getByText("Alterado por João Lima em 05/03/2026 às 07:00")).toBeInTheDocument();
   });
 
   it("deve exibir 'Não informado' quando o responsável alterado não tiver autores", () => {
@@ -354,9 +329,7 @@ describe("ResponsavelTecnicoStep", () => {
       type: "application/pdf",
     });
 
-    const fileInput = document.querySelector(
-      'input[type="file"]',
-    ) as HTMLInputElement;
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
 
     await user.upload(fileInput, arquivo);
 
@@ -377,9 +350,7 @@ describe("ResponsavelTecnicoStep", () => {
       type: "application/pdf",
     });
 
-    const fileInput = document.querySelector(
-      'input[type="file"]',
-    ) as HTMLInputElement;
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
 
     await user.upload(fileInput, [arquivo1, arquivo2]);
 
@@ -396,25 +367,15 @@ describe("ResponsavelTecnicoStep", () => {
     });
 
     renderStep({
-      responsaveis_tecnicos: [
-        { ...RESPONSAVEL_TECNICO_VAZIO, anexos: [arquivo] },
-      ],
+      responsaveis_tecnicos: [{ ...RESPONSAVEL_TECNICO_VAZIO, anexos: [arquivo] }],
     });
 
-    expect(screen.getByTestId("anexos-form-state")).toHaveAttribute(
-      "data-value",
-      "CREA.pdf",
-    );
+    expect(screen.getByTestId("anexos-form-state")).toHaveAttribute("data-value", "CREA.pdf");
 
-    await user.click(
-      screen.getByRole("button", { name: /remover arquivo crea\.pdf/i }),
-    );
+    await user.click(screen.getByRole("button", { name: /remover arquivo crea\.pdf/i }));
 
     expect(screen.queryByText("CREA.pdf")).not.toBeInTheDocument();
-    expect(screen.getByTestId("anexos-form-state")).toHaveAttribute(
-      "data-value",
-      "",
-    );
+    expect(screen.getByTestId("anexos-form-state")).toHaveAttribute("data-value", "");
   });
 
   it("deve remover um arquivo salvo do formulário", async () => {
@@ -442,10 +403,7 @@ describe("ResponsavelTecnicoStep", () => {
     );
 
     expect(screen.queryByText("CREA backend.pdf")).not.toBeInTheDocument();
-    expect(screen.getByTestId("anexos-form-state")).toHaveAttribute(
-      "data-value",
-      "",
-    );
+    expect(screen.getByTestId("anexos-form-state")).toHaveAttribute("data-value", "");
   });
 
   it("deve exibir os arquivos do backend no respectivo responsável técnico", () => {
@@ -476,9 +434,10 @@ describe("ResponsavelTecnicoStep", () => {
       ],
     });
 
-    expect(
-      screen.getByRole("link", { name: "Baixar arquivo CREA backend.pdf" }),
-    ).toHaveAttribute("href", "https://example.com/crea.pdf");
+    expect(screen.getByRole("link", { name: "Baixar arquivo CREA backend.pdf" })).toHaveAttribute(
+      "href",
+      "https://example.com/crea.pdf",
+    );
     expect(
       screen.getByRole("link", {
         name: "Baixar arquivo Documento preposto.pdf",

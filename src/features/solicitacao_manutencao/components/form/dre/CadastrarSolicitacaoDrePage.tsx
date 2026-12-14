@@ -1,8 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 import { useCriarSolicitacaoDre } from "@/features/solicitacao_manutencao/hooks/useCriarSolicitacaoDre";
-import { solicitacaoManutencaoSchema } from "@/features/solicitacao_manutencao/schemas/solicitacaoManutencaoSchema";
+import { solicitacaoDreSchema } from "@/features/solicitacao_manutencao/schemas/solicitacaoManutencaoSchema";
 import { useSolicitacaoManutencaoEnviadaStore } from "@/features/solicitacao_manutencao/stores/useSolicitacaoManutencaoEnviadaStore";
 import type { ServicoManutencao } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 import { useFeedbackEntidade } from "@/hooks/useFeedbackEntidade";
@@ -15,12 +16,6 @@ import { InformacoesAdicionais } from "../compartilhados/InformacoesAdicionais";
 import { ServicosManutencao } from "../compartilhados/ServicosManutencao";
 import { ConfirmarSolicitacaoManutencaoModal } from "../ue/ConfirmarSolicitacaoManutencaoModal";
 import { InformacoesDre } from "./InformacoesDre";
-
-const solicitacaoDreSchema = solicitacaoManutencaoSchema
-  .omit({ unidade_educacional: true })
-  .extend({
-    diretoria_regional: solicitacaoManutencaoSchema.shape.unidade_educacional,
-  });
 
 export function CadastrarSolicitacaoDrePage() {
   const [tipoAtendimento, setTipoAtendimento] = useState("");
@@ -60,7 +55,12 @@ export function CadastrarSolicitacaoDrePage() {
       servicos,
     });
     if (!resultado.success) {
-      setErro("Confira os dados da solicitação e os serviços informados.");
+      const erroLimiteImagens = resultado.error.issues.find(
+        (issue) => issue.message === MENSAGEM_LIMITE_TOTAL_ARQUIVOS,
+      )?.message;
+
+      setErro(erroLimiteImagens ?? "Confira os dados da solicitação e os serviços informados.");
+
       return;
     }
     enviarParaAprovacaoRef.current = enviar;
@@ -126,7 +126,11 @@ export function CadastrarSolicitacaoDrePage() {
         </output>
       )}
       <InformacoesDre />
-      <DadosSolicitacaoManutencao exibirServidorResponsavel={false} valor={tipoAtendimento} onChange={setTipoAtendimento} />
+      <DadosSolicitacaoManutencao
+        exibirServidorResponsavel={false}
+        valor={tipoAtendimento}
+        onChange={setTipoAtendimento}
+      />
       <ServicosManutencao valor={servicos} onChange={setServicos} />
       <InformacoesAdicionais valor={informacoes} onChange={setInformacoes} />
       <ConfirmarSolicitacaoManutencaoModal

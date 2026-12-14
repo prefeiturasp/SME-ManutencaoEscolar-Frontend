@@ -1,10 +1,39 @@
 import { z } from "zod";
-import { unmaskTelefone } from "@/utils/formatadores";
+
 import {
   TIPO_RESPONSAVEL_TECNICO_VALUES,
   TIPOS_ENGENHEIRO_RESPONSAVEL_TECNICO,
 } from "@/features/empresa/constants/empresa.constants";
+import { imagemSchema } from "@/schemas/imagem.schema";
+import { unmaskTelefone } from "@/utils/formatadores";
+
 import { anexoSchema } from "./anexo.schema";
+import { documentoResponsavelTecnicoSchema } from "./arquivoResponsavelTecnico.schema";
+
+const anexosResponsavelTecnicoSchema = z
+  .array(z.union([z.instanceof(File), anexoSchema]))
+  .optional()
+  .superRefine((anexos, contexto) => {
+    anexos?.forEach((anexo) => {
+      if (!(anexo instanceof File)) return;
+
+      const extensao = anexo.name.split(".").pop()?.toLowerCase();
+      const extensoesImagem = ["jpg", "jpeg", "png", "webp", "gif"];
+      const ehExtensaoImagem = extensoesImagem.includes(extensao ?? "");
+      const schemaArquivo = ehExtensaoImagem ? imagemSchema : documentoResponsavelTecnicoSchema;
+      const resultado = schemaArquivo.safeParse(anexo);
+
+      if (resultado.success) return;
+
+      // O erro fica na raiz de "anexos" para o FormFileField conseguir exibi-lo.
+      resultado.error.issues.forEach((issue) => {
+        contexto.addIssue({
+          code: "custom",
+          message: issue.message,
+        });
+      });
+    });
+  });
 
 export const responsavelTecnicoSchema = z
   .object({
@@ -27,8 +56,7 @@ export const responsavelTecnicoSchema = z
       .min(1, "Telefone é obrigatório!")
       .transform((value) => unmaskTelefone(value))
       .refine(
-        (value) =>
-          value.length === 0 || value.length === 10 || value.length === 11,
+        (value) => value.length === 0 || value.length === 10 || value.length === 11,
         "Telefone inválido!",
       ),
     email: z
@@ -39,7 +67,7 @@ export const responsavelTecnicoSchema = z
       .regex(z.regexes.email, "E-mail inválido!"),
     numero_crea: z.string().trim().max(20).optional().or(z.literal("")),
     numero_art: z.string().trim().max(20).optional().or(z.literal("")),
-    anexos: z.array(z.union([z.instanceof(File), anexoSchema])).optional(),
+    anexos: anexosResponsavelTecnicoSchema,
   })
   .superRefine((data, ctx) => {
     const ehEngenheiro = TIPOS_ENGENHEIRO_RESPONSAVEL_TECNICO.includes(
@@ -76,9 +104,7 @@ export const responsavelTecnicoSchema = z
   });
 
 export type ResponsavelTecnicoSchema = z.input<typeof responsavelTecnicoSchema>;
-export type ResponsavelTecnicoSchemaOutput = z.output<
-  typeof responsavelTecnicoSchema
->;
+export type ResponsavelTecnicoSchemaOutput = z.output<typeof responsavelTecnicoSchema>;
 
 export const RESPONSAVEL_TECNICO_VAZIO: ResponsavelTecnicoSchema = {
   tipo: "",

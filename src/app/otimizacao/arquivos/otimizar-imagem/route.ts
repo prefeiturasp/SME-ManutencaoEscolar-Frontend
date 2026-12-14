@@ -2,7 +2,11 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { otimizarImagem } from "@/actions/arquivos/otimizar-imagem";
-import { EXTENSOES_IMAGEM, TAMANHO_MAXIMO_IMAGEM, TIPOS_MIME_IMAGEM } from "@/constants/imagens";
+import {
+  EXTENSOES_IMAGEM_OTIMIZAVEIS,
+  TAMANHO_MAXIMO_IMAGEM,
+  TIPOS_MIME_IMAGEM_OTIMIZAVEIS,
+} from "@/constants/imagens";
 
 /**
  * Define o ambiente de execução da rota.
@@ -102,11 +106,11 @@ export async function POST(request: Request) {
   }
 
   const extensao = arquivo.name.split(".").pop()?.toLowerCase();
-  if (!extensao || !EXTENSOES_IMAGEM.includes(extensao)) {
+  if (!extensao || !EXTENSOES_IMAGEM_OTIMIZAVEIS.includes(extensao)) {
     return respostaErro("Formato de imagem não permitido. Utilize JPG, JPEG ou PNG.", 415);
   }
 
-  const tipoMimePermitido = TIPOS_MIME_IMAGEM.includes(arquivo.type);
+  const tipoMimePermitido = TIPOS_MIME_IMAGEM_OTIMIZAVEIS.includes(arquivo.type);
 
   if (!tipoMimePermitido) {
     return NextResponse.json(

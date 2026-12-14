@@ -1,16 +1,24 @@
 "use client";
 
+import { Eye, Trash2, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { Controller, useFormContext } from "react-hook-form";
-import { Eye, Trash2, Upload } from "lucide-react";
 
 import { FormError } from "@/components/form/FormError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { EXTENSOES_IMAGEM_PERMITIDAS, TIPOS_MIME_IMAGEM_PERMITIDOS } from "@/constants/imagens";
 import type { EmpresaSchema } from "@/features/empresa/schemas/empresa.schema";
 
 type LogoValor = File | string | null | undefined;
+
+const FORMATOS_IMAGEM_ACCEPT = [
+  ...EXTENSOES_IMAGEM_PERMITIDAS.map((extensao) => `.${extensao}`),
+  ...TIPOS_MIME_IMAGEM_PERMITIDOS,
+].join(",");
+
+const FORMATOS_IMAGEM_DESCRICAO = EXTENSOES_IMAGEM_PERMITIDAS.join(", ");
 
 function nomeDaLogo(logo: Exclude<LogoValor, null | undefined>): string {
   if (logo instanceof File) return logo.name;
@@ -26,6 +34,7 @@ function nomeDaLogo(logo: Exclude<LogoValor, null | undefined>): string {
 export function LogoEmpresaField() {
   const inputRef = useRef<HTMLInputElement>(null);
   const { control, setValue, trigger, getFieldState, formState } = useFormContext<EmpresaSchema>();
+
   const erro = getFieldState("logo", formState).error?.message;
 
   return (
@@ -98,12 +107,13 @@ function LogoEmpresaConteudo({
         <input
           ref={inputRef}
           type="file"
-          accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+          accept={FORMATOS_IMAGEM_ACCEPT}
           className="hidden"
           data-testid="logo-input"
           onChange={(event) => {
             const arquivo = event.target.files?.[0];
             if (!arquivo) return;
+
             onSelecionar(arquivo);
             event.target.value = "";
           }}
@@ -123,7 +133,9 @@ function LogoEmpresaConteudo({
       {erro ? (
         <FormError message={erro} />
       ) : (
-        <p className="text-xs text-muted-foreground">Formatos suportados: png, jpeg e jpg.</p>
+        <p className="text-xs text-muted-foreground">
+          Formatos suportados: {FORMATOS_IMAGEM_DESCRICAO}.
+        </p>
       )}
 
       {logo && previaUrl && !erro && (
@@ -133,9 +145,11 @@ function LogoEmpresaConteudo({
             alt={`Prévia da logo ${nome}`}
             className="size-8 shrink-0 rounded bg-white object-contain"
           />
+
           <span className="min-w-0 flex-1 truncate font-semibold" title={nome}>
             {nome}
           </span>
+
           <button
             type="button"
             className="flex size-7 shrink-0 items-center justify-center rounded text-primary hover:bg-primary/10"
@@ -144,14 +158,15 @@ function LogoEmpresaConteudo({
           >
             <Eye className="size-5" />
           </button>
-          <button
+
+          <Button
             type="button"
             className="flex size-7 shrink-0 items-center justify-center rounded text-trash-color hover:bg-destructive/10"
             aria-label={`Remover logo ${nome}`}
             onClick={onRemover}
           >
             <Trash2 className="size-5" />
-          </button>
+          </Button>
         </div>
       )}
     </>

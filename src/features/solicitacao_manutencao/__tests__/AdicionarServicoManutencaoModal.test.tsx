@@ -1,10 +1,11 @@
+import { TAMANHO_MAXIMO_IMAGEM } from "@/constants/imagens";
+import { otimizarImagemNoServidor } from "@/services/arquivos/otimizar-imagem";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import { AdicionarServicoManutencaoModal } from "../components/form/compartilhados/AdicionarServicoManutencaoModal";
 import type { ServicoManutencao } from "../types/solicitacaoManutencao.types";
-import { otimizarImagemNoServidor } from "@/services/arquivos/otimizar-imagem";
 
 const opcoes = [{ value: "pintura", label: "Pintura" }];
 async function preencher() {
@@ -25,16 +26,28 @@ vi.mock("@/services/arquivos/otimizar-imagem", () => ({
 }));
 describe("AdicionarServicoManutencaoModal", () => {
   it.each([
-    [new Error("Falha na otimização."), "Falha na otimização. Os arquivos originais foram mantidos."],
+    [
+      new Error("Falha na otimização."),
+      "Falha na otimização. Os arquivos originais foram mantidos.",
+    ],
     ["falha", "Não foi possível otimizar as imagens. Os arquivos originais foram mantidos."],
   ])("mantém o anexo original quando a otimização falha", async (falha, mensagem) => {
     vi.mocked(otimizarImagemNoServidor).mockRejectedValueOnce(falha);
-    render(<AdicionarServicoManutencaoModal aberto opcoes={opcoes} onAdicionar={vi.fn()} onOpenChange={vi.fn()} />);
+    render(
+      <AdicionarServicoManutencaoModal
+        aberto
+        opcoes={opcoes}
+        onAdicionar={vi.fn()}
+        onOpenChange={vi.fn()}
+      />,
+    );
     fireEvent.change(screen.getByLabelText("Fotos do local do reparo"), {
       target: { files: [new File(["foto"], "original.jpg", { type: "image/jpeg" })] },
     });
-    expect(await screen.findByRole("alert")).toHaveTextContent(mensagem);
-    expect(screen.getByRole("button", { name: "Remover arquivo original.jpg" })).toBeInTheDocument();
+    expect(await screen.findByText(mensagem)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remover arquivo original.jpg" }),
+    ).toBeInTheDocument();
   });
   it("adiciona serviço, ignora seleção cancelada e evita duplicação de anexos", async () => {
     const onAdicionar = vi.fn();
@@ -55,10 +68,25 @@ describe("AdicionarServicoManutencaoModal", () => {
       screen.getByText("Adicione pelo menos um arquivo do local do reparo."),
     ).toBeInTheDocument();
     await preencher();
-    const a = new File(["a"], "foto.jpg", { lastModified: 1 });
-    const b = new File(["bb"], "foto.jpg", { lastModified: 1 });
-    const c = new File(["a"], "foto.jpg", { lastModified: 2 });
-    const d = new File(["d"], "outra.png", { lastModified: 1 });
+    const a = new File(["a"], "foto.jpg", {
+      type: "image/jpeg",
+      lastModified: 1,
+    });
+
+    const b = new File(["bb"], "foto.jpg", {
+      type: "image/jpeg",
+      lastModified: 1,
+    });
+
+    const c = new File(["a"], "foto.jpg", {
+      type: "image/jpeg",
+      lastModified: 2,
+    });
+
+    const d = new File(["d"], "outra.png", {
+      type: "image/png",
+      lastModified: 1,
+    });
     fireEvent.change(input, { target: { files: [a] } });
     fireEvent.change(input, { target: { files: [a, b, c, d] } });
     await waitFor(() => {
@@ -103,11 +131,13 @@ describe("AdicionarServicoManutencaoModal", () => {
       />,
     );
     const input = screen.getByLabelText("Fotos do local do reparo");
-    expect(input).toHaveAttribute("accept", ".png,.jpg,.jpeg");
+    expect(input).toHaveAttribute("accept", ".png,.jpg,.jpeg,.webp");
     fireEvent.change(input, {
       target: { files: [new File(["pdf"], "anexo.pdf", { type: "application/pdf" })] },
     });
-    expect(screen.getByRole("alert")).toHaveTextContent("Selecione arquivos PNG, JPG e JPEG.");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Selecione arquivos PNG, JPG, JPEG e WEBP.",
+    );
     expect(
       screen.queryByRole("button", { name: "Remover arquivo anexo.pdf" }),
     ).not.toBeInTheDocument();
@@ -199,5 +229,32 @@ describe("AdicionarServicoManutencaoModal", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(onAdicionar).not.toHaveBeenCalled();
+  });
+
+  it("rejeita imagem acima de 2 MB antes de executar a otimização", () => {
+    render(
+      <AdicionarServicoManutencaoModal
+        aberto
+        opcoes={opcoes}
+        onAdicionar={vi.fn()}
+        onOpenChange={vi.fn()}
+      />,
+    );
+
+    const input = screen.getByLabelText("Fotos do local do reparo");
+
+    const arquivo = new File([new Uint8Array(TAMANHO_MAXIMO_IMAGEM + 1)], "foto.jpg", {
+      type: "image/jpeg",
+    });
+
+    fireEvent.change(input, {
+      target: { files: [arquivo] },
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("A imagem deve ter no máximo 2 MB.");
+
+    expect(
+      screen.queryByRole("button", { name: "Remover arquivo foto.jpg" }),
+    ).not.toBeInTheDocument();
   });
 });

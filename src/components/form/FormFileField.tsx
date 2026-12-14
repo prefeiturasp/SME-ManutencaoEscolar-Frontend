@@ -1,8 +1,8 @@
 "use client";
 
+import { Paperclip, Trash2, Upload } from "lucide-react";
 import { useRef } from "react";
 import { Controller, FieldPath, FieldValues, useFormContext } from "react-hook-form";
-import { Paperclip, Trash2, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ interface FormFileFieldProps<T extends FieldValues> {
   readonly helperText?: string;
   readonly variant?: "default" | "documento";
   readonly description?: string;
+  readonly exibirErro?: boolean;
 }
 
 export function FormFileField<T extends FieldValues>({
@@ -33,10 +34,11 @@ export function FormFileField<T extends FieldValues>({
   helperText = "",
   variant = "default",
   description,
+  exibirErro = true,
 }: FormFileFieldProps<T>) {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const { control, clearErrors, getFieldState, formState } = useFormContext<T>();
+  const { control, clearErrors, getFieldState, formState, trigger } = useFormContext<T>();
 
   const errorMessage = getFieldState(name, formState).error?.message;
 
@@ -115,11 +117,16 @@ export function FormFileField<T extends FieldValues>({
                   const novosArquivos = Array.from(event.target.files ?? []);
 
                   if (novosArquivos.length === 0) return;
+
                   field.onChange(
                     limparAposSelecao ? [...arquivos, ...novosArquivos] : novosArquivos,
                   );
+
                   clearErrors(name);
                   event.target.value = "";
+
+                  // Executa a validação imediatamente após selecionar os arquivos.
+                  void trigger(name);
                 }}
               />
 
@@ -142,7 +149,7 @@ export function FormFileField<T extends FieldValues>({
 
       {!errorMessage && helperText && <p className="text-xs text-muted-foreground">{helperText}</p>}
 
-      {errorMessage && !documento && <FormError message={errorMessage} />}
+      {exibirErro && errorMessage && !documento && <FormError message={errorMessage} />}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { TIPOS_MIME_IMAGEM } from "@/constants/imagens";
+import { TIPOS_MIME_IMAGEM_OTIMIZAVEIS } from "@/constants/imagens";
 
 /**
  * Envia uma imagem ao servidor Next.js para otimização e conversão para WebP.
@@ -28,7 +28,7 @@ import { TIPOS_MIME_IMAGEM } from "@/constants/imagens";
  *               uma falha na comunicação com o servidor.
  */
 export async function otimizarImagemNoServidor(arquivo: File): Promise<File> {
-  if (!TIPOS_MIME_IMAGEM.includes(arquivo.type)) {
+  if (!TIPOS_MIME_IMAGEM_OTIMIZAVEIS.includes(arquivo.type)) {
     return arquivo;
   }
 
@@ -40,7 +40,6 @@ export async function otimizarImagemNoServidor(arquivo: File): Promise<File> {
     body: formulario,
   });
   if (!resposta.ok) {
-    console.log("resposta otimização", resposta.json());
     let mensagem = "Não foi possível otimizar a imagem. Tente novamente.";
 
     try {
