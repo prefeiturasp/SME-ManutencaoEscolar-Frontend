@@ -19,12 +19,20 @@ export function DecisaoDre({
   onChange,
   onBlur,
   erro,
+  titulo = "Decisão da DRE",
+  opcoes = [
+    { value: "aprovada_dre", label: "Aprovada (DRE)" },
+    { value: "reprovada_dre", label: "Reprovada (DRE)" },
+    { value: "necessidade_revisao_ue", label: "Necessidade de revisão (UE)" },
+  ],
 }: Readonly<{
   situacao: string;
   dataAlteracao: string;
   onChange: (situacao: string) => void;
   onBlur?: () => void;
   erro?: string;
+  titulo?: string;
+  opcoes?: readonly { value: string; label: string }[];
 }>) {
   const id = useId();
   return (
@@ -32,7 +40,7 @@ export function DecisaoDre({
       <section aria-labelledby={`${id}-titulo`} className="space-y-4 p-2 text-gray">
         <div className="space-y-1">
           <h2 id={`${id}-titulo`} className="text-lg font-semibold">
-            Decisão da DRE
+            {titulo}
           </h2>
           <p className="text-sm">
             Selecione o resultado da análise da solicitação. A data da decisão será registrada
@@ -61,9 +69,11 @@ export function DecisaoDre({
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
               <SelectContent position="popper" align="start">
-                <SelectItem value="aprovada_dre">Aprovada (DRE)</SelectItem>
-                <SelectItem value="reprovada_dre">Reprovada (DRE)</SelectItem>
-                <SelectItem value="necessidade_revisao_ue">Necessidade de revisão (UE)</SelectItem>
+                {opcoes.map((opcao) => (
+                  <SelectItem key={opcao.value} value={opcao.value}>
+                    {opcao.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             {erro && (

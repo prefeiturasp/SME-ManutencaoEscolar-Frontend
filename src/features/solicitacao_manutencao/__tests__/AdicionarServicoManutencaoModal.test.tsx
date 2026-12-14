@@ -1,4 +1,5 @@
 import { TAMANHO_MAXIMO_IMAGEM } from "@/constants/imagens";
+import { otimizarImagemNoServidor } from "@/services/arquivos/otimizar-imagem";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRequire } from "node:module";
@@ -24,6 +25,30 @@ vi.mock("@/services/arquivos/otimizar-imagem", () => ({
   otimizarImagemNoServidor: vi.fn(async (arquivo: File) => arquivo),
 }));
 describe("AdicionarServicoManutencaoModal", () => {
+  it.each([
+    [
+      new Error("Falha na otimização."),
+      "Falha na otimização. Os arquivos originais foram mantidos.",
+    ],
+    ["falha", "Não foi possível otimizar as imagens. Os arquivos originais foram mantidos."],
+  ])("mantém o anexo original quando a otimização falha", async (falha, mensagem) => {
+    vi.mocked(otimizarImagemNoServidor).mockRejectedValueOnce(falha);
+    render(
+      <AdicionarServicoManutencaoModal
+        aberto
+        opcoes={opcoes}
+        onAdicionar={vi.fn()}
+        onOpenChange={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Fotos do local do reparo"), {
+      target: { files: [new File(["foto"], "original.jpg", { type: "image/jpeg" })] },
+    });
+    expect(await screen.findByText(mensagem)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remover arquivo original.jpg" }),
+    ).toBeInTheDocument();
+  });
   it("adiciona serviço, ignora seleção cancelada e evita duplicação de anexos", async () => {
     const onAdicionar = vi.fn();
     const onOpenChange = vi.fn();

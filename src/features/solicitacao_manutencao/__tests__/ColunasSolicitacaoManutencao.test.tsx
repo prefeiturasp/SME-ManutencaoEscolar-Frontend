@@ -121,18 +121,32 @@ it.each(["necessidade_revisao_ue", "nao_enviado_dre"])(
 
 it("oferece edição e análise para solicitação da UE criada pela DRE em revisão", () => {
   const colunas = criarColunasSolicitacaoManutencao({
-    fases: [], situacoes: [], tipos: [], ehGestorDre: true,
+    fases: [],
+    situacoes: [],
+    tipos: [],
+    ehGestorDre: true,
   });
-  render(<>{colunas.find((coluna) => coluna.id === "acoes")!.renderizar!({
-    uuid: "sol1", codigo: "0001", situacao: "necessidade_revisao_dre",
-    criado_por_perfil: "DRE", solicitante: "UE", fase: "solicitacao",
-    tipo_atendimento: "comum", data_envio: null,
-  })}</>);
+  render(
+    <>
+      {colunas.find((coluna) => coluna.id === "acoes")!.renderizar!({
+        uuid: "sol1",
+        codigo: "0001",
+        situacao: "necessidade_revisao_dre",
+        criado_por_perfil: "DRE",
+        solicitante: "UE",
+        fase: "solicitacao",
+        tipo_atendimento: "comum",
+        data_envio: null,
+      })}
+    </>,
+  );
   expect(screen.getByRole("link", { name: "Editar solicitação 0001" })).toHaveAttribute(
-    "href", "/solicitacao_manutencao/sol1/editar-dre",
+    "href",
+    "/solicitacao_manutencao/sol1/editar-dre",
   );
   expect(screen.getByRole("link", { name: "Analisar solicitação 0001" })).toHaveAttribute(
-    "href", "/solicitacao_manutencao/analisar/sol1",
+    "href",
+    "/solicitacao_manutencao/analisar/sol1",
   );
 });
 
@@ -171,7 +185,11 @@ it.each([
     );
     expect(screen.queryByRole("link", { name: /Editar/ })).not.toBeInTheDocument();
     const nome = "Analisar solicitação 0001";
-    if (habilitada) expect(screen.getByRole("link", { name: nome })).toBeInTheDocument();
+    if (habilitada)
+      expect(screen.getByRole("link", { name: nome })).toHaveAttribute(
+        "href",
+        "/solicitacao_manutencao/analisar/sol1",
+      );
     else expect(screen.getByRole("button", { name: nome })).toBeDisabled();
   },
 );
