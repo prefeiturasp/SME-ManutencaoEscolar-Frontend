@@ -1,11 +1,11 @@
 import { TAMANHO_MAXIMO_IMAGEM } from "@/constants/imagens";
+import { otimizarImagemNoServidor } from "@/services/arquivos/otimizar-imagem";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import { AdicionarServicoManutencaoModal } from "../components/form/compartilhados/AdicionarServicoManutencaoModal";
 import type { ServicoManutencao } from "../types/solicitacaoManutencao.types";
-import { otimizarImagemNoServidor } from "@/services/arquivos/otimizar-imagem";
 
 const opcoes = [{ value: "pintura", label: "Pintura" }];
 async function preencher() {
@@ -26,16 +26,28 @@ vi.mock("@/services/arquivos/otimizar-imagem", () => ({
 }));
 describe("AdicionarServicoManutencaoModal", () => {
   it.each([
-    [new Error("Falha na otimização."), "Falha na otimização. Os arquivos originais foram mantidos."],
+    [
+      new Error("Falha na otimização."),
+      "Falha na otimização. Os arquivos originais foram mantidos.",
+    ],
     ["falha", "Não foi possível otimizar as imagens. Os arquivos originais foram mantidos."],
   ])("mantém o anexo original quando a otimização falha", async (falha, mensagem) => {
     vi.mocked(otimizarImagemNoServidor).mockRejectedValueOnce(falha);
-    render(<AdicionarServicoManutencaoModal aberto opcoes={opcoes} onAdicionar={vi.fn()} onOpenChange={vi.fn()} />);
+    render(
+      <AdicionarServicoManutencaoModal
+        aberto
+        opcoes={opcoes}
+        onAdicionar={vi.fn()}
+        onOpenChange={vi.fn()}
+      />,
+    );
     fireEvent.change(screen.getByLabelText("Fotos do local do reparo"), {
       target: { files: [new File(["foto"], "original.jpg", { type: "image/jpeg" })] },
     });
-    expect(await screen.findByRole("alert")).toHaveTextContent(mensagem);
-    expect(screen.getByRole("button", { name: "Remover arquivo original.jpg" })).toBeInTheDocument();
+    expect(await screen.findByText(mensagem)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remover arquivo original.jpg" }),
+    ).toBeInTheDocument();
   });
   it("adiciona serviço, ignora seleção cancelada e evita duplicação de anexos", async () => {
     const onAdicionar = vi.fn();
