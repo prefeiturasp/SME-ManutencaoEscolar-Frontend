@@ -17,7 +17,7 @@ const MIME_POR_EXTENSAO: Record<string, string> = {
  * Valida documentos PDF e planilhas Excel.
  *
  * Regras:
- * - Aceita PDF, XLS e XLSX.
+ * - Aceita PDF
  * - Cada arquivo pode ter no máximo 2 MB.
  * - A extensão deve corresponder ao tipo MIME.
  */
@@ -37,7 +37,7 @@ export const documentoResponsavelTecnicoSchema = z
     if (!mimeEsperado) {
       contexto.addIssue({
         code: "custom",
-        message: "Formato de arquivo inválido! Formatos permitidos: PDF, XLS e XLSX.",
+        message: "Formato de arquivo inválido! Formatos permitidos: PDF.",
       });
       return;
     }

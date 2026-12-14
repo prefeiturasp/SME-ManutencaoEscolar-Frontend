@@ -35,13 +35,6 @@ export function ServicosManutencao({
     setServicosInternos(proximos);
     onChange?.(proximos);
   }
-  // const tamanhoArquivosOutrosServicos = servicos.reduce((total, servico) => {
-  //   if (servico.id === servicoManutencaoEmEdicao?.id) {
-  //     return total;
-  //   }
-
-  //   return total + servico.arquivos.reduce((subtotal, arquivo) => subtotal + arquivo.size, 0);
-  // }, 0);
 
   return (
     <Card>
