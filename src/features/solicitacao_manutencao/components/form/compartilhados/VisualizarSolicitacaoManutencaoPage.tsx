@@ -80,7 +80,9 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
           solicitacao={data}
           hrefEditar={hrefEditar}
           exibirSituacao={
-            (perfil === "DRE" || perfil === "UE") && data.situacao === "aguardando_analise_dre"
+            ((perfil === "DRE" || perfil === "UE") && data.situacao === "aguardando_analise_dre") ||
+            ((perfil === "SME" || perfil === "UE" || perfil === "DRE") &&
+              data.situacao === "aguardando_analise_gme_sme")
           }
         />
       )}

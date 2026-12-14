@@ -87,6 +87,11 @@ it("exibe a situação não enviada para DRE mesmo sem o catálogo", () => {
   expect(screen.getByText("Não enviada para a DRE")).toBeInTheDocument();
 });
 
+it("exibe o texto padrão para a situação aguardando análise da GME/SME", () => {
+  render(<DadosSolicitacaoManutencao exibirServidorResponsavel={false} somenteLeitura situacao="aguardando_analise_gme_sme" />);
+  expect(screen.getByText("Aguardando análise GME/SME")).toBeInTheDocument();
+});
+
 it("exibe a situação nos detalhes quando solicitado", () => {
   const solicitacao: SolicitacaoManutencaoDetalhe = {
     uuid: "sol1",

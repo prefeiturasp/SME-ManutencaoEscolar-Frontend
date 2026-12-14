@@ -1,0 +1,127 @@
+"use client";
+
+import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
+import { Button } from "@/components/ui/button";
+import { toastSucesso } from "@/components/ui/toast-custom";
+import { useAprovarSolicitacaoSme } from "@/features/solicitacao_manutencao/hooks/useAprovarSolicitacaoSme";
+import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
+import { formatarData, formatarDataHora } from "@/utils/formatadores";
+import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { DetalhesSolicitacaoManutencao } from "../compartilhados/DetalhesSolicitacaoManutencao";
+import { DecisaoDre } from "../dre/DecisaoDre";
+import { ConfirmarAprovacaoSmeModal } from "./ConfirmarAprovacaoSmeModal";
+
+export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
+  const [decisao, setDecisao] = useState("");
+  const [dataDecisao, setDataDecisao] = useState("");
+  const [modalAberto, setModalAberto] = useState(false);
+  const [erroEnvio, setErroEnvio] = useState("");
+  const envioEmAndamento = useRef(false);
+  const router = useRouter();
+  const { mutateAsync: aprovar, isPending: processando } = useAprovarSolicitacaoSme();
+  const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: ["solicitacoes-manutencao", "detalhe", uuid],
+    queryFn: () => buscarSolicitacaoManutencaoAction(uuid),
+    enabled: perfil === "SME",
+    refetchOnMount: "always",
+    refetchOnWindowFocus: false,
+  });
+  async function confirmarAprovacao(observacoes: string) {
+    if (envioEmAndamento.current) return;
+    envioEmAndamento.current = true;
+    setErroEnvio("");
+    try {
+      const resultado = await aprovar({
+        uuid,
+        decisao: "aprovada_gme_sme",
+        observacoes,
+        data_alteracao: dataDecisao,
+      });
+      if (!resultado.success) {
+        setErroEnvio(resultado.message || resultado.title);
+        return;
+      }
+      toastSucesso({ titulo: "Sucesso!", descricao: resultado.data.detail });
+      setModalAberto(false);
+      router.push("/solicitacao_manutencao");
+    } catch {
+      setErroEnvio("Não foi possível aprovar a solicitação. Tente novamente.");
+    } finally {
+      envioEmAndamento.current = false;
+    }
+  }
+  if (perfil !== "SME") return <p role="alert">A análise está disponível apenas para a GME/SME.</p>;
+  if (isPending) return <LoadingGlobal local exibir titulo="Carregando a solicitação..." />;
+  if (isError)
+    return (
+      <div role="alert">
+        <p>Não foi possível carregar a solicitação.</p>
+        <Button type="button" onClick={() => void refetch()}>
+          Tentar novamente
+        </Button>
+      </div>
+    );
+  if (data.situacao !== "aguardando_analise_gme_sme")
+    return <p role="alert">Esta solicitação não está disponível para análise da GME/SME.</p>;
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-xl font-semibold">Detalhes da solicitação</h1>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline" size="big-xxs">
+            <Link href="/solicitacao_manutencao">Voltar</Link>
+          </Button>
+          <Button
+            type="button"
+            variant={decisao === "Aprovado GME/SME" ? "default" : "blocked"}
+            disabled={decisao !== "Aprovado GME/SME" || processando}
+            onClick={() => {
+              setErroEnvio("");
+              setModalAberto(true);
+            }}
+          >
+            Salvar
+          </Button>
+        </div>
+      </div>
+      {modalAberto && (
+        <ConfirmarAprovacaoSmeModal
+          onFechar={() => setModalAberto(false)}
+          onConfirmar={confirmarAprovacao}
+          processando={processando}
+          erro={erroEnvio}
+        />
+      )}
+      <DetalhesSolicitacaoManutencao solicitacao={data} exibirSituacao />
+      <DecisaoDre
+        titulo="Decisão da GME/SME"
+        opcoes={[
+          { value: "Aprovado GME/SME", label: "Aprovado GME/SME" },
+          { value: "Reprovado GME/SME", label: "Reprovado GME/SME" },
+          { value: "Necessidade de revisão (DRE)", label: "Necessidade de revisão (DRE)" },
+        ]}
+        situacao={decisao}
+        dataAlteracao={formatarData(dataDecisao)}
+        onChange={(valor) => {
+          setDecisao(valor);
+          setDataDecisao(new Date().toISOString());
+        }}
+      />
+      <div className="text-xs font-bold text-gray">
+        <p>
+          INSERIDO por {data.criado_por_nome || "Não informado"} em{" "}
+          {data.criado_em ? formatarDataHora(data.criado_em) : "Não informado"}
+        </p>
+        <p>
+          ALTERADO por {data.atualizado_por_nome || "Não informado"} em{" "}
+          {data.atualizado_em ? formatarDataHora(data.atualizado_em) : "Não informado"}
+        </p>
+      </div>
+    </div>
+  );
+}
