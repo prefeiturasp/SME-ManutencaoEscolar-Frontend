@@ -43,6 +43,30 @@ describe("otimizarImagemNoServidor", () => {
     expect(resultado.lastModified).toBe(123);
   });
 
+  it("usa a mensagem padrão quando a API não retorna uma mensagem", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: false,
+      json: vi.fn().mockResolvedValue({}),
+    } as unknown as Response);
+    const arquivo = new File(["conteudo"], "foto.png", { type: "image/png" });
+
+    await expect(otimizarImagemNoServidor(arquivo)).rejects.toThrow(
+      "Não foi possível otimizar a imagem. Tente novamente.",
+    );
+  });
+
+  it("usa a mensagem padrão quando a resposta de erro não contém JSON válido", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: false,
+      json: vi.fn().mockRejectedValue(new Error("JSON inválido")),
+    } as unknown as Response);
+    const arquivo = new File(["conteudo"], "foto.png", { type: "image/png" });
+
+    await expect(otimizarImagemNoServidor(arquivo)).rejects.toThrow(
+      "Não foi possível otimizar a imagem. Tente novamente.",
+    );
+  });
+
   it("propaga a mensagem retornada pela API quando a otimização falha", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue({
       ok: false,
