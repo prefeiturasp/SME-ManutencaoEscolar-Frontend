@@ -20,6 +20,7 @@ const SOLICITANTES = [
 export function SolicitacaoManutencaoFiltros({
   ehGestorDre,
   ehGestorSme = false,
+  habilitarConsultaUnidades = true,
   values,
   onChange,
   onSearch,
@@ -137,6 +138,7 @@ export function SolicitacaoManutencaoFiltros({
         </div>
         {ehGestorDre && (
           <FiltroUnidadeEducacionalGestorDre
+            habilitarConsulta={habilitarConsultaUnidades}
             value={values.unidade_educacional}
             onChange={(value) => onChange("unidade_educacional", value)}
           />

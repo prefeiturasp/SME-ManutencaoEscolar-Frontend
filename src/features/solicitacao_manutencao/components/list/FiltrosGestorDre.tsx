@@ -43,7 +43,8 @@ export function FiltroServicoGestorDre({
 export function FiltroUnidadeEducacionalGestorDre({
   value,
   onChange,
-}: Readonly<{ value: string; onChange: (value: string) => void }>) {
+  habilitarConsulta = true,
+}: Readonly<{ value: string; onChange: (value: string) => void; habilitarConsulta?: boolean }>) {
   const dreId = useUsuarioStore((state) => {
     const diretoria = state.usuario?.diretoriaRegional;
     if (typeof diretoria === "object" && diretoria?.id != null) {
@@ -57,7 +58,7 @@ export function FiltroUnidadeEducacionalGestorDre({
   const diretoriaRegional = dreId === undefined ? undefined : String(dreId);
   const unidades = useTodasUnidadesEducacionais(
     { diretoria_regional: diretoriaRegional },
-    { enabled: Boolean(diretoriaRegional) },
+    { enabled: habilitarConsulta && Boolean(diretoriaRegional) },
   );
   const opcoes =
     unidades.data?.map((unidade) => ({
@@ -73,7 +74,11 @@ export function FiltroUnidadeEducacionalGestorDre({
         value={value}
         options={opcoes}
         disabled={
-          !diretoriaRegional || unidades.isPending || unidades.isError || unidades.isPlaceholderData
+          !habilitarConsulta ||
+          !diretoriaRegional ||
+          unidades.isPending ||
+          unidades.isError ||
+          unidades.isPlaceholderData
         }
         onChange={onChange}
         searchPlaceholder="Pesquise a unidade educacional..."

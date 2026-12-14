@@ -16,7 +16,7 @@ describe("unidadeEducacionalSchema", () => {
     criado_pelo_sincronizador: false,
   };
 
-  const validData = {
+  const validData: UnidadeEducacionalSchema = {
     codigo_eol: "400509",
     tipo_escola: "CCI/CIPS",
     diretoria_regional: "DRE IPIRANGA",

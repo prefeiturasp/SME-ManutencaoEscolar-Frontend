@@ -18,6 +18,30 @@ function Campo({ rotulo, children }: Readonly<{ rotulo: string; children: React.
   );
 }
 
+const PALAVRA_LINK = /\b(aqui)\b/i;
+
+function MensagemNotificacao({
+  mensagem,
+  solicitacaoUuid,
+}: Readonly<{ mensagem: string; solicitacaoUuid?: string | null }>) {
+  const partes = PALAVRA_LINK.exec(mensagem);
+  if (!solicitacaoUuid || !partes) return <p>{mensagem}</p>;
+  const inicio = partes.index;
+  const fim = inicio + partes[0].length;
+  return (
+    <p>
+      {mensagem.slice(0, inicio)}
+      <Link
+        href={`/solicitacao_manutencao/visualizar/${solicitacaoUuid}`}
+        className="font-bold text-orange-500 underline"
+      >
+        {partes[0]}
+      </Link>
+      {mensagem.slice(fim)}
+    </p>
+  );
+}
+
 export function DetalheNotificacaoPage({ uuid }: Readonly<{ uuid: string }>) {
   const router = useRouter();
   const { data, isPending, isError, refetch } = useNotificacao(uuid);
@@ -61,20 +85,10 @@ export function DetalheNotificacaoPage({ uuid }: Readonly<{ uuid: string }>) {
             </div>
             <div className="text-sm text-gray">
               <p className="font-bold">Mensagem:</p>
-              {data.solicitacao_manutencao_uuid ? (
-                <p>
-                  Clique{" "}
-                  <Link
-                    href={`/solicitacao_manutencao/visualizar/${data.solicitacao_manutencao_uuid}`}
-                    className="font-bold text-orange-500 underline"
-                  >
-                    AQUI
-                  </Link>{" "}
-                  para conferir todos os dados da solicitação realizada.
-                </p>
-              ) : (
-                <p>{data.mensagem}</p>
-              )}
+              <MensagemNotificacao
+                mensagem={data.mensagem}
+                solicitacaoUuid={data.solicitacao_manutencao_uuid}
+              />
             </div>
           </CardContent>
         </Card>

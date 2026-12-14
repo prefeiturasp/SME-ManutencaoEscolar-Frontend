@@ -27,7 +27,7 @@ vi.mock("@/components/navigation/Breadcrumb/DomainBreadcrumb", () => ({
   ),
 }));
 vi.mock(
-  "@/features/solicitacao_manutencao/components/form/CadastrarSolicitacaoManutencaoPage",
+  "@/features/solicitacao_manutencao/components/form/ue/CadastrarSolicitacaoManutencaoPage",
   () => ({
     default: () => <h1>Formulário de solicitação</h1>,
   }),

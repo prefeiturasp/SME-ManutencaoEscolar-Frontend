@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { VisualizarServicosManutencao } from "../components/form/VisualizarServicosManutencao";
+import { VisualizarServicosManutencao } from "../components/form/compartilhados/VisualizarServicosManutencao";
 
 describe("VisualizarServicosManutencao — download de anexos", () => {
   afterEach(() => {

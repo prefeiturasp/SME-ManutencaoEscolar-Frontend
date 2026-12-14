@@ -11,7 +11,9 @@ import { useOpcoesServicos } from "@/features/servico/hooks/useOpcoesServicos";
 import { useTodasUnidadesEducacionais } from "@/features/unidade_educacional/hooks/useUnidadesEducacionais";
 
 const mocks = vi.hoisted(() => ({
+  push: vi.fn(),
   consultar: vi.fn(),
+  buscarDetalhe: vi.fn(),
   semOpcoes: false,
   semSituacoes: false,
   carregandoOpcoes: false,
@@ -37,6 +39,7 @@ const mocks = vi.hoisted(() => ({
     refetch: vi.fn(),
   },
 }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("@/features/servico/hooks/useOpcoesServicos", () => ({
   useOpcoesServicos: vi.fn(() => mocks.servicos),
 }));
@@ -47,9 +50,17 @@ vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("../hooks/useSolicitacoesManutencao", () => ({
   useSolicitacoesManutencao: mocks.consultar,
 }));
+vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
+  buscarSolicitacaoManutencaoAction: mocks.buscarDetalhe,
+}));
 vi.mock("../components/list/EnviarSolicitacaoDreModal", () => ({
   EnviarSolicitacaoDreModal: ({ uuid, onFechar }: { uuid: string; onFechar: () => void }) => (
     <button onClick={onFechar}>Fechar envio {uuid}</button>
+  ),
+}));
+vi.mock("../components/list/EnviarSolicitacaoGmeSmeListaModal", () => ({
+  EnviarSolicitacaoGmeSmeListaModal: ({ uuid, onFechar }: { uuid: string; onFechar: () => void }) => (
+    <button onClick={onFechar}>Fechar envio GME/SME {uuid}</button>
   ),
 }));
 
@@ -89,6 +100,7 @@ async function escolher(
 }
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.buscarDetalhe.mockResolvedValue({ criado_por_perfil: "UE" });
   useUsuarioStore.getState().limparUsuario();
   mocks.servicos.data = [
     { value: "s-pintura", label: "Pintura" },
@@ -116,6 +128,25 @@ beforeEach(() => {
 });
 
 describe("SolicitacaoManutencaoLista", () => {
+  it("abre e fecha a confirmação de envio da DRE pela lista", async () => {
+    useUsuarioStore.setState({ usuario: { nome: "DRE", codigoRfOuCpf: "", cargo: "", funcionalidades: [], unidadeEducacional: null, diretoriaRegional: null, perfil: { codigo: "DRE", descricao: "DRE" } } });
+    mocks.consultar.mockReturnValue({ data: { count: 1, results: [{ ...solicitacao, situacao: "nao_enviado_gme_sme", criado_por_perfil: "DRE" }] }, isLoading: false, isFetching: false, isError: false });
+    const user = preparar();
+    await user.click(screen.getByRole("button", { name: "Enviar para GME/SME 0012345" }));
+    await user.click(screen.getByRole("button", { name: "Fechar envio GME/SME s1" }));
+    expect(screen.queryByRole("button", { name: "Fechar envio GME/SME s1" })).not.toBeInTheDocument();
+  });
+  it("busca o perfil no detalhe quando a listagem não o informa e mantém a regra de situação", async () => {
+    useUsuarioStore.setState({ usuario: { nome: "DRE", codigoRfOuCpf: "", cargo: "", funcionalidades: [], unidadeEducacional: null, diretoriaRegional: null, perfil: { codigo: "DRE", descricao: "DRE" } } });
+    mocks.consultar.mockReturnValue({
+      data: { count: 1, results: [{ ...solicitacao, situacao: "nao_enviado_gme_sme", solicitante: "UE" }] },
+      isLoading: false, isFetching: false, isError: false,
+    });
+    mocks.buscarDetalhe.mockResolvedValue({ criado_por_perfil: "DRE" });
+    preparar();
+    expect(await screen.findByRole("link", { name: "Editar solicitação 0012345" })).toHaveAttribute("href", "/solicitacao_manutencao/s1/editar-dre");
+    expect(mocks.buscarDetalhe).toHaveBeenCalledWith("s1");
+  });
   it("mostra o carregamento inicial sem dados e sem antecipar a mensagem de lista vazia", () => {
     mocks.consultar.mockReturnValue({
       data: undefined,
@@ -521,6 +552,69 @@ it.each([null, "UE", "DRE", "EMPRESA"])(
     else expect(enviar).toBeDisabled();
   },
 );
+
+it.each([
+  ["Unidade Educacional", "ue"],
+  ["Diretoria Regional de Educação", "dre"],
+] as const)("abre a escolha de solicitante para DRE e navega para %s", async (rotulo, tipo) => {
+  definirCargo("Gestor DRE");
+  const user = preparar();
+  await user.click(screen.getByRole("button", { name: "Nova solicitação" }));
+  await user.click(screen.getByRole("radio", { name: rotulo }));
+  await user.click(screen.getByRole("button", { name: "Continuar" }));
+  expect(mocks.push).toHaveBeenCalledWith(`/solicitacao_manutencao/nova-solicitacao/${tipo}`);
+});
+
+it("abre a escolha de solicitante pelo botão da lista vazia da DRE", async () => {
+  definirCargo("Gestor DRE");
+  mocks.consultar.mockReturnValue({
+    data: { count: 0, results: [] },
+    isLoading: false,
+    isError: false,
+  });
+  const user = preparar();
+  const botoes = screen.getAllByRole("button", { name: "Nova solicitação" });
+  await user.click(botoes[1]);
+  expect(screen.getByRole("radiogroup", { name: "Tipo de solicitante" })).toBeInTheDocument();
+});
+
+it("libera a consulta de unidades depois da listagem e exibe a tabela enquanto carrega", () => {
+  definirCargo("Gestor DRE");
+  mocks.consultar.mockReturnValue({
+    data: undefined,
+    isLoading: true,
+    isFetching: true,
+    isError: false,
+  });
+  mocks.unidades.isPending = true;
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const { rerender } = render(
+    <QueryClientProvider client={client}>
+      <SolicitacaoManutencaoLista />
+    </QueryClientProvider>,
+  );
+  expect(useTodasUnidadesEducacionais).toHaveBeenLastCalledWith(
+    { diretoria_regional: "3" },
+    { enabled: false },
+  );
+  mocks.consultar.mockReturnValue({
+    data: { count: 1, results: [solicitacao] },
+    isLoading: false,
+    isFetching: false,
+    isError: false,
+  });
+  rerender(
+    <QueryClientProvider client={client}>
+      <SolicitacaoManutencaoLista />
+    </QueryClientProvider>,
+  );
+  expect(useTodasUnidadesEducacionais).toHaveBeenLastCalledWith(
+    { diretoria_regional: "3" },
+    { enabled: true },
+  );
+  expect(screen.getByRole("table")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Unidade Educacional" })).toBeDisabled();
+});
 
 it.each([["DRE", "aguardando_analise_dre"]])(
   "habilita análise para perfil %s e situação %s",

@@ -1,9 +1,10 @@
-import type { z } from "zod";
 import type { Opcao } from "@/components/types/opcao.types";
 import type {
   DiretoriaRegional,
   UnidadeEducacionalUsuario,
 } from "@/features/login/types/login.types";
+import type { UnidadeEducacional } from "@/features/unidade_educacional/types/unidadesEducacionais.types";
+import type { z } from "zod";
 import type { servicoManutencaoSchema } from "../schemas/adicionarServicoManutencaoSchema";
 import type { dadosSolicitacaoManutencaoSchema } from "../schemas/dadosSolicitacaoManutencaoSchema";
 import type { solicitacaoManutencaoSchema } from "../schemas/solicitacaoManutencaoSchema";
@@ -20,9 +21,15 @@ export type AdicionarServicoManutencaoModalProps = Readonly<{
   servicoInicial?: ServicoManutencao;
   exibirGaleria?: boolean;
   somenteLeitura?: boolean;
+  tamanhoArquivosOutrosServicos?: number;
 }>;
 
 export type DadosSolicitacaoManutencaoProps = Readonly<{
+  exibirServidorResponsavel: boolean;
+  servidoresResponsaveis?: readonly { value: string; label: string }[];
+  servidorResponsavel?: string;
+  nomeServidorResponsavel?: string;
+  onServidorResponsavelChange?: (valor: string) => void;
   somenteLeitura?: boolean;
   valor?: TipoAtendimento;
   onChange?: (valor: TipoAtendimento) => void;
@@ -69,6 +76,7 @@ export type ServicosManutencaoProps = Readonly<{
 
 export type ConfirmarSolicitacaoManutencaoModalProps = Readonly<{
   aberto: boolean;
+  destino?: "DRE" | "GME/SME";
   onOpenChange: (aberto: boolean) => void;
   onSalvar: () => void;
   onEnviar: () => void;
@@ -81,6 +89,14 @@ export type CriarSolicitacaoManutencaoParams = Omit<SolicitacaoManutencaoFormDat
     arquivos: { arquivo: [File] }[];
   })[];
   enviar?: boolean;
+  servidor_responsavel_ue?: string;
+};
+
+export type CriarSolicitacaoDreParams = Omit<
+  CriarSolicitacaoManutencaoParams,
+  "unidade_educacional"
+> & {
+  diretoria_regional: string;
 };
 
 export type SolicitacaoManutencaoCriada = {
@@ -97,6 +113,15 @@ export type EditarSolicitacaoManutencaoParams = Omit<
     arquivos: ({ uuid: string } | { arquivo: [File] })[];
   })[];
 };
+
+export type EditarSolicitacaoDreParams = Omit<
+  EditarSolicitacaoManutencaoParams,
+  "unidade_educacional" | "servidor_responsavel_ue"
+> &
+  (
+    | { unidade_educacional: string; servidor_responsavel_ue?: string; diretoria_regional?: never }
+    | { unidade_educacional?: never; servidor_responsavel_ue?: never; diretoria_regional: string }
+  );
 
 export type CriarSolicitacaoManutencaoResultado =
   | { success: true; codigo: SolicitacaoManutencaoCriada["codigo"] }
@@ -124,6 +149,7 @@ export type ModalCodigoProps = Readonly<{
 }>;
 
 export type SolicitacaoManutencaoResumo = {
+  criado_por_perfil?: string | null;
   uuid: string;
   codigo: string | number;
   tipo_atendimento: TipoAtendimento;
@@ -155,7 +181,15 @@ export type ServicoManutencaoDetalhe = {
 };
 
 export type SolicitacaoManutencaoDetalhe = SolicitacaoManutencaoResumo & {
-  unidade_educacional: UnidadeEducacionalUsuario;
+  servidor_responsavel_ue?: { uuid: string; nome: string } | null;
+  diretoria_regional?: DiretoriaRegional | null;
+  criado_por_nome?: string | null;
+  criado_por_username?: string | null;
+  criado_em?: string | null;
+  atualizado_por_nome?: string | null;
+  atualizado_em?: string | null;
+  unidade_educacional:
+    (UnidadeEducacionalUsuario & Pick<UnidadeEducacional, "responsaveis">) | null;
   informacoes_adicionais: string;
   nome_usuario?: string | null;
   username?: string | null;
@@ -201,6 +235,7 @@ export type SolicitacaoManutencaoListParams = Partial<
 export type SolicitacaoManutencaoFiltrosProps = Readonly<{
   ehGestorDre: boolean;
   ehGestorSme?: boolean;
+  habilitarConsultaUnidades?: boolean;
   values: SolicitacaoManutencaoFiltrosValues;
   onChange: <Campo extends keyof SolicitacaoManutencaoFiltrosValues>(
     campo: Campo,

@@ -10,16 +10,15 @@ export function BotaoNotificacoes() {
   const router = useRouter();
   const { data } = useQuantidadeNotificacoesNaoLidas();
   const quantidade = data?.quantidade ?? 0;
-  const rotuloQuantidade = quantidade > LIMITE_EXIBICAO ? `${LIMITE_EXIBICAO}+` : String(quantidade);
+  const rotuloQuantidade =
+    quantidade > LIMITE_EXIBICAO ? `${LIMITE_EXIBICAO}+` : String(quantidade);
 
   return (
     <button
       type="button"
       className="flex h-full min-w-15.5 flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-600 mr-4 cursor-pointer mr-8"
       aria-label={
-        quantidade > 0
-          ? `Abrir notificações (${quantidade} não lidas)`
-          : "Abrir notificações"
+        quantidade > 0 ? `Abrir notificações (${quantidade} não lidas)` : "Abrir notificações"
       }
       onClick={() => router.push("/notificacoes")}
     >
@@ -28,7 +27,9 @@ export function BotaoNotificacoes() {
         {quantidade > 0 && (
           <span
             data-testid="quantidade-notificacoes"
-            className="absolute -right-1.5 -top-1.25 flex min-w-3.5 items-center justify-center rounded-full bg-red-600 px-0.5 text-[8px] font-bold leading-none text-white"
+            className={`absolute -right-2 -top-1.5 flex size-4.5 shrink-0 items-center justify-center rounded-full bg-red-600 font-bold leading-none text-white ${
+              rotuloQuantidade.length > 2 ? "text-[7px]" : "text-[9px]"
+            }`}
           >
             {rotuloQuantidade}
           </span>

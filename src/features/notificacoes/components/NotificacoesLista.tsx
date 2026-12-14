@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toastErro, toastSucesso } from "@/components/ui/toast-custom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   useMarcarNotificacoesComoLidas,
@@ -15,7 +16,7 @@ import {
   useOpcoesNotificacoes,
 } from "../hooks/useNotificacoes";
 import type { NotificacaoFiltrosValues } from "../types/notificacoes.types";
-import { criarColunasNotificacoes } from "./ColunasNotificacoes";
+import { criarColunasNotificacoes, rotaDetalheNotificacao } from "./ColunasNotificacoes";
 import { ExcluirNotificacoesModal } from "./ExcluirNotificacoesModal";
 import { NotificacoesFiltros } from "./NotificacoesFiltros";
 
@@ -28,6 +29,7 @@ const FILTROS_INICIAIS: NotificacaoFiltrosValues = {
 };
 
 export function NotificacoesLista() {
+  const router = useRouter();
   const opcoes = useOpcoesNotificacoes();
   const marcarComoLidas = useMarcarNotificacoesComoLidas();
   const [selecionadas, setSelecionadas] = useState<ReadonlySet<string>>(new Set());
@@ -173,6 +175,9 @@ export function NotificacoesLista() {
                       colunas={colunas}
                       obterChave={(notificacao) => notificacao.uuid}
                       atualizando={isFetching}
+                      aoClicarLinha={(notificacao) =>
+                        router.push(rotaDetalheNotificacao(notificacao.uuid))
+                      }
                     />
                   </div>
                 </div>

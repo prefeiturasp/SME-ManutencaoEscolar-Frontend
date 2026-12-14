@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { Button } from "@/components/ui/button";
-import { AdicionarServicoManutencaoModal } from "../components/form/AdicionarServicoManutencaoModal";
+import { AdicionarServicoManutencaoModal } from "../components/form/compartilhados/AdicionarServicoManutencaoModal";
 import type { ServicoManutencao } from "../types/solicitacaoManutencao.types";
 
 const mocks = vi.hoisted(() => ({

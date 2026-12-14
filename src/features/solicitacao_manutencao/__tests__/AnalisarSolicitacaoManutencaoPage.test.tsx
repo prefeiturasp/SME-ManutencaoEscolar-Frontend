@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
-import { AnalisarSolicitacaoManutencaoPage } from "../components/form/AnalisarSolicitacaoManutencaoPage";
+import { AnalisarSolicitacaoManutencaoPage } from "../components/form/dre/AnalisarSolicitacaoManutencaoPage";
 import type { EnviarSolicitacaoGmeSmeResultado } from "../types/analiseDre.types";
 
 const mocks = vi.hoisted(() => ({
@@ -32,7 +32,7 @@ vi.mock("@/stores/useUsuarioStore", () => ({
   useUsuarioStore: (selector: (state: unknown) => unknown) =>
     selector({ usuario: { perfil: { codigo: mocks.perfil } } }),
 }));
-vi.mock("../components/form/DetalhesSolicitacaoManutencao", () => ({
+vi.mock("../components/form/compartilhados/DetalhesSolicitacaoManutencao", () => ({
   DetalhesSolicitacaoManutencao: () => <p>Dados dos detalhes</p>,
 }));
 
@@ -284,7 +284,7 @@ it("bloqueia acesso direto de outro perfil", () => {
 it("bloqueia a análise quando a situação mudou", async () => {
   mocks.buscar.mockResolvedValue({ situacao: "aprovada_dre" });
   preparar();
-  expect(await screen.findByRole("alert")).toHaveTextContent("não está aguardando análise");
+  expect(await screen.findByRole("alert")).toHaveTextContent("não está disponível para análise");
   expect(screen.queryByText("Decisão da DRE")).not.toBeInTheDocument();
 });
 
@@ -301,7 +301,7 @@ it("não abre o modal ao submeter após a situação da solicitação mudar", as
       situacao: "aprovada_dre",
     });
   });
-  expect(await screen.findByRole("alert")).toHaveTextContent("não está aguardando análise");
+  expect(await screen.findByRole("alert")).toHaveTextContent("não está disponível para análise");
   expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
   const formulario = screen
     .getByRole("heading", { name: "Detalhes da solicitação" })
@@ -312,6 +312,19 @@ it("não abre o modal ao submeter após a situação da solicitação mudar", as
   });
   expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   expect(mocks.enviar).not.toHaveBeenCalled();
+});
+
+it("permite analisar necessidade de revisão quando a solicitação é da UE", async () => {
+  mocks.buscar.mockResolvedValue({ situacao: "necessidade_revisao_dre", solicitante: "ue" });
+  preparar();
+  expect(await screen.findByText("Dados dos detalhes")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Decisão da DRE" })).toBeInTheDocument();
+});
+
+it("bloqueia análise de solicitação cujo solicitante é a DRE", async () => {
+  mocks.buscar.mockResolvedValue({ situacao: "aguardando_analise_dre", solicitante: "dre" });
+  preparar();
+  expect(await screen.findByRole("alert")).toHaveTextContent("não está disponível para análise");
 });
 
 it("permite repetir uma consulta com erro", async () => {

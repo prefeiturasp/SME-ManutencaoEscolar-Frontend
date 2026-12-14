@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { VisualizarServicosManutencao } from "../components/form/VisualizarServicosManutencao";
-import { VisualizarSolicitacaoManutencaoPage } from "../components/form/VisualizarSolicitacaoManutencaoPage";
+import { VisualizarServicosManutencao } from "../components/form/compartilhados/VisualizarServicosManutencao";
+import { VisualizarSolicitacaoManutencaoPage } from "../components/form/compartilhados/VisualizarSolicitacaoManutencaoPage";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import type { LoginUser } from "@/features/login/types/login.types";
 
@@ -34,6 +34,134 @@ function preparar() {
 }
 
 describe("Detalhes da solicitação", () => {
+  it.each(["UE", "DRE"])("exibe para %s a situação aguardando análise GME/SME", async (perfil) => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
+    buscar.mockResolvedValue({
+      uuid: "s1", situacao: "aguardando_analise_gme_sme", fase: "solicitacao",
+      tipo_atendimento: "comum", unidade_educacional: { nome: "Escola" },
+      informacoes_adicionais: "", servicos: [],
+    });
+    try {
+      preparar();
+      expect(await screen.findByText("Aguardando análise GME/SME")).toBeInTheDocument();
+    } finally {
+      useUsuarioStore.setState({ usuario: null });
+    }
+  });
+  it("apresenta os dados em leitura para SME aguardando análise", async () => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: "SME" } } as LoginUser });
+    buscar.mockResolvedValue({
+      uuid: "s1", situacao: "aguardando_analise_gme_sme", fase: "solicitacao",
+      tipo_atendimento: "comum", unidade_educacional: { nome: "Escola" },
+      informacoes_adicionais: "Informações existentes", servicos: [],
+    });
+    try {
+      preparar();
+      await screen.findByText("Escola");
+      expect(screen.getByText("Aguardando análise GME/SME")).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Tipo de atendimento" })).toBeDisabled();
+      expect(screen.getByLabelText("Informações adicionais (opcional)")).toHaveAttribute("readonly");
+    } finally {
+      useUsuarioStore.setState({ usuario: null });
+    }
+  });
+  it.each(["UE", "DRE", "SME"])("exibe o responsável salvo para o perfil %s", async (perfil) => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
+    buscar.mockResolvedValue({
+      uuid: "s1",
+      situacao: "aguardando_analise_dre",
+      fase: "solicitacao",
+      tipo_atendimento: "comum",
+      unidade_educacional: {
+        nome: "Escola",
+        responsaveis: [{ uuid: "r1", nome: "Maria" }],
+      },
+      servidor_responsavel_ue: { uuid: "r1", nome: "Maria" },
+      informacoes_adicionais: "",
+      servicos: [],
+    });
+    try {
+      preparar();
+      await screen.findByText("Escola");
+      const campo = screen.queryByLabelText("Servidor responsável pelo cadastro");
+      expect(campo).toBeDisabled();
+      expect(campo).toHaveValue("Maria");
+    } finally {
+      useUsuarioStore.setState({ usuario: null });
+    }
+  });
+  it.each([
+    ["DRE", "ue", "aguardando_analise_dre", true],
+    ["DRE", "ue", "necessidade_revisao_dre", true],
+    ["DRE", "dre", "aguardando_analise_dre", false],
+    ["DRE", "DRE", "necessidade_revisao_dre", false],
+    ["DRE", "ue", "aprovada_dre", false],
+    ["UE", "ue", "aguardando_analise_dre", false],
+    ["SME", "ue", "necessidade_revisao_dre", false],
+  ])(
+    "controla o botão de análise para perfil %s, solicitante %s e situação %s",
+    async (perfil, solicitante, situacao, permitido) => {
+      useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
+      buscar.mockResolvedValue({
+        uuid: "s1",
+        solicitante,
+        criado_por_perfil: solicitante.toUpperCase(),
+        situacao,
+        fase: "solicitacao",
+        tipo_atendimento: "comum",
+        unidade_educacional: { nome: "Escola" },
+        informacoes_adicionais: "",
+        servicos: [],
+      });
+      try {
+        preparar();
+        await screen.findByText("Escola");
+        const analisar = screen.queryByRole("link", { name: "Analisar solicitação" });
+        if (permitido) {
+          expect(analisar).toHaveAttribute("href", "/solicitacao_manutencao/analisar/s1");
+          expect(
+            screen.queryByRole("button", { name: "Editar solicitação" }),
+          ).not.toBeInTheDocument();
+        } else if (perfil === "DRE" && situacao === "necessidade_revisao_dre") {
+          expect(analisar).not.toBeInTheDocument();
+          expect(screen.getByRole("link", { name: "Editar solicitação" })).toHaveAttribute(
+            "href",
+            "/solicitacao_manutencao/s1/editar-dre",
+          );
+        } else {
+          expect(analisar).not.toBeInTheDocument();
+          expect(screen.getByRole("button", { name: "Editar solicitação" })).toBeDisabled();
+        }
+      } finally {
+        useUsuarioStore.setState({ usuario: null });
+      }
+    },
+  );
+  it.each(["nao_enviado_gme_sme", "necessidade_revisao_dre"])(
+    "permite edição da DRE em %s sem dados de unidade ou solicitante",
+    async (situacao) => {
+      useUsuarioStore.setState({ usuario: { perfil: { codigo: "DRE" } } as LoginUser });
+      buscar.mockResolvedValue({
+        uuid: "s1",
+        criado_por_perfil: "DRE",
+        situacao,
+        fase: "solicitacao",
+        tipo_atendimento: "comum",
+        unidade_educacional: null,
+        informacoes_adicionais: "",
+        servicos: [],
+      });
+      try {
+        preparar();
+        expect(await screen.findByRole("link", { name: "Editar solicitação" })).toHaveAttribute(
+          "href",
+          "/solicitacao_manutencao/s1/editar-dre",
+        );
+      } finally {
+        useUsuarioStore.setState({ usuario: null });
+      }
+    },
+  );
   it.each(["DRE", "UE"])(
     "exibe a situação aguardando análise na visualização da %s",
     async (perfil) => {
@@ -62,8 +190,10 @@ describe("Detalhes da solicitação", () => {
     ["execucao_agendada", false],
     [undefined, false],
   ])("controla edição pela situação %s", async (situacao, permitido) => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE" } } as LoginUser });
     buscar.mockResolvedValue({
       uuid: "s1",
+      criado_por_perfil: "UE",
       situacao,
       tipo_atendimento: "comum",
       unidade_educacional: { nome: "Escola" },
@@ -132,8 +262,10 @@ describe("Detalhes da solicitação", () => {
     }
   });
   it("carrega os detalhes e permite consultar sem editar nem salvar", async () => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE" } } as LoginUser });
     buscar.mockResolvedValue({
       uuid: "s1",
+      criado_por_perfil: "UE",
       codigo: 123,
       situacao: "nao_enviado_dre",
       tipo_atendimento: "comum",

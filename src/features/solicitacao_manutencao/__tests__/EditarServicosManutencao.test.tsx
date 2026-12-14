@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   EditarServicosManutencao,
   type ServicoEmEdicao,
-} from "../components/form/EditarServicosManutencao";
-import { ServicosManutencao } from "../components/form/ServicosManutencao";
+} from "../components/form/ue/EditarServicosManutencao";
+import { ServicosManutencao } from "../components/form/compartilhados/ServicosManutencao";
 import type { ServicoManutencao } from "../types/solicitacaoManutencao.types";
 
-vi.mock("../components/form/ServicosManutencao", () => ({ ServicosManutencao: vi.fn(() => null) }));
+vi.mock("../components/form/compartilhados/ServicosManutencao", () => ({ ServicosManutencao: vi.fn(() => null) }));
 beforeEach(() => vi.clearAllMocks());
 
 const original: ServicoEmEdicao = {

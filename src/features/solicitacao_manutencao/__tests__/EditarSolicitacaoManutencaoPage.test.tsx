@@ -1,8 +1,9 @@
+import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
-import { EditarSolicitacaoManutencaoPage } from "../components/form/EditarSolicitacaoManutencaoPage";
+import { EditarSolicitacaoManutencaoPage } from "../components/form/ue/EditarSolicitacaoManutencaoPage";
 import {
   editarEEnviarSolicitacaoManutencaoAction,
   editarSolicitacaoManutencaoAction,
@@ -19,7 +20,21 @@ vi.mock("../services/editarSolicitacaoManutencao.api", () => ({
   editarEEnviarSolicitacaoManutencaoAction: vi.fn(),
   editarSolicitacaoManutencaoAction: vi.fn(),
 }));
+vi.mock("@/services/arquivos/otimizar-imagem", () => ({
+  otimizarImagemNoServidor: vi.fn(async (arquivo: File) => arquivo),
+}));
 beforeEach(() => {
+  useUsuarioStore.setState({
+    usuario: {
+      perfil: { codigo: "UE", descricao: "UE" },
+      nome: "UE",
+      codigoRfOuCpf: "",
+      cargo: "",
+      diretoriaRegional: null,
+      unidadeEducacional: null,
+      funcionalidades: [],
+    },
+  });
   vi.clearAllMocks();
   vi.mocked(editarSolicitacaoManutencaoAction).mockResolvedValue({ success: true, codigo: "0012" });
   vi.mocked(editarEEnviarSolicitacaoManutencaoAction).mockResolvedValue({
@@ -45,6 +60,7 @@ vi.mock("@/features/servico/hooks/useOpcoesServicos", () => ({
 
 function preparar(situacao: string, alteracoes: Record<string, unknown> = {}) {
   buscar.mockResolvedValue({
+    criado_por_perfil: "UE",
     uuid: "s1",
     situacao,
     unidade_educacional: { uuid: "ue1", nome: "Escola da solicitação" },
@@ -100,6 +116,7 @@ it.each([false, true])(
   "atualiza dados em cache antes de editar e preserva UUIDs dos itens e anexos, enviar=%s",
   async (enviar) => {
     const antiga = {
+      criado_por_perfil: "UE",
       uuid: "s1",
       situacao: "nao_enviado_dre",
       unidade_educacional: { uuid: "ue1", nome: "Escola da solicitação" },
@@ -316,11 +333,17 @@ it("permite visualizar imagem nova e remover pela galeria sem aceitar PDF", asyn
     const modal = within(screen.getByRole("dialog"));
     const input = modal.getByLabelText("Fotos do local do reparo");
     fireEvent.change(input, { target: { files: [new File(["pdf"], "anexo.pdf")] } });
-    expect(modal.getByRole("alert")).toHaveTextContent("Selecione arquivos PNG, JPG e JPEG.");
+    expect(modal.getByRole("alert")).toHaveTextContent("Selecione arquivos PNG, JPG, JPEG e WEBP.");
     fireEvent.change(input, {
       target: { files: [new File(["foto"], "nova.jpg", { type: "image/jpeg" })] },
     });
+
     expect(modal.queryByRole("alert")).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(modal.getByRole("button", { name: "Remover arquivo nova.jpg" })).toBeInTheDocument();
+    });
+
     await user.click(modal.getByRole("button", { name: "Próximo anexo" }));
     expect(modal.getByRole("img")).toHaveAttribute("src", "blob:nova-imagem");
     await user.click(modal.getByRole("button", { name: "Remover imagem nova.jpg" }));

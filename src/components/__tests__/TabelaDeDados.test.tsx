@@ -22,6 +22,45 @@ const servicoInativo: ServicoTeste = {
 };
 
 describe("TabelaDeDados", () => {
+  it("chama aoClicarLinha ao clicar na linha, exceto em elementos interativos", async () => {
+    const aoClicarLinha = vi.fn();
+    const { default: userEvent } = await import("@testing-library/user-event");
+
+    render(
+      <TabelaDeDados<ServicoTeste>
+        dados={[servicoAtivo]}
+        obterChave={(servico) => servico.uuid}
+        aoClicarLinha={aoClicarLinha}
+        colunas={[
+          { id: "nome", titulo: "Nome", renderizar: (servico) => servico.nome },
+          {
+            id: "acao",
+            titulo: "Ação",
+            renderizar: () => <button type="button">Ação interna</button>,
+          },
+        ]}
+      />,
+    );
+
+    await userEvent.click(screen.getByText("Elétrica"));
+    expect(aoClicarLinha).toHaveBeenCalledExactlyOnceWith(servicoAtivo);
+
+    await userEvent.click(screen.getByRole("button", { name: "Ação interna" }));
+    expect(aoClicarLinha).toHaveBeenCalledTimes(1);
+  });
+
+  it("não torna a linha clicável sem aoClicarLinha", () => {
+    render(
+      <TabelaDeDados<ServicoTeste>
+        dados={[servicoAtivo]}
+        obterChave={(servico) => servico.uuid}
+        colunas={[{ id: "nome", titulo: "Nome", renderizar: (servico) => servico.nome }]}
+      />,
+    );
+
+    expect(screen.getByText("Elétrica").closest("tr")).not.toHaveClass("cursor-pointer");
+  });
+
   it("deve renderizar cabeçalhos, título acessível e dados", () => {
     const obterChave = vi.fn((servico: ServicoTeste) => servico.uuid);
 

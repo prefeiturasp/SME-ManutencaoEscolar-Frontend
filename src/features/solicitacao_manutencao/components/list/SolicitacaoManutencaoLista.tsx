@@ -9,16 +9,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useOpcoesSolicitacaoManutencao } from "@/features/solicitacao_manutencao/hooks/useOpcoesSolicitacaoManutencao";
 import { useSolicitacoesManutencao } from "@/features/solicitacao_manutencao/hooks/useSolicitacoesManutencao";
+import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
 import type {
   SolicitacaoManutencaoFiltrosValues,
   SolicitacaoManutencaoResumo,
 } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
+import { useQueries } from "@tanstack/react-query";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { criarColunasSolicitacaoManutencao } from "./ColunasSolicitacaoManutencao";
 import { SolicitacaoManutencaoFiltros } from "./SolicitacaoManutencaoFiltros";
 import { EnviarSolicitacaoDreModal } from "./EnviarSolicitacaoDreModal";
+import { EnviarSolicitacaoGmeSmeListaModal } from "./EnviarSolicitacaoGmeSmeListaModal";
+import { SelecionarSolicitanteModal } from "./SelecionarSolicitanteModal";
 
 const FILTROS_INICIAIS: SolicitacaoManutencaoFiltrosValues = {
   codigo: "",
@@ -34,7 +39,27 @@ const FILTROS_INICIAIS: SolicitacaoManutencaoFiltrosValues = {
 };
 const ROTA_CADASTRO = "/solicitacao_manutencao/nova-solicitacao";
 
+function obterFiltrosVisiveis(
+  aplicados: SolicitacaoManutencaoFiltrosValues,
+  ehGestorDre: boolean,
+  ehGestorSme: boolean,
+) {
+  if (ehGestorDre) return aplicados;
+  const filtrosComuns = {
+    codigo: aplicados.codigo,
+    fase: aplicados.fase,
+    situacao: aplicados.situacao,
+    tipo_atendimento: aplicados.tipo_atendimento,
+    data_envio_after: aplicados.data_envio_after,
+    data_envio_before: aplicados.data_envio_before,
+  };
+  if (ehGestorSme)
+    return { ...filtrosComuns, solicitante: aplicados.solicitante, servico: aplicados.servico };
+  return filtrosComuns;
+}
+
 export function SolicitacaoManutencaoLista() {
+  const [selecionarSolicitante, setSelecionarSolicitante] = useState(false);
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
   const ehGestorDre = perfil === "DRE";
   const ehGestorSme = perfil === "SME";
@@ -50,7 +75,7 @@ export function SolicitacaoManutencaoLista() {
     tipos: tipos.data ?? [],
     ehGestorDre,
     ehGestorSme,
-    onEnviar: ehUe ? setSolicitacaoParaEnviar : undefined,
+    onEnviar: ehUe || ehGestorDre ? setSolicitacaoParaEnviar : undefined,
   });
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS);
   const [aplicados, setAplicados] = useState(FILTROS_INICIAIS);
@@ -78,24 +103,35 @@ export function SolicitacaoManutencaoLista() {
     page: pagina,
     page_size: registrosPorPagina,
   });
-  const solicitacoes = data?.results ?? [];
+  const solicitacoesListadas = data?.results ?? [];
+  const situacoesEditaveis = ehGestorDre
+    ? ["nao_enviado_gme_sme", "necessidade_revisao_dre"]
+    : ["nao_enviado_dre", "necessidade_revisao_ue"];
+  const semPerfilCriador = solicitacoesListadas.filter(
+    (solicitacao) =>
+      !ehGestorSme &&
+      !solicitacao.criado_por_perfil &&
+      situacoesEditaveis.includes(solicitacao.situacao),
+  );
+  const detalhes = useQueries({
+    queries: semPerfilCriador.map((solicitacao) => ({
+      queryKey: ["solicitacoes-manutencao", "detalhe", solicitacao.uuid],
+      queryFn: () => buscarSolicitacaoManutencaoAction(solicitacao.uuid),
+      refetchOnWindowFocus: false,
+    })),
+  });
+  const perfisPorUuid = new Map(
+    semPerfilCriador.map((solicitacao, indice) => [
+      solicitacao.uuid,
+      detalhes[indice].data?.criado_por_perfil,
+    ]),
+  );
+  const solicitacoes = solicitacoesListadas.map((solicitacao) => ({
+    ...solicitacao,
+    criado_por_perfil: solicitacao.criado_por_perfil || perfisPorUuid.get(solicitacao.uuid),
+  }));
   const total = data?.count ?? 0;
-  const filtrosComuns = {
-    codigo: aplicados.codigo,
-    fase: aplicados.fase,
-    situacao: aplicados.situacao,
-    tipo_atendimento: aplicados.tipo_atendimento,
-    data_envio_after: aplicados.data_envio_after,
-    data_envio_before: aplicados.data_envio_before,
-  };
-  const filtrosSme = {
-    ...filtrosComuns,
-    solicitante: aplicados.solicitante,
-    servico: aplicados.servico,
-  };
-  let filtrosVisiveis = filtrosComuns;
-  if (ehGestorDre) filtrosVisiveis = aplicados;
-  else if (ehGestorSme) filtrosVisiveis = filtrosSme;
+  const filtrosVisiveis = obterFiltrosVisiveis(aplicados, ehGestorDre, ehGestorSme);
   const possuiFiltros = Object.values(filtrosVisiveis).some((valor) => valor.length > 0);
 
   const semFiltroDescricao = ehGestorSme
@@ -126,19 +162,31 @@ export function SolicitacaoManutencaoLista() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-xl font-semibold text-gray">Solicitações de manutenção</h1>
-        {!ehGestorSme && (
-          <Button asChild variant="default" size="big-lg">
-            <Link href={ROTA_CADASTRO} className="flex items-center gap-2">
-              <PlusIcon />
-              Nova solicitação
-            </Link>
+        {ehGestorDre ? (
+          <Button
+            type="button"
+            variant="default"
+            size="big-lg"
+            onClick={() => setSelecionarSolicitante(true)}
+          >
+            <PlusIcon /> Nova solicitação
           </Button>
+        ) : (
+          !ehGestorSme && (
+            <Button asChild variant="default" size="big-lg">
+              <Link href={ROTA_CADASTRO} className="flex items-center gap-2">
+                <PlusIcon />
+                Nova solicitação
+              </Link>
+            </Button>
+          )
         )}
       </div>
       <Card className="gap-4 p-6">
         <SolicitacaoManutencaoFiltros
           ehGestorDre={ehGestorDre}
           ehGestorSme={ehGestorSme}
+          habilitarConsultaUnidades={!isLoading}
           values={filtros}
           onChange={(campo, valor) => setFiltros((atuais) => ({ ...atuais, [campo]: valor }))}
           onSearch={buscar}
@@ -160,16 +208,27 @@ export function SolicitacaoManutencaoLista() {
           {!isLoading &&
             !isError &&
             (total === 0 ? (
-              <ListaVazio
-                titulo={
-                  possuiFiltros
-                    ? "Não encontramos dados para esta busca"
-                    : "Não há solicitações cadastradas"
-                }
-                descricao={descricaoListaVazia}
-                textoBotao={possuiFiltros || ehGestorSme ? "" : "Nova solicitação"}
-                href={ROTA_CADASTRO}
-              />
+              <div className="text-center">
+                <ListaVazio
+                  titulo={
+                    possuiFiltros
+                      ? "Não encontramos dados para esta busca"
+                      : "Não há solicitações cadastradas"
+                  }
+                  descricao={descricaoListaVazia}
+                  textoBotao={possuiFiltros || ehGestorSme || ehGestorDre ? "" : "Nova solicitação"}
+                  href={ROTA_CADASTRO}
+                />
+                {!possuiFiltros && ehGestorDre && (
+                  <Button
+                    type="button"
+                    className="mt-4"
+                    onClick={() => setSelecionarSolicitante(true)}
+                  >
+                    <PlusIcon /> Nova solicitação
+                  </Button>
+                )}
+              </div>
             ) : (
               <>
                 <div className="overflow-x-auto">
@@ -196,6 +255,9 @@ export function SolicitacaoManutencaoLista() {
             ))}
         </CardContent>
       </Card>
+      {selecionarSolicitante && ehGestorDre && (
+        <SelecionarSolicitanteComNavegacao onFechar={() => setSelecionarSolicitante(false)} />
+      )}
       {ehUe && solicitacaoParaEnviar && (
         <EnviarSolicitacaoDreModal
           key={solicitacaoParaEnviar.uuid}
@@ -203,6 +265,23 @@ export function SolicitacaoManutencaoLista() {
           onFechar={() => setSolicitacaoParaEnviar(null)}
         />
       )}
+      {ehGestorDre && solicitacaoParaEnviar && (
+        <EnviarSolicitacaoGmeSmeListaModal
+          key={solicitacaoParaEnviar.uuid}
+          uuid={solicitacaoParaEnviar.uuid}
+          onFechar={() => setSolicitacaoParaEnviar(null)}
+        />
+      )}
     </div>
+  );
+}
+
+function SelecionarSolicitanteComNavegacao({ onFechar }: Readonly<{ onFechar: () => void }>) {
+  const router = useRouter();
+  return (
+    <SelecionarSolicitanteModal
+      onFechar={onFechar}
+      onContinuar={(tipo) => router.push(`${ROTA_CADASTRO}/${tipo}`)}
+    />
   );
 }

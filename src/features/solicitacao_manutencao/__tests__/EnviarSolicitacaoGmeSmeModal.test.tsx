@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
-import { EnviarSolicitacaoGmeSmeModal } from "../components/form/EnviarSolicitacaoGmeSmeModal";
+import { EnviarSolicitacaoGmeSmeModal } from "../components/form/dre/EnviarSolicitacaoGmeSmeModal";
 import type { EnviarSolicitacaoGmeSmeResultado } from "../types/analiseDre.types";
 
 const mocks = vi.hoisted(() => ({ enviar: vi.fn(), reprovar: vi.fn(), fechar: vi.fn() }));

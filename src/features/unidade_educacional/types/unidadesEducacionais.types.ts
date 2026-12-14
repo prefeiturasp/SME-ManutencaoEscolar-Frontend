@@ -52,6 +52,16 @@ export type UnidadeEducacional = {
   responsaveis?: ResponsavelUnidadeEducacional[];
 };
 
+export type UnidadePorCodigoEol = Omit<
+  UnidadeEducacional,
+  "diretoria_regional" | "tipo_escola" | "subprefeitura" | "lote"
+> & {
+  diretoria_regional?: { id: number; nome_curto: string } | null;
+  tipo_escola?: { uuid: string; sigla: string } | null;
+  subprefeitura?: { uuid: string; nome: string } | null;
+  lote?: { uuid: string; nome: string } | null;
+};
+
 export type TabelaUnidadesEducacionaisProps = {
   unidades: UnidadeEducacional[];
   colunas: ColunaTabela<UnidadeEducacional>[];

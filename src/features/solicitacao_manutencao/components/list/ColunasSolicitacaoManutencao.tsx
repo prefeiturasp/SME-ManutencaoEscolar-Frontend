@@ -4,8 +4,10 @@ import type { Opcao } from "@/components/types/opcao.types";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { SolicitacaoManutencaoResumo } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
+import { podeAnalisarSolicitacaoDre } from "@/features/solicitacao_manutencao/utils/podeAnalisarSolicitacaoDre";
+import { podeEditarSolicitacao } from "@/features/solicitacao_manutencao/utils/podeEditarSolicitacao";
 import { format, isValid, parseISO } from "date-fns";
-import { FileText, Pencil, Search, Send } from "lucide-react";
+import { Pencil, Search, Send } from "lucide-react";
 import Link from "next/link";
 
 function obterRotulo(valor: string, opcoes: readonly { value: string; label: string }[]) {
@@ -39,8 +41,11 @@ function renderizarAcoesSme(solicitacao: SolicitacaoManutencaoResumo) {
           <span className="inline-flex">
             {podeAnalisar ? (
               <Button asChild variant="outline" size="icon">
-                <Link href={visualizar} aria-label={rotulo}>
-                  <FileText className="size-4" />
+                <Link
+                  href={`/solicitacao_manutencao/analisar/${solicitacao.uuid}`}
+                  aria-label={rotulo}
+                >
+                  <DetalhesSolicitacaoIcon aria-hidden="true" className="size-4" />
                 </Link>
               </Button>
             ) : (
@@ -52,7 +57,7 @@ function renderizarAcoesSme(solicitacao: SolicitacaoManutencaoResumo) {
                 aria-label={rotulo}
                 className="disabled:pointer-events-auto disabled:cursor-not-allowed"
               >
-                <FileText className="size-4" />
+                <DetalhesSolicitacaoIcon aria-hidden="true" className="size-4" />
               </Button>
             )}
           </span>
@@ -127,12 +132,9 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
       classNameCelula: "w-px border-l whitespace-nowrap",
       renderizar: (solicitacao) => {
         if (opcoes.ehGestorSme) return renderizarAcoesSme(solicitacao);
-        const podeAnalisar =
-          opcoes.ehGestorDre && solicitacao.situacao === "aguardando_analise_dre";
-        const podeEditar =
-          !opcoes.ehGestorDre &&
-          (solicitacao.situacao === "necessidade_revisao_ue" ||
-            solicitacao.situacao === "nao_enviado_dre");
+        const podeAnalisar = opcoes.ehGestorDre && podeAnalisarSolicitacaoDre(solicitacao);
+        const rotaEdicao = opcoes.ehGestorDre ? "editar-dre" : "editar";
+        const podeEditar = podeEditarSolicitacao(solicitacao, opcoes.ehGestorDre ? "DRE" : "UE");
         return (
           <div className="flex w-max gap-2">
             <Tooltip>
@@ -148,6 +150,21 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
               </TooltipTrigger>
               <TooltipContent>Detalhes da solicitação</TooltipContent>
             </Tooltip>
+            {podeEditar && podeAnalisar && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button asChild variant="outline" size="icon">
+                    <Link
+                      href={`/solicitacao_manutencao/${solicitacao.uuid}/editar-dre`}
+                      aria-label={`Editar solicitação ${solicitacao.codigo}`}
+                    >
+                      <Pencil className="size-4" />
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Editar solicitação</TooltipContent>
+              </Tooltip>
+            )}
             <Tooltip>
               <TooltipTrigger asChild>
                 {podeEditar || podeAnalisar ? (
@@ -156,7 +173,7 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
                       href={
                         podeAnalisar
                           ? `/solicitacao_manutencao/analisar/${solicitacao.uuid}`
-                          : `/solicitacao_manutencao/${solicitacao.uuid}/editar`
+                          : `/solicitacao_manutencao/${solicitacao.uuid}/${rotaEdicao}`
                       }
                       aria-label={`${podeAnalisar ? "Analisar" : "Editar"} solicitação ${solicitacao.codigo}`}
                     >
@@ -193,9 +210,9 @@ export function criarColunasSolicitacaoManutencao(opcoes: {
                     size="icon"
                     aria-label={`${rotuloEnviar} ${solicitacao.codigo}`}
                     disabled={
-                      opcoes.ehGestorDre ||
                       !opcoes.onEnviar ||
-                      solicitacao.situacao !== "nao_enviado_dre"
+                      solicitacao.situacao !==
+                        (opcoes.ehGestorDre ? "nao_enviado_gme_sme" : "nao_enviado_dre")
                     }
                     onClick={() => opcoes.onEnviar?.(solicitacao)}
                     className="disabled:pointer-events-auto disabled:cursor-not-allowed"

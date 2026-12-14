@@ -25,9 +25,7 @@ type OpcoesColunas = {
   onAlternarTodas?: () => void;
 };
 
-export function criarColunasNotificacoes(
-  opcoes: OpcoesColunas,
-): ColunaTabela<NotificacaoResumo>[] {
+export function criarColunasNotificacoes(opcoes: OpcoesColunas): ColunaTabela<NotificacaoResumo>[] {
   const colunaSelecao: ColunaTabela<NotificacaoResumo>[] = opcoes.onAlternar
     ? [
         {
@@ -47,13 +45,15 @@ export function criarColunasNotificacoes(
           ),
           classNameCabecalho: "w-px",
           renderizar: (notificacao) => (
-            <input
-              type="checkbox"
-              aria-label={`Selecionar notificação ${notificacao.codigo}`}
-              checked={opcoes.selecionadas?.has(notificacao.uuid) ?? false}
-              onChange={() => opcoes.onAlternar?.(notificacao.uuid)}
-              className="size-4 accent-primary"
-            />
+            <label className="-m-2 flex cursor-pointer items-center p-2">
+              <input
+                type="checkbox"
+                aria-label={`Selecionar notificação ${notificacao.codigo}`}
+                checked={opcoes.selecionadas?.has(notificacao.uuid) ?? false}
+                onChange={() => opcoes.onAlternar?.(notificacao.uuid)}
+                className="size-4 accent-primary"
+              />
+            </label>
           ),
         },
       ]
@@ -87,10 +87,7 @@ export function criarColunasNotificacoes(
       classNameCabecalho: "border-l text-left font-bold text-gray",
       classNameCelula: "border-l",
       renderizar: (notificacao) => (
-        <Link
-          href={rotaDetalheNotificacao(notificacao.uuid)}
-          className="hover:underline"
-        >
+        <Link href={rotaDetalheNotificacao(notificacao.uuid)} className="hover:underline">
           {notificacao.titulo}
         </Link>
       ),

@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import Page from "../visualizar/[uuid]/page";
 
 vi.mock(
-  "@/features/solicitacao_manutencao/components/form/VisualizarSolicitacaoManutencaoPage",
+  "@/features/solicitacao_manutencao/components/form/compartilhados/VisualizarSolicitacaoManutencaoPage",
   () => ({
     VisualizarSolicitacaoManutencaoPage: ({ uuid }: { uuid: string }) => <p>Solicitação {uuid}</p>,
   }),

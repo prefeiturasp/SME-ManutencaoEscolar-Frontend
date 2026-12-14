@@ -1,8 +1,25 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ConfirmarSolicitacaoManutencaoModal } from "../components/form/ConfirmarSolicitacaoManutencaoModal";
+import { ConfirmarSolicitacaoManutencaoModal } from "../components/form/ue/ConfirmarSolicitacaoManutencaoModal";
 
 describe("ConfirmarSolicitacaoManutencaoModal", () => {
+  it("exibe o destino GME/SME na confirmação da DRE", () => {
+    render(
+      <ConfirmarSolicitacaoManutencaoModal
+        aberto
+        destino="GME/SME"
+        onOpenChange={vi.fn()}
+        onSalvar={vi.fn()}
+        onEnviar={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(/ainda não foi enviada para aprovação da GME\/SME/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("A solicitação será enviada agora para análise da GME/SME."),
+    ).toBeInTheDocument();
+  });
   it("revisa sem salvar e encaminha cada ação ao callback correto", () => {
     const props = { aberto: true, onOpenChange: vi.fn(), onSalvar: vi.fn(), onEnviar: vi.fn() };
     render(<ConfirmarSolicitacaoManutencaoModal {...props} />);

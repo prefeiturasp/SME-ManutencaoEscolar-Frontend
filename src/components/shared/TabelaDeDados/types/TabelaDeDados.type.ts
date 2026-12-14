@@ -15,5 +15,7 @@ export type DataTableProps<T> = {
   colunas: ColunaTabela<T>[];
   obterChave: (item: T) => Key;
   classNameLinha?: string | ((item: T) => string);
+  /** Chamado ao clicar na linha, exceto em links, botões e campos de formulário. */
+  aoClicarLinha?: (item: T) => void;
   atualizando?: boolean;
 };

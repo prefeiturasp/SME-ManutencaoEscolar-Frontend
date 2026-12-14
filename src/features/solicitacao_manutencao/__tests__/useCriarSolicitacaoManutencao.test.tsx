@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCriarSolicitacaoManutencao } from "../hooks/useCriarSolicitacaoManutencao";
+import { criarSolicitacaoDreAction } from "../services/criarSolicitacaoDre.api";
 import {
   criarSolicitacaoManutencaoAction,
   criarEEnviarSolicitacaoManutencaoAction,
@@ -16,8 +17,22 @@ vi.mock("../services/criarSolicitacaoManutencao.api", () => ({
   criarSolicitacaoManutencaoAction: vi.fn(),
   criarEEnviarSolicitacaoManutencaoAction: vi.fn(),
 }));
+vi.mock("../services/criarSolicitacaoDre.api", () => ({ criarSolicitacaoDreAction: vi.fn() }));
 
 describe("useCriarSolicitacaoManutencao", () => {
+  it.each([false, true])("usa o serviço da DRE para a UE com enviar=%s", async (enviar) => {
+    const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    vi.mocked(criarSolicitacaoDreAction).mockResolvedValue({ success: true, codigo: "1" });
+    const { result } = renderHook(() => useCriarSolicitacaoManutencao(true), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    const dados = { unidade_educacional: "ue", servidor_responsavel_ue: "servidor", tipo_atendimento: "comum" as const, servicos: [], enviar };
+    await act(async () => { await result.current.mutateAsync(dados); });
+    expect(criarSolicitacaoDreAction).toHaveBeenCalledWith(dados);
+    client.clear();
+  });
   it("propaga erro inesperado sem redirecionar", async () => {
     const erro = new Error("Sem conexão");
     vi.mocked(criarSolicitacaoManutencaoAction).mockRejectedValueOnce(erro);

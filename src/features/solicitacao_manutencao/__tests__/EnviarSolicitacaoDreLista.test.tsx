@@ -43,6 +43,7 @@ vi.mock("@/components/ui/confirmaDialogo", async (importOriginal) => {
 function detalhe(): SolicitacaoManutencaoDetalhe {
   return {
     uuid: "sol1",
+    criado_por_perfil: "UE",
     codigo: "0000018",
     solicitante: "UE",
     situacao: "nao_enviado_dre",
@@ -217,7 +218,7 @@ it.each([
   if (cenario === "sem serviços") dados.servicos = [];
   if (cenario === "sem anexos") dados.servicos[0].arquivos = [];
   if (cenario === "sem descrição") dados.servicos[0].descricao = " ";
-  if (cenario === "sem unidade") dados.unidade_educacional.uuid = "";
+  if (cenario === "sem unidade") dados.unidade_educacional = null;
   if (cenario === "situação alterada") dados.situacao = "aguardando_analise_dre";
   if (cenario === "em revisão") dados.situacao = "necessidade_revisao_ue";
   mocks.buscar.mockResolvedValueOnce(dados);

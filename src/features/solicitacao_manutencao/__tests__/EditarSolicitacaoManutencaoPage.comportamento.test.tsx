@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
-import { EditarSolicitacaoManutencaoPage } from "../components/form/EditarSolicitacaoManutencaoPage";
-import { EditarServicosManutencao } from "../components/form/EditarServicosManutencao";
-import { ConfirmarSolicitacaoManutencaoModal } from "../components/form/ConfirmarSolicitacaoManutencaoModal";
-import { DadosSolicitacaoManutencao } from "../components/form/DadosSolicitacaoManutencao";
+import { DadosSolicitacaoManutencao } from "../components/form/compartilhados/DadosSolicitacaoManutencao";
+import { ConfirmarSolicitacaoManutencaoModal } from "../components/form/ue/ConfirmarSolicitacaoManutencaoModal";
+import { EditarServicosManutencao } from "../components/form/ue/EditarServicosManutencao";
+import { EditarSolicitacaoManutencaoPage } from "../components/form/ue/EditarSolicitacaoManutencaoPage";
 import { useSolicitacaoManutencaoEnviadaStore } from "../stores/useSolicitacaoManutencaoEnviadaStore";
 
 const mocks = vi.hoisted(() => ({
@@ -44,13 +44,13 @@ vi.mock("../hooks/useExcluirSolicitacaoManutencao", () => ({
 vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
   buscarSolicitacaoManutencaoAction: mocks.buscar,
 }));
-vi.mock("../components/form/EditarServicosManutencao", () => ({
+vi.mock("../components/form/ue/EditarServicosManutencao", () => ({
   EditarServicosManutencao: vi.fn(() => null),
 }));
-vi.mock("../components/form/DadosSolicitacaoManutencao", () => ({
+vi.mock("../components/form/compartilhados/DadosSolicitacaoManutencao", () => ({
   DadosSolicitacaoManutencao: vi.fn(() => null),
 }));
-vi.mock("../components/form/ConfirmarSolicitacaoManutencaoModal", () => ({
+vi.mock("../components/form/ue/ConfirmarSolicitacaoManutencaoModal", () => ({
   ConfirmarSolicitacaoManutencaoModal: vi.fn(
     (props: ComponentProps<typeof ConfirmarSolicitacaoManutencaoModal>) =>
       props.aberto ? (
@@ -82,6 +82,7 @@ beforeEach(() => {
   mocks.consulta.isPending = false;
   mocks.consulta.isError = false;
   mocks.consulta.data = {
+    criado_por_perfil: "UE",
     uuid: "sol1",
     situacao: "necessidade_revisao_ue",
     username: "26755818011",
@@ -102,6 +103,12 @@ beforeEach(() => {
 function modal() {
   return vi.mocked(ConfirmarSolicitacaoManutencaoModal).mock.lastCall![0];
 }
+
+it("bloqueia acesso direto pela UE a uma solicitação criada pela DRE", () => {
+  mocks.consulta.data.criado_por_perfil = "DRE";
+  render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  expect(screen.getByRole("alert")).toHaveTextContent("não está disponível para edição");
+});
 function itens() {
   return vi.mocked(EditarServicosManutencao).mock.lastCall![0];
 }
@@ -167,7 +174,7 @@ it("salva sem envio, altera tipo e informações e preserva a identidade dos ser
   fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), {
     target: { value: "Nova observação" },
   });
-  const novo = new File(["nova"], "nova.jpg");
+  const novo = new File(["nova"], "nova.jpg", { type: "image/jpeg" });
   act(() => itens().onChange(itens().valor.map((item) => ({ ...item, novosArquivos: [novo] }))));
   fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
   expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -262,7 +269,7 @@ it("não abre confirmação enquanto uma gravação está pendente", () => {
 
 it("envia serviço novo com arquivo sem exigir uma lista de anexos existentes", async () => {
   render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
-  const novo = new File(["nova"], "nova.jpg");
+  const novo = new File(["nova"], "nova.jpg", { type: "image/jpeg" });
   act(() =>
     itens().onChange([
       { ...itens().valor[0], arquivos: undefined, novosArquivos: [novo] },

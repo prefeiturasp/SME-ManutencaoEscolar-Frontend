@@ -46,3 +46,7 @@ export const STATUS_OPCOES = [
     label: "Inativo",
   },
 ] as const;
+
+export const TAMANHO_MAXIMO_ARQUIVO = 2 * 1024 * 1024;
+export const TAMANHO_MAXIMO_TOTAL_ARQUIVOS = 10 * 1024 * 1024;
+export const MENSAGEM_LIMITE_TOTAL_ARQUIVOS = "A soma dos arquivos não pode ultrapassar 10 MB!";
