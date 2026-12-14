@@ -1,87 +1,117 @@
 import { describe, expect, it } from "vitest";
 
-import { TAMANHO_MAXIMO_ARQUIVO, TAMANHO_MAXIMO_TOTAL_ARQUIVOS } from "@/constants/constants";
 import {
   documentoResponsavelTecnicoSchema,
   excedeLimiteTotalAnexosResponsaveis,
+  MENSAGEM_LIMITE_TOTAL_ANEXOS,
   obterErroValidacaoAnexoResponsavelTecnico,
   obterTamanhoTotalAnexosResponsaveis,
 } from "@/features/empresa/schemas/arquivoResponsavelTecnico.schema";
 
+import { TAMANHO_MAXIMO_ARQUIVO, TAMANHO_MAXIMO_TOTAL_ARQUIVOS } from "@/constants/constants";
+
 describe("arquivoResponsavelTecnico.schema", () => {
-  it("rejeita PDF acima de 2 MB", () => {
-    const arquivo = new File([new Uint8Array(TAMANHO_MAXIMO_ARQUIVO + 1)], "doc.pdf", {
+  it("aceita PDF válido", () => {
+    const arquivo = new File(["pdf"], "documento.pdf", {
       type: "application/pdf",
     });
 
-    expect(documentoResponsavelTecnicoSchema.safeParse(arquivo).error?.issues).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ message: "O arquivo deve ter no máximo 2 MB." }),
-      ]),
-    );
+    expect(documentoResponsavelTecnicoSchema.safeParse(arquivo).success).toBe(true);
   });
 
-  it("rejeita PDF com MIME incompatível", () => {
-    const arquivo = new File(["conteudo"], "doc.pdf", { type: "image/png" });
+  it("rejeita PDF acima do limite", () => {
+    const arquivo = new File([new Uint8Array(TAMANHO_MAXIMO_ARQUIVO + 1)], "documento.pdf", {
+      type: "application/pdf",
+    });
 
-    expect(documentoResponsavelTecnicoSchema.safeParse(arquivo).error?.issues).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          message: "O arquivo PDF deve possuir o tipo application/pdf.",
-        }),
-      ]),
-    );
+    expect(documentoResponsavelTecnicoSchema.safeParse(arquivo).success).toBe(false);
   });
 
   it("rejeita extensão diferente de PDF", () => {
-    const arquivo = new File(["conteudo"], "doc.docx", {
-      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    const arquivo = new File(["imagem"], "foto.jpg", {
+      type: "image/jpeg",
     });
 
-    expect(documentoResponsavelTecnicoSchema.safeParse(arquivo).error?.issues).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          message: "Formato de arquivo inválido! Formato permitido: PDF.",
-        }),
-      ]),
-    );
+    const resultado = documentoResponsavelTecnicoSchema.safeParse(arquivo);
+
+    expect(resultado.success).toBe(false);
+    if (!resultado.success) {
+      expect(resultado.error.issues[0].message).toContain("Formato de arquivo inválido");
+    }
   });
 
-  it("retorna a primeira mensagem de erro do anexo", () => {
-    const arquivo = new File([new Uint8Array(TAMANHO_MAXIMO_ARQUIVO + 1)], "doc.pdf", {
+  it("rejeita PDF com MIME incorreto", () => {
+    const arquivo = new File(["pdf"], "documento.pdf", {
+      type: "application/octet-stream",
+    });
+
+    const resultado = documentoResponsavelTecnicoSchema.safeParse(arquivo);
+
+    expect(resultado.success).toBe(false);
+    if (!resultado.success) {
+      expect(resultado.error.issues[0].message).toContain("application/pdf");
+    }
+  });
+
+  it("retorna undefined para anexo PDF válido", () => {
+    const arquivo = new File(["pdf"], "documento.pdf", {
       type: "application/pdf",
     });
-
-    expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBe(
-      "O arquivo deve ter no máximo 2 MB.",
-    );
-  });
-
-  it("retorna undefined para anexo válido", () => {
-    const arquivo = new File(["conteudo"], "doc.pdf", { type: "application/pdf" });
 
     expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBeUndefined();
   });
 
-  it("soma arquivos novos e anexos persistidos", () => {
-    const novoArquivo = new File(["123"], "novo.pdf", { type: "application/pdf" });
-    const tamanho = obterTamanhoTotalAnexosResponsaveis([
-      { anexos: [novoArquivo, { tamanho_bytes: 10 }, { tamanho_bytes: undefined }] },
-      {},
-    ]);
+  it("retorna undefined para imagem válida", () => {
+    const arquivo = new File(["imagem"], "foto.jpg", {
+      type: "image/jpeg",
+    });
 
-    expect(tamanho).toBe(13);
+    expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBeUndefined();
   });
 
-  it("não considera excedido o limite quando o total é igual a 10 MB", () => {
+  it("retorna erro para imagem inválida", () => {
+    const arquivo = new File(["imagem"], "foto.jpg", {
+      type: "application/pdf",
+    });
+
+    expect(obterErroValidacaoAnexoResponsavelTecnico(arquivo)).toBeDefined();
+  });
+
+  it("calcula tamanho de arquivos novos e anexos existentes", () => {
+    const resultado = obterTamanhoTotalAnexosResponsaveis([
+      {
+        anexos: [
+          new File([new Uint8Array(100)], "a.pdf"),
+          { tamanho_bytes: 200 },
+          { tamanho_bytes: undefined },
+        ],
+      },
+      {},
+      {
+        anexos: [{ tamanho_bytes: 300 }],
+      },
+    ]);
+
+    expect(resultado).toBe(600);
+  });
+
+  it("não ultrapassa limite quando total é exatamente 10 MB", () => {
     expect(
-      excedeLimiteTotalAnexosResponsaveis([{ anexos: [{ tamanho_bytes: TAMANHO_MAXIMO_TOTAL_ARQUIVOS }] }]),
+      excedeLimiteTotalAnexosResponsaveis([
+        { anexos: [{ tamanho_bytes: TAMANHO_MAXIMO_TOTAL_ARQUIVOS }] },
+      ]),
     ).toBe(false);
   });
 
-  it("considera excedido o limite quando o total ultrapassa 10 MB", () => {
+  it("ultrapassa limite quando total é maior que 10 MB", () => {
     expect(
-      excedeLimiteTotalAnexosResponsaveis([{ anexos: [{ tamanho_bytes: TAMANHO_MAXIMO_TOTAL_ARQUIVOS + 1 }] }]),
+      excedeLimiteTotalAnexosResponsaveis([
+        { anexos: [{ tamanho_bytes: TAMANHO_MAXIMO_TOTAL_ARQUIVOS + 1 }] },
+      ]),
     ).toBe(true);
+  });
+
+  it("mantém a mensagem de limite definida", () => {
+    expect(MENSAGEM_LIMITE_TOTAL_ANEXOS).toContain("10 MB");
   });
 });

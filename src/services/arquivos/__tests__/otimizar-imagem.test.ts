@@ -76,4 +76,49 @@ describe("otimizarImagemNoServidor", () => {
 
     await expect(otimizarImagemNoServidor(arquivo)).rejects.toThrow("Imagem inválida.");
   });
+
+  it("utiliza a mensagem padrão quando a resposta de erro não contém mensagem", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: false,
+      json: vi.fn().mockResolvedValue({}),
+    } as unknown as Response);
+
+    const arquivo = new File(["imagem"], "foto.jpg", {
+      type: "image/jpeg",
+    });
+
+    await expect(otimizarImagemNoServidor(arquivo)).rejects.toThrow(
+      "Não foi possível otimizar a imagem. Tente novamente.",
+    );
+  });
+
+  it("utiliza a mensagem padrão quando a resposta não possui JSON válido", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: false,
+      json: vi.fn().mockRejectedValue(new Error("JSON inválido")),
+    } as unknown as Response);
+
+    const arquivo = new File(["imagem"], "foto.png", {
+      type: "image/png",
+    });
+
+    await expect(otimizarImagemNoServidor(arquivo)).rejects.toThrow(
+      "Não foi possível otimizar a imagem. Tente novamente.",
+    );
+  });
+
+  it("preserva o nome original quando a extensão não corresponde ao padrão de substituição", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      blob: vi.fn().mockResolvedValue(new Blob(["webp"])),
+    } as unknown as Response);
+
+    const arquivo = new File(["imagem"], "foto.jpeg", {
+      type: "image/jpeg",
+    });
+
+    const resultado = await otimizarImagemNoServidor(arquivo);
+
+    expect(resultado.name).toBe("foto.webp");
+  });
 });

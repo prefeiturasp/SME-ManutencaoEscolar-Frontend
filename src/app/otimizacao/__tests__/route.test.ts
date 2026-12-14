@@ -77,4 +77,79 @@ describe("POST /otimizacao/arquivos/otimizar-imagem", () => {
 
     expect(resposta.status).toBe(422);
   });
+
+  it("retorna 400 quando não consegue ler o formulário", async () => {
+    const request = {
+      formData: vi.fn().mockRejectedValue(new Error("Falha")),
+    } as unknown as Request;
+
+    const resposta = await POST(request);
+
+    expect(resposta.status).toBe(400);
+  });
+
+  it("retorna 400 quando o arquivo está vazio", async () => {
+    const arquivo = new File([], "foto.jpg", { type: "image/jpeg" });
+    const resposta = await POST(criarRequisicao(arquivo));
+
+    expect(resposta.status).toBe(400);
+  });
+
+  it("retorna 413 quando o arquivo ultrapassa 2 MB", async () => {
+    const arquivo = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "foto.jpg", {
+      type: "image/jpeg",
+    });
+
+    const resposta = await POST(criarRequisicao(arquivo));
+
+    expect(resposta.status).toBe(413);
+  });
+
+  it("retorna 415 quando o MIME não corresponde ao permitido", async () => {
+    const arquivo = new File(["imagem"], "foto.jpg", {
+      type: "application/pdf",
+    });
+
+    const resposta = await POST(criarRequisicao(arquivo));
+
+    expect(resposta.status).toBe(415);
+    expect(await resposta.json()).toMatchObject({
+      mensagem: "Tipo de imagem não permitido.",
+      status: 415,
+      detalhes: {
+        nome: "foto.jpg",
+        tipo: "application/pdf",
+        extensao: "jpg",
+      },
+    });
+  });
+
+  it("aceita sessão autenticada pelo refreshToken", async () => {
+    cookies.mockResolvedValue({
+      get: (nome: string) => (nome === "refreshToken" ? { value: "refresh-teste" } : undefined),
+    });
+
+    const arquivo = new File(["imagem"], "foto.png", {
+      type: "image/png",
+    });
+
+    const resposta = await POST(criarRequisicao(arquivo));
+
+    expect(resposta.status).toBe(200);
+  });
+
+  it("retorna 400 quando o campo arquivo contém texto", async () => {
+    const request = {
+      formData: vi.fn().mockResolvedValue(new FormData()),
+    } as unknown as Request;
+
+    const formulario = new FormData();
+    formulario.append("arquivo", "não é um arquivo");
+
+    request.formData = vi.fn().mockResolvedValue(formulario);
+
+    const resposta = await POST(request);
+
+    expect(resposta.status).toBe(400);
+  });
 });

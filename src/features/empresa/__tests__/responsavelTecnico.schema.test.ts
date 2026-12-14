@@ -438,6 +438,43 @@ describe("responsavelTecnicoSchema", () => {
         );
       }
     });
+
+    it("deve aceitar anexo existente que não seja uma instância de File", () => {
+      const result = responsavelTecnicoSchema.safeParse({
+        ...validData,
+        anexos: [
+          {
+            uuid: "anexo-123",
+            nome: "documento.pdf",
+            arquivo_url: "https://exemplo.com/documento.pdf",
+            tamanho_bytes: 1000,
+          },
+        ],
+      });
+
+      expect(result.success).toBe(true);
+    });
+    it("deve rejeitar arquivo sem extensão", () => {
+      const arquivo = new File(["conteudo"], "documento", {
+        type: "application/pdf",
+      });
+
+      const result = responsavelTecnicoSchema.safeParse({
+        ...validData,
+        anexos: [arquivo],
+      });
+
+      expect(result.success).toBe(false);
+
+      if (!result.success) {
+        expect(result.error.issues).toContainEqual(
+          expect.objectContaining({
+            path: ["anexos"],
+            message: "Formato de arquivo inválido! Formato permitido: PDF.",
+          }),
+        );
+      }
+    });
   });
 
   describe("RESPONSAVEL_TECNICO_VAZIO", () => {

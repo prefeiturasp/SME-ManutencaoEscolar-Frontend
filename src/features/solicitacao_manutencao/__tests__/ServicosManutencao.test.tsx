@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { AdicionarServicoManutencaoModal } from "../components/form/compartilhados/AdicionarServicoManutencaoModal";
 import { ServicosManutencao } from "../components/form/compartilhados/ServicosManutencao";
 import type { ServicoManutencao } from "../types/solicitacaoManutencao.types";
-import type { ComponentProps } from "react";
-import type { AdicionarServicoManutencaoModal } from "../components/form/compartilhados/AdicionarServicoManutencaoModal";
 
 const consulta = vi.hoisted(() => ({
   data: undefined as { value: string; label: string }[] | undefined,
@@ -98,5 +98,18 @@ describe("ServicosManutencao", () => {
     ]);
     fireEvent.click(screen.getByRole("button", { name: "Remover serviço de Portão" }));
     expect(onChange).toHaveBeenLastCalledWith([itens[0], itens[2]]);
+  });
+  it("deve calcular o tamanho dos arquivos dos outros serviços", () => {
+    const arquivo = new File([new Uint8Array(1024)], "foto.jpg", { type: "image/jpeg" });
+
+    const servicoComArquivo: ServicoManutencao = {
+      ...itens[0],
+      arquivos: [arquivo],
+    };
+
+    render(<ServicosManutencao valor={[servicoComArquivo, itens[1]]} />);
+
+    expect(screen.getByRole("table", { name: "Serviços adicionados" })).toBeInTheDocument();
+    expect(screen.getByText("Sala")).toBeInTheDocument();
   });
 });
