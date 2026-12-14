@@ -17,8 +17,9 @@ import { useRef, useState } from "react";
 
 function prepararEnvio(
   solicitacao: SolicitacaoManutencaoDetalhe,
-  destino: "dre" | "gmeSme",
-): EditarSolicitacaoDreParams | null {
+  props: Props,
+): (() => Promise<CriarSolicitacaoManutencaoResultado>) | null {
+  const { destino } = props;
   const situacao = destino === "dre" ? "nao_enviado_dre" : "nao_enviado_gme_sme";
   if (solicitacao.situacao !== situacao) return null;
   const unidade = solicitacao.unidade_educacional;
@@ -39,16 +40,7 @@ function prepararEnvio(
   });
   if (!validacao.success) return null;
   const dados = validacao.data;
-  const contexto = unidade
-    ? {
-        unidade_educacional: dados.unidade_educacional,
-        ...(destino === "gmeSme" && solicitacao.servidor_responsavel_ue?.uuid
-          ? { servidor_responsavel_ue: solicitacao.servidor_responsavel_ue.uuid }
-          : {}),
-      }
-    : { diretoria_regional: dados.unidade_educacional };
-  return {
-    ...contexto,
+  const payload = {
     uuid: solicitacao.uuid,
     enviar: true,
     tipo_atendimento: dados.tipo_atendimento,
@@ -62,6 +54,19 @@ function prepararEnvio(
       arquivos: solicitacao.servicos[indice].arquivos.map((arquivo) => ({ uuid: arquivo.uuid })),
     })),
   };
+  if (props.destino === "dre") {
+    return () =>
+      props.enviarSolicitacao({ ...payload, unidade_educacional: dados.unidade_educacional });
+  }
+  const contexto = unidade
+    ? {
+        unidade_educacional: dados.unidade_educacional,
+        ...(solicitacao.servidor_responsavel_ue?.uuid
+          ? { servidor_responsavel_ue: solicitacao.servidor_responsavel_ue.uuid }
+          : {}),
+      }
+    : { diretoria_regional: dados.unidade_educacional };
+  return () => props.enviarSolicitacao({ ...payload, ...contexto });
 }
 
 type Props = Readonly<{ uuid: string; onFechar: () => void; processando: boolean }> &
@@ -92,7 +97,7 @@ export function EnviarSolicitacaoListaModal(props: Props) {
   });
   const enviando = useRef(false);
   const [erro, setErro] = useState("");
-  const payload = data ? prepararEnvio(data, destino) : null;
+  const payload = data ? prepararEnvio(data, props) : null;
   const desabilitado = !payload || isPending || isFetching || isError || processando;
 
   async function enviar() {
@@ -100,16 +105,7 @@ export function EnviarSolicitacaoListaModal(props: Props) {
     enviando.current = true;
     setErro("");
     try {
-      const resultado =
-        props.destino === "dre"
-          ? "unidade_educacional" in payload && payload.unidade_educacional
-            ? await props.enviarSolicitacao({
-                ...payload,
-                unidade_educacional: payload.unidade_educacional,
-              })
-            : null
-          : await props.enviarSolicitacao(payload);
-      if (!resultado) return;
+      const resultado = await payload();
       if (!resultado.success) {
         setErro(resultado.message || resultado.title);
         return;
