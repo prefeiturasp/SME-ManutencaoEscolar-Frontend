@@ -111,6 +111,27 @@ describe("ExcluirEntidadeModal", () => {
     );
   }
 
+  it("usa um texto próprio no botão de confirmação quando informado", () => {
+    render(
+      <ExcluirEntidadeModal
+        titulo="Confirmação de exclusão"
+        textoBotao="Excluir"
+        textoBotaoConfirmar="Excluir Solicitação"
+        mensagemSucesso="Excluída."
+        mensagemErro="Erro."
+        rotaRetorno="/lista"
+        loading={false}
+        onExcluir={onExcluir}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
+
+    expect(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Excluir Solicitação" }),
+    ).toBeInTheDocument();
+  });
+
   it("deve renderizar o botão de exclusão", () => {
     renderizar();
 
