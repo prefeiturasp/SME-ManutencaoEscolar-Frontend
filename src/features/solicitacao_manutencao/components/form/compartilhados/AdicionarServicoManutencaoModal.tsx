@@ -91,10 +91,7 @@ export function AdicionarServicoManutencaoModal({
     const resultadoValidacao = imagensSelecionadasSchema.safeParse(selecionados);
 
     if (!resultadoValidacao.success) {
-      setErroArquivo(
-        resultadoValidacao.error.issues[0]?.message ??
-          "Não foi possível validar os arquivos selecionados.",
-      );
+      setErroArquivo(resultadoValidacao.error.issues[0]?.message);
 
       setTocados((atuais) => ({ ...atuais, arquivos: true }));
       return;

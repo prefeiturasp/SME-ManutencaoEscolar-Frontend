@@ -5,6 +5,7 @@ import { FieldPath, FormProvider, useForm, UseFormReturn } from "react-hook-form
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FormFileField } from "@/components/form/FormFileField";
+import { TAMANHO_MAXIMO_ARQUIVO } from "@/constants/constants";
 
 const { otimizarImagemNoServidor } = vi.hoisted(() => ({
   otimizarImagemNoServidor: vi.fn(async (arquivo: File) =>
@@ -377,4 +378,84 @@ describe("FormFileField", () => {
       "true",
     );
   });
+  it("deve manter arquivo maior que o limite sem tentar otimizar", async () => {
+    let methodsRef: UseFormReturn<TestForm> | undefined;
+
+    const { container } = render(
+      <Wrapper
+        otimizarImagens
+        onMethodsReady={(methods) => {
+          methodsRef = methods;
+        }}
+      />,
+    );
+
+    const arquivo = new File([new Uint8Array(TAMANHO_MAXIMO_ARQUIVO + 1)], "foto.png", {
+      type: "image/png",
+    });
+
+    fireEvent.change(getHiddenFileInput(container), {
+      target: { files: [arquivo] },
+    });
+
+    await waitFor(() => {
+      expect(methodsRef?.getValues("arquivos")).toEqual([arquivo]);
+    });
+
+    expect(otimizarImagemNoServidor).not.toHaveBeenCalled();
+  });
+  it("deve substituir arquivos anteriores quando limparAposSelecao não estiver habilitado", async () => {
+  let methodsRef: UseFormReturn<TestForm> | undefined;
+
+  const primeiro = criarArquivo("primeiro.pdf");
+  const segundo = criarArquivo("segundo.pdf");
+
+  const { container } = render(
+    <Wrapper
+      otimizarImagens
+      valorInicial={[primeiro]}
+      onMethodsReady={(methods) => {
+        methodsRef = methods;
+      }}
+    />,
+  );
+
+  fireEvent.change(getHiddenFileInput(container), {
+    target: { files: [segundo] },
+  });
+
+  await waitFor(() => {
+    expect(methodsRef?.getValues("arquivos")).toEqual([segundo]);
+  });
+});
+it("deve exibir mensagem padrão quando a otimização falhar com erro não sendo uma instância de Error", async () => {
+  vi.mocked(otimizarImagemNoServidor).mockRejectedValueOnce("Falha");
+
+  let methodsRef: UseFormReturn<TestForm> | undefined;
+
+  const { container } = render(
+    <Wrapper
+      otimizarImagens
+      onMethodsReady={(methods) => {
+        methodsRef = methods;
+      }}
+    />,
+  );
+
+  const arquivo = new File(["imagem"], "foto.png", {
+    type: "image/png",
+  });
+
+  fireEvent.change(getHiddenFileInput(container), {
+    target: { files: [arquivo] },
+  });
+
+  await waitFor(() => {
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Não foi possível otimizar as imagens. Os arquivos originais foram mantidos.",
+    );
+  });
+
+  expect(methodsRef?.getValues("arquivos")).toEqual([arquivo]);
+});
 });

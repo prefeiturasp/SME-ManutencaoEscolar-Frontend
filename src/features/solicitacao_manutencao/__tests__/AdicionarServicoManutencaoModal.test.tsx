@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import { AdicionarServicoManutencaoModal } from "../components/form/compartilhados/AdicionarServicoManutencaoModal";
 import type { ServicoManutencao } from "../types/solicitacaoManutencao.types";
+import { MENSAGEM_LIMITE_TOTAL_ARQUIVOS } from "@/constants/constants";
 
 const opcoes = [{ value: "pintura", label: "Pintura" }];
 async function preencher() {
@@ -256,5 +257,33 @@ describe("AdicionarServicoManutencaoModal", () => {
     expect(
       screen.queryByRole("button", { name: "Remover arquivo foto.jpg" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("deve exibir erro quando a soma dos arquivos ultrapassar o limite total", async () => {
+    render(
+      <AdicionarServicoManutencaoModal
+        aberto
+        opcoes={opcoes}
+        onAdicionar={vi.fn()}
+        onOpenChange={vi.fn()}
+        tamanhoArquivosOutrosServicos={9 * 1024 * 1024}
+      />,
+    );
+
+    const arquivo = new File([new Uint8Array(1.5 * 1024 * 1024)], "foto.jpg", {
+      type: "image/jpeg",
+    });
+
+    fireEvent.change(screen.getByLabelText("Fotos do local do reparo"), {
+      target: { files: [arquivo] },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        MENSAGEM_LIMITE_TOTAL_ARQUIVOS,
+      );
+    });
+
+    expect(screen.getByRole("button", { name: "Adicionar serviço" })).toBeDisabled();
   });
 });

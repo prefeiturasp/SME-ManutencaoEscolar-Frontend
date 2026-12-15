@@ -1,8 +1,8 @@
+import type { Anexo } from "@/features/empresa/types/anexo.type";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ArquivosCard } from "../ArquivosCard";
-import type { Anexo } from "@/features/empresa/types/anexo.type";
 
 const { toastErroMock } = vi.hoisted(() => ({ toastErroMock: vi.fn() }));
 
@@ -32,9 +32,7 @@ describe("ArquivosCard", () => {
   });
 
   it("deve retornar null quando não há anexos", () => {
-    const { container } = render(
-      <ArquivosCard anexos={[]} onRemover={() => {}} />,
-    );
+    const { container } = render(<ArquivosCard anexos={[]} onRemover={() => {}} />);
     expect(container.firstChild).toBeNull();
   });
 
@@ -72,9 +70,7 @@ describe("ArquivosCard", () => {
 
     render(<ArquivosCard anexos={anexos} onRemover={() => {}} />);
 
-    expect(
-      screen.getByText(/Anexado por: Gabriel Gomes de Alonso/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Anexado por: Gabriel Gomes de Alonso/)).toBeInTheDocument();
   });
 
   it("deve chamar onRemover quando botão de excluir é clicado", async () => {
@@ -147,15 +143,9 @@ describe("ArquivosCard", () => {
       ok: true,
       blob: vi.fn().mockResolvedValue(blob),
     });
-    const createObjectURL = vi
-      .spyOn(URL, "createObjectURL")
-      .mockReturnValue("blob:arquivo");
-    const revokeObjectURL = vi
-      .spyOn(URL, "revokeObjectURL")
-      .mockImplementation(() => {});
-    const click = vi
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(() => {});
+    const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:arquivo");
+    const revokeObjectURL = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     vi.stubGlobal("fetch", fetchMock);
 
     render(
@@ -170,9 +160,7 @@ describe("ArquivosCard", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("link", { name: "Baixar arquivo CREA.pdf" }),
-    );
+    await user.click(screen.getByRole("link", { name: "Baixar arquivo CREA.pdf" }));
 
     expect(fetchMock).toHaveBeenCalledWith("https://example.com/crea.pdf", {
       credentials: "include",
@@ -191,12 +179,7 @@ describe("ArquivosCard", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
-    render(
-      <ArquivosCard
-        anexos={[{ nome: "CREA.pdf", arquivo_url: "" }]}
-        onRemover={() => {}}
-      />,
-    );
+    render(<ArquivosCard anexos={[{ nome: "CREA.pdf", arquivo_url: "" }]} onRemover={() => {}} />);
 
     expect(screen.queryByRole("link", { name: /baixar arquivo/i })).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -205,22 +188,15 @@ describe("ArquivosCard", () => {
 
   it("deve avisar quando o servidor rejeita o download", async () => {
     const user = userEvent.setup();
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({ ok: false, status: 403 }),
-    );
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 403 }));
 
     render(
       <ArquivosCard
-        anexos={[
-          { nome: "CREA.pdf", arquivo_url: "https://example.com/crea.pdf" },
-        ]}
+        anexos={[{ nome: "CREA.pdf", arquivo_url: "https://example.com/crea.pdf" }]}
         onRemover={() => {}}
       />,
     );
-    await user.click(
-      screen.getByRole("link", { name: "Baixar arquivo CREA.pdf" }),
-    );
+    await user.click(screen.getByRole("link", { name: "Baixar arquivo CREA.pdf" }));
 
     expect(toastErroMock).toHaveBeenCalledWith({
       titulo: "Erro ao baixar arquivo",
@@ -234,9 +210,7 @@ describe("ArquivosCard", () => {
 
     render(<ArquivosCard anexos={anexos} onRemover={() => {}} />);
 
-    expect(
-      screen.queryByRole("link", { name: /baixar arquivo/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /baixar arquivo/i })).not.toBeInTheDocument();
   });
 
   it("deve renderizar o botão de remover para todo arquivo", () => {
@@ -251,9 +225,7 @@ describe("ArquivosCard", () => {
 
     render(<ArquivosCard anexos={anexos} onRemover={() => {}} />);
 
-    expect(
-      screen.getByRole("button", { name: /remover arquivo/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /remover arquivo/i })).toBeInTheDocument();
   });
 
   it("deve renderizar múltiplos cards em grid responsivo", () => {
@@ -278,11 +250,32 @@ describe("ArquivosCard", () => {
       },
     ];
 
-    const { container } = render(
-      <ArquivosCard anexos={anexos} onRemover={() => {}} />,
-    );
+    const { container } = render(<ArquivosCard anexos={anexos} onRemover={() => {}} />);
 
     const grid = container.querySelector(".grid");
     expect(grid).toHaveClass("grid-cols-1", "sm:grid-cols-2", "lg:grid-cols-3");
+  });
+
+  it("deve exibir erros individuais e erro total somente no último anexo", () => {
+    const anexos: Anexo[] = [
+      { uuid: "1", nome: "CREA.pdf" },
+      { uuid: "2", nome: "ART.pdf" },
+    ];
+
+    render(
+      <ArquivosCard
+        anexos={anexos}
+        erros={["Arquivo inválido", undefined]}
+        erroTotal="Limite total de anexos excedido"
+        onRemover={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Arquivo inválido")).toBeInTheDocument();
+
+    const mensagens = screen.getAllByRole("alert");
+
+    expect(mensagens).toHaveLength(2);
+    expect(mensagens[1]).toHaveTextContent("Limite total de anexos excedido");
   });
 });

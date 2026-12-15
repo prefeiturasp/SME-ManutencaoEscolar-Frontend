@@ -171,4 +171,47 @@ describe("DocumentoFuncaoField", () => {
     expect(screen.getByText("Selecione um arquivo")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Escolher arquivo" })).toBeInTheDocument();
   });
+  it("deve exibir erro de otimização quando a promessa rejeitar com valor diferente de Error", async () => {
+    vi.mocked(otimizarImagemNoServidor).mockRejectedValueOnce("Falha");
+
+    const { container } = render(<Wrapper />);
+
+    const arquivo = new File(["imagem"], "foto.png", {
+      type: "image/png",
+    });
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [arquivo] },
+    });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Não foi possível otimizar a imagem. O arquivo original foi mantido.",
+    );
+
+    expect(screen.getByText("foto.png")).toBeInTheDocument();
+  });
+  it("não deve exibir erro de validação enquanto o campo não foi tocado e não possui arquivo", () => {
+    render(<Wrapper comValidacao />);
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+  it.each([
+    [new Error("Falha na conversão"), "Falha na conversão. O arquivo original foi mantido."],
+    ["Falha", "Não foi possível otimizar a imagem. O arquivo original foi mantido."],
+  ])("deve manter arquivo original quando otimização falhar", async (erro, mensagem) => {
+    vi.mocked(otimizarImagemNoServidor).mockRejectedValueOnce(erro);
+
+    const { container } = render(<Wrapper />);
+
+    const arquivo = new File(["imagem"], "foto.png", {
+      type: "image/png",
+    });
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [arquivo] },
+    });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(mensagem);
+    expect(screen.getByText("foto.png")).toBeInTheDocument();
+  });
 });

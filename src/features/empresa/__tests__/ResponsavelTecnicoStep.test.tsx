@@ -12,7 +12,9 @@ import {
 } from "../schemas/empresa.schema";
 import { RESPONSAVEL_TECNICO_VAZIO } from "../schemas/responsavelTecnico.schema";
 import type { ResponsavelTecnico } from "../types/responsavelTecnico.types";
-
+import {
+  MENSAGEM_LIMITE_TOTAL_ANEXOS,
+} from "../schemas/arquivoResponsavelTecnico.schema";
 interface WrapperProps {
   readonly defaultValues?: Partial<EmpresaSchema>;
   readonly modoEdicao?: boolean;
@@ -444,4 +446,44 @@ describe("ResponsavelTecnicoStep", () => {
       }),
     ).toHaveAttribute("href", "https://example.com/preposto.pdf");
   });
+
+  it("deve exibir erro de limite total somente no último responsável com anexos", () => {
+  renderStep({
+    responsaveis_tecnicos: [
+      {
+        ...RESPONSAVEL_TECNICO_VAZIO,
+        tipo: "engenheiro_civil",
+        anexos: [
+          {
+            uuid: "anexo-1",
+            nome: "CREA.pdf",
+            arquivo_url: "https://example.com/crea.pdf",
+            tamanho_bytes: 6 * 1024 * 1024,
+          },
+        ],
+      },
+      {
+        ...RESPONSAVEL_TECNICO_VAZIO,
+        tipo: "preposto",
+        anexos: [],
+      },
+      {
+        ...RESPONSAVEL_TECNICO_VAZIO,
+        tipo: "engenheiro_eletricista",
+        anexos: [
+          {
+            uuid: "anexo-2",
+            nome: "ART.pdf",
+            arquivo_url: "https://example.com/art.pdf",
+            tamanho_bytes: 5 * 1024 * 1024,
+          },
+        ],
+      },
+    ],
+  });
+
+  expect(
+    screen.getAllByText(MENSAGEM_LIMITE_TOTAL_ANEXOS),
+  ).toHaveLength(1);
+});
 });

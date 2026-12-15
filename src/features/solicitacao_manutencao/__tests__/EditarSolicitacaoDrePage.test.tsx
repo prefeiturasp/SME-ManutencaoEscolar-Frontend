@@ -49,6 +49,9 @@ vi.mock("@/stores/useUsuarioStore", () => ({
 vi.mock("@/features/unidade_educacional/hooks/useUnidadePorCodigoEol", () => ({
   useUnidadePorCodigoEol: (codigo: string) => mocks.pesquisa(codigo),
 }));
+vi.mock("../components/form/dre/ExcluirSolicitacaoDreModal", () => ({
+  ExcluirSolicitacaoDreModal: ({ uuid }: { uuid: string }) => <button>{`Excluir ${uuid}`}</button>,
+}));
 vi.mock("../components/form/dre/InformacoesDre", () => ({ InformacoesDre: () => null }));
 vi.mock("../components/form/compartilhados/FasesSolicitacaoManutencao", () => ({
   FasesSolicitacaoManutencao: () => null,
@@ -176,6 +179,19 @@ describe("EditarSolicitacaoDrePage", () => {
     mocks.erro.mockReturnValue(true);
     rerender(<EditarSolicitacaoDrePage uuid="sol1" />);
     expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar a solicitação.");
+  });
+  it("exibe o botão Excluir apenas na situação Não enviada para a GME/SME", () => {
+    const { unmount } = render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    expect(screen.getByRole("button", { name: "Excluir sol1" })).toBeInTheDocument();
+    unmount();
+    mocks.detalhe.mockReturnValue({
+      uuid: "sol1",
+      situacao: "necessidade_revisao_dre",
+      servicos: [],
+      tipo_atendimento: "comum",
+    });
+    render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    expect(screen.queryByRole("button", { name: /^Excluir/ })).not.toBeInTheDocument();
   });
   it("bloqueia a edição em outra situação", () => {
     mocks.detalhe.mockReturnValue({ situacao: "aguardando_analise_gme_sme" });
