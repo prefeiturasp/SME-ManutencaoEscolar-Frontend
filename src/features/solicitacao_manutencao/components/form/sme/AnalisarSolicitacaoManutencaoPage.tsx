@@ -3,6 +3,7 @@
 import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { toastSucesso } from "@/components/ui/toast-custom";
+import { useReprovarSolicitacaoSme } from "@/features/solicitacao_manutencao/hooks/useReprovarSolicitacaoSme";
 import { useAprovarSolicitacaoSme } from "@/features/solicitacao_manutencao/hooks/useAprovarSolicitacaoSme";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
@@ -13,16 +14,20 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { DetalhesSolicitacaoManutencao } from "../compartilhados/DetalhesSolicitacaoManutencao";
 import { DecisaoDre } from "../dre/DecisaoDre";
-import { ConfirmarAprovacaoSmeModal } from "./ConfirmarAprovacaoSmeModal";
+import { ConfirmarDecisaoSmeModal } from "./ConfirmarDecisaoSmeModal";
 
 export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
   const [decisao, setDecisao] = useState("");
   const [dataDecisao, setDataDecisao] = useState("");
+  const reprovacao = decisao === "Reprovado GME/SME";
+  const decisaoDisponivel = decisao === "Aprovado GME/SME" || reprovacao;
   const [modalAberto, setModalAberto] = useState(false);
   const [erroEnvio, setErroEnvio] = useState("");
   const envioEmAndamento = useRef(false);
   const router = useRouter();
-  const { mutateAsync: aprovar, isPending: processando } = useAprovarSolicitacaoSme();
+  const { mutateAsync: aprovar, isPending: aprovando } = useAprovarSolicitacaoSme();
+  const { mutateAsync: reprovar, isPending: reprovando } = useReprovarSolicitacaoSme();
+  const processando = aprovando || reprovando;
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["solicitacoes-manutencao", "detalhe", uuid],
@@ -31,17 +36,15 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
     refetchOnMount: "always",
     refetchOnWindowFocus: false,
   });
-  async function confirmarAprovacao(observacoes: string) {
+  async function confirmarDecisao(observacoes: string) {
     if (envioEmAndamento.current) return;
     envioEmAndamento.current = true;
     setErroEnvio("");
     try {
-      const resultado = await aprovar({
-        uuid,
-        decisao: "aprovada_gme_sme",
-        observacoes,
-        data_alteracao: dataDecisao,
-      });
+      const dados = { uuid, observacoes, data_alteracao: dataDecisao };
+      const resultado = reprovacao
+        ? await reprovar({ ...dados, decisao: "reprovada_gme_sme" })
+        : await aprovar({ ...dados, decisao: "aprovada_gme_sme" });
       if (!resultado.success) {
         setErroEnvio(resultado.message || resultado.title);
         return;
@@ -50,7 +53,11 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
       setModalAberto(false);
       router.push("/solicitacao_manutencao");
     } catch {
-      setErroEnvio("Não foi possível aprovar a solicitação. Tente novamente.");
+      setErroEnvio(
+        reprovacao
+          ? "Não foi possível reprovar a solicitação. Tente novamente."
+          : "Não foi possível aprovar a solicitação. Tente novamente.",
+      );
     } finally {
       envioEmAndamento.current = false;
     }
@@ -78,8 +85,8 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
           </Button>
           <Button
             type="button"
-            variant={decisao === "Aprovado GME/SME" ? "default" : "blocked"}
-            disabled={decisao !== "Aprovado GME/SME" || processando}
+            variant={decisaoDisponivel ? "default" : "blocked"}
+            disabled={!decisaoDisponivel || processando}
             onClick={() => {
               setErroEnvio("");
               setModalAberto(true);
@@ -90,9 +97,10 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
         </div>
       </div>
       {modalAberto && (
-        <ConfirmarAprovacaoSmeModal
+        <ConfirmarDecisaoSmeModal
+          reprovacao={reprovacao}
           onFechar={() => setModalAberto(false)}
-          onConfirmar={confirmarAprovacao}
+          onConfirmar={confirmarDecisao}
           processando={processando}
           erro={erroEnvio}
         />

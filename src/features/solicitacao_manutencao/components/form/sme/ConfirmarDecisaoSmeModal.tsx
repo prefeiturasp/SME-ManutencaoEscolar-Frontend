@@ -11,16 +11,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 
-export function ConfirmarAprovacaoSmeModal({
+export function ConfirmarDecisaoSmeModal({
   onFechar,
   onConfirmar,
   processando,
   erro,
+  reprovacao = false,
 }: Readonly<{
   onFechar: () => void;
   onConfirmar: (observacoes: string) => Promise<void>;
   processando: boolean;
   erro: string;
+  reprovacao?: boolean;
 }>) {
   const id = useId();
   const {
@@ -38,14 +40,14 @@ export function ConfirmarAprovacaoSmeModal({
       open
       size="md"
       descriptionClassName="w-full"
-      title="Aprovar solicitação"
+      title={reprovacao ? "Reprovar solicitação" : "Aprovar solicitação"}
       cancelLabel="Voltar e revisar"
       cancelClassName="border-primary-dark text-primary-dark"
-      confirmLabel="Aprovar solicitação"
+      confirmLabel={reprovacao ? "Reprovar solicitação" : "Aprovar solicitação"}
       confirmClassName="disabled:text-[var(--blocked-foreground)] disabled:opacity-100"
       confirmDisabled={!isValid || isSubmitting || processando}
       loading={isSubmitting || processando}
-      loadingLabel="Aprovando..."
+      loadingLabel={reprovacao ? "Reprovando..." : "Aprovando..."}
       closeOnConfirm={false}
       onOpenChange={(aberto) => {
         if (!aberto && !isSubmitting && !processando) onFechar();
@@ -54,12 +56,13 @@ export function ConfirmarAprovacaoSmeModal({
       description={
         <>
           <p className="text-gray">
-            Adicione um comentário no campo “observações” e confirme a aprovação da solicitação.
-            Após o envio, as informações não poderão mais ser editadas.
+            {reprovacao
+              ? "A solicitação será encerrada e não poderá ser editada ou reenviada. Informe uma justificativa para a reprovação no campo justificativa."
+              : "Adicione um comentário no campo “observações” e confirme a aprovação da solicitação. Após o envio, as informações não poderão mais ser editadas."}
           </p>
           <div className="mt-4 space-y-1">
             <Label htmlFor={`${id}-observacoes`} className="text-sm font-semibold">
-              Observações
+              {reprovacao ? "Justificativa" : "Observações"}
             </Label>
             <textarea
               id={`${id}-observacoes`}
@@ -68,7 +71,9 @@ export function ConfirmarAprovacaoSmeModal({
                   void trigger("observacoes");
                 },
               })}
-              placeholder="Digite as considerações..."
+              placeholder={
+                reprovacao ? "Justifique o motivo da reprovação..." : "Digite as considerações..."
+              }
               disabled={processando || isSubmitting}
               aria-invalid={Boolean(errors.observacoes)}
               aria-describedby={errors.observacoes ? `${id}-erro` : undefined}
