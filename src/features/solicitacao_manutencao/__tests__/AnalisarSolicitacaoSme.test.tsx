@@ -6,12 +6,13 @@ import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import type { LoginUser } from "@/features/login/types/login.types";
 import { AnalisarSolicitacaoPorPerfil } from "../components/form/compartilhados/AnalisarSolicitacaoPorPerfil";
 import { AnalisarSolicitacaoManutencaoPage } from "../components/form/sme/AnalisarSolicitacaoManutencaoPage";
-import { ConfirmarAprovacaoSmeModal } from "../components/form/sme/ConfirmarAprovacaoSmeModal";
+import { ConfirmarDecisaoSmeModal } from "../components/form/sme/ConfirmarDecisaoSmeModal";
 import { ConfirmDialog } from "@/components/ui/confirmaDialogo";
 
-const { buscar, aprovar, push, sucesso } = vi.hoisted(() => ({
+const { buscar, aprovar, reprovar, push, sucesso } = vi.hoisted(() => ({
   buscar: vi.fn(),
   aprovar: vi.fn(),
+  reprovar: vi.fn(),
   push: vi.fn(),
   sucesso: vi.fn(),
 }));
@@ -21,6 +22,9 @@ vi.mock("@/components/ui/confirmaDialogo", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/components/ui/confirmaDialogo")>();
   return { ...original, ConfirmDialog: vi.fn(original.ConfirmDialog) };
 });
+vi.mock("../services/reprovarSolicitacaoSme.api", () => ({
+  reprovarSolicitacaoSmeAction: reprovar,
+}));
 vi.mock("../services/aprovarSolicitacaoSme.api", () => ({ aprovarSolicitacaoSmeAction: aprovar }));
 vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
   buscarSolicitacaoManutencaoAction: buscar,
@@ -134,12 +138,17 @@ it("mostra erro inesperado na aprovação", async () => {
   await user.click(screen.getByRole("button", { name: "Salvar" }));
   await user.type(screen.getByLabelText("Observações"), "Conferido");
   await user.click(screen.getByRole("button", { name: "Aprovar solicitação" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível aprovar a solicitação");
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Não foi possível aprovar a solicitação",
+  );
   await user.click(screen.getByRole("button", { name: "Voltar e revisar" }));
   expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
 });
 it("permite tentar novamente após erro ao carregar a solicitação", async () => {
-  buscar.mockReset().mockRejectedValueOnce(new Error("falha")).mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  buscar
+    .mockReset()
+    .mockRejectedValueOnce(new Error("falha"))
+    .mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
   renderizar("SME");
   expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível carregar");
   await userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
@@ -148,12 +157,23 @@ it("permite tentar novamente após erro ao carregar a solicitação", async () =
 it("restringe diretamente a tela de análise ao perfil SME", () => {
   useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE" } } as LoginUser });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={client}><AnalisarSolicitacaoManutencaoPage uuid="sol1" /></QueryClientProvider>);
+  render(
+    <QueryClientProvider client={client}>
+      <AnalisarSolicitacaoManutencaoPage uuid="sol1" />
+    </QueryClientProvider>,
+  );
   expect(screen.getByRole("alert")).toHaveTextContent("apenas para a GME/SME");
 });
 it("valida observação vazia e permite fechar o modal", async () => {
   const fechar = vi.fn();
-  render(<ConfirmarAprovacaoSmeModal onFechar={fechar} onConfirmar={vi.fn()} processando={false} erro="" />);
+  render(
+    <ConfirmarDecisaoSmeModal
+      onFechar={fechar}
+      onConfirmar={vi.fn()}
+      processando={false}
+      erro=""
+    />,
+  );
   const campo = screen.getByLabelText("Observações");
   await userEvent.click(campo);
   await userEvent.tab();
@@ -178,7 +198,11 @@ it("exibe o título quando a API retorna erro sem mensagem", async () => {
 it("impede confirmações duplicadas e fechamento durante o envio", async () => {
   let concluir!: (resultado: { success: boolean; data: { detail: string } }) => void;
   buscar.mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
-  aprovar.mockReset().mockReturnValueOnce(new Promise((resolve) => { concluir = resolve; }));
+  aprovar.mockReset().mockReturnValueOnce(
+    new Promise((resolve) => {
+      concluir = resolve;
+    }),
+  );
   renderizar("SME");
   const user = userEvent.setup();
   await screen.findByRole("heading", { name: "Decisão da GME/SME" });
@@ -187,10 +211,88 @@ it("impede confirmações duplicadas e fechamento durante o envio", async () => 
   await user.click(screen.getByRole("button", { name: "Salvar" }));
   await user.type(screen.getByLabelText("Observações"), "Conferido");
   const confirmar = vi.mocked(ConfirmDialog).mock.lastCall![0].onConfirm;
-  await act(async () => { void confirmar(); void confirmar(); });
+  await act(async () => {
+    void confirmar();
+    void confirmar();
+  });
   await waitFor(() => expect(aprovar).toHaveBeenCalledTimes(1));
-  act(() => { vi.mocked(ConfirmDialog).mock.lastCall![0].onOpenChange(true); vi.mocked(ConfirmDialog).mock.lastCall![0].onOpenChange(false); });
+  act(() => {
+    vi.mocked(ConfirmDialog).mock.lastCall![0].onOpenChange(true);
+    vi.mocked(ConfirmDialog).mock.lastCall![0].onOpenChange(false);
+  });
   expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   await act(async () => concluir({ success: true, data: { detail: "Aprovada" } }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+});
+
+it("reprova com justificativa e redireciona após confirmação", async () => {
+  buscar.mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  aprovar.mockClear();
+  push.mockClear();
+  reprovar
+    .mockReset()
+    .mockResolvedValue({ success: true, data: { detail: "Solicitação reprovada." } });
+  renderizar("SME");
+  const user = userEvent.setup();
+  await screen.findByRole("heading", { name: "Decisão da GME/SME" });
+  await user.click(screen.getByRole("combobox", { name: "Situação" }));
+  await user.click(screen.getByRole("option", { name: "Reprovado GME/SME" }));
+  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  expect(screen.getByRole("alertdialog", { name: "Reprovar solicitação" })).toBeInTheDocument();
+  const botao = screen.getByRole("button", { name: "Reprovar solicitação" });
+  expect(botao).toBeDisabled();
+  await user.type(screen.getByLabelText("Justificativa"), "  Dados insuficientes  ");
+  await user.click(botao);
+  await waitFor(() =>
+    expect(reprovar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        uuid: "sol1",
+        decisao: "reprovada_gme_sme",
+        observacoes: "Dados insuficientes",
+        data_alteracao: expect.any(String),
+      }),
+      expect.anything(),
+    ),
+  );
+  expect(aprovar).not.toHaveBeenCalled();
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/solicitacao_manutencao"));
+});
+
+it("mantém a reprovação aberta e exibe erro da API", async () => {
+  buscar.mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  reprovar
+    .mockReset()
+    .mockResolvedValue({ success: false, title: "Erro", message: "Reprovação indisponível." });
+  renderizar("SME");
+  const user = userEvent.setup();
+  await screen.findByRole("heading", { name: "Decisão da GME/SME" });
+  await user.click(screen.getByRole("combobox", { name: "Situação" }));
+  await user.click(screen.getByRole("option", { name: "Reprovado GME/SME" }));
+  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  await user.type(screen.getByLabelText("Justificativa"), "Dados insuficientes");
+  await user.click(screen.getByRole("button", { name: "Reprovar solicitação" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Reprovação indisponível.");
+  expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+});
+
+it("mostra erro inesperado ao reprovar e permite tentar novamente", async () => {
+  buscar.mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  reprovar
+    .mockReset()
+    .mockRejectedValueOnce(new Error("Falha inesperada"))
+    .mockResolvedValueOnce({ success: true, data: { detail: "Solicitação reprovada." } });
+  renderizar("SME");
+  const user = userEvent.setup();
+  await screen.findByRole("heading", { name: "Decisão da GME/SME" });
+  await user.click(screen.getByRole("combobox", { name: "Situação" }));
+  await user.click(screen.getByRole("option", { name: "Reprovado GME/SME" }));
+  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  await user.type(screen.getByLabelText("Justificativa"), "Dados insuficientes");
+  await user.click(screen.getByRole("button", { name: "Reprovar solicitação" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Não foi possível reprovar a solicitação",
+  );
+  await user.click(screen.getByRole("button", { name: "Reprovar solicitação" }));
+  await waitFor(() => expect(reprovar).toHaveBeenCalledTimes(2));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
 });

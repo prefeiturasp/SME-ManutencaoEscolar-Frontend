@@ -284,3 +284,22 @@ it("envia serviço novo com arquivo sem exigir uma lista de anexos existentes", 
     }),
   );
 });
+
+it("bloqueia o envio quando as imagens de serviços diferentes excedem o limite total", () => {
+  render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  const arquivos = Array.from(
+    { length: 6 },
+    (_, indice) =>
+      new File([new Uint8Array(2 * 1024 * 1024)], `foto-${indice}.jpg`, { type: "image/jpeg" }),
+  );
+  const primeiro = itens().valor[0];
+  act(() =>
+    itens().onChange([
+      { ...primeiro, novosArquivos: arquivos.slice(0, 3) },
+      { ...primeiro, chave: "item2", novosArquivos: arquivos.slice(3) },
+    ]),
+  );
+  expect(screen.getByText("A soma dos arquivos não pode ultrapassar 10 MB!")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
+  expect(mocks.editar).not.toHaveBeenCalled();
+});
