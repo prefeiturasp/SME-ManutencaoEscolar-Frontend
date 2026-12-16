@@ -17,12 +17,14 @@ export function ConfirmarDecisaoSmeModal({
   processando,
   erro,
   reprovacao = false,
+  revisao = false,
 }: Readonly<{
   onFechar: () => void;
   onConfirmar: (observacoes: string) => Promise<void>;
   processando: boolean;
   erro: string;
   reprovacao?: boolean;
+  revisao?: boolean;
 }>) {
   const id = useId();
   const {
@@ -40,14 +42,18 @@ export function ConfirmarDecisaoSmeModal({
       open
       size="md"
       descriptionClassName="w-full"
-      title={reprovacao ? "Reprovar solicitação" : "Aprovar solicitação"}
+      title={
+        revisao ? "Solicitar revisão" : reprovacao ? "Reprovar solicitação" : "Aprovar solicitação"
+      }
       cancelLabel="Voltar e revisar"
       cancelClassName="border-primary-dark text-primary-dark"
-      confirmLabel={reprovacao ? "Reprovar solicitação" : "Aprovar solicitação"}
+      confirmLabel={
+        revisao ? "Devolver para DRE" : reprovacao ? "Reprovar solicitação" : "Aprovar solicitação"
+      }
       confirmClassName="disabled:text-[var(--blocked-foreground)] disabled:opacity-100"
       confirmDisabled={!isValid || isSubmitting || processando}
       loading={isSubmitting || processando}
-      loadingLabel={reprovacao ? "Reprovando..." : "Aprovando..."}
+      loadingLabel={revisao ? "Enviando..." : reprovacao ? "Reprovando..." : "Aprovando..."}
       closeOnConfirm={false}
       onOpenChange={(aberto) => {
         if (!aberto && !isSubmitting && !processando) onFechar();
@@ -56,13 +62,15 @@ export function ConfirmarDecisaoSmeModal({
       description={
         <>
           <p className="text-gray">
-            {reprovacao
-              ? "A solicitação será encerrada e não poderá ser editada ou reenviada. Informe uma justificativa para a reprovação no campo justificativa."
-              : "Adicione um comentário no campo “observações” e confirme a aprovação da solicitação. Após o envio, as informações não poderão mais ser editadas."}
+            {revisao
+              ? "A solicitação será devolvida à Diretoria Regional de Educação para revisão. Utilize o campo de justificativa para indicar o que necessita ser alterado."
+              : reprovacao
+                ? "A solicitação será encerrada e não poderá ser editada ou reenviada. Informe uma justificativa para a reprovação no campo justificativa."
+                : "Adicione um comentário no campo “observações” e confirme a aprovação da solicitação. Após o envio, as informações não poderão mais ser editadas."}
           </p>
           <div className="mt-4 space-y-1">
             <Label htmlFor={`${id}-observacoes`} className="text-sm font-semibold">
-              {reprovacao ? "Justificativa" : "Observações"}
+              {reprovacao || revisao ? "Justificativa" : "Observações"}
             </Label>
             <textarea
               id={`${id}-observacoes`}
@@ -72,7 +80,11 @@ export function ConfirmarDecisaoSmeModal({
                 },
               })}
               placeholder={
-                reprovacao ? "Justifique o motivo da reprovação..." : "Digite as considerações..."
+                revisao
+                  ? "Indique o que necessita ser alterado..."
+                  : reprovacao
+                    ? "Justifique o motivo da reprovação..."
+                    : "Digite as considerações..."
               }
               disabled={processando || isSubmitting}
               aria-invalid={Boolean(errors.observacoes)}

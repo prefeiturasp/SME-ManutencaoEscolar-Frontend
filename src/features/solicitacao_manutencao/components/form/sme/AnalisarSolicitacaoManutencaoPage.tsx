@@ -3,6 +3,7 @@
 import { LoadingGlobal } from "@/components/shared/LoadingGlobal/LoadingGlobal";
 import { Button } from "@/components/ui/button";
 import { toastSucesso } from "@/components/ui/toast-custom";
+import { useSolicitarRevisaoSme } from "@/features/solicitacao_manutencao/hooks/useSolicitarRevisaoSme";
 import { useReprovarSolicitacaoSme } from "@/features/solicitacao_manutencao/hooks/useReprovarSolicitacaoSme";
 import { useAprovarSolicitacaoSme } from "@/features/solicitacao_manutencao/hooks/useAprovarSolicitacaoSme";
 import { buscarSolicitacaoManutencaoAction } from "@/features/solicitacao_manutencao/services/buscarSolicitacaoManutencao.api";
@@ -20,14 +21,16 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
   const [decisao, setDecisao] = useState("");
   const [dataDecisao, setDataDecisao] = useState("");
   const reprovacao = decisao === "Reprovado GME/SME";
-  const decisaoDisponivel = decisao === "Aprovado GME/SME" || reprovacao;
+  const revisao = decisao === "Necessidade de revisão (DRE)";
+  const decisaoDisponivel = decisao === "Aprovado GME/SME" || reprovacao || revisao;
   const [modalAberto, setModalAberto] = useState(false);
   const [erroEnvio, setErroEnvio] = useState("");
   const envioEmAndamento = useRef(false);
   const router = useRouter();
   const { mutateAsync: aprovar, isPending: aprovando } = useAprovarSolicitacaoSme();
   const { mutateAsync: reprovar, isPending: reprovando } = useReprovarSolicitacaoSme();
-  const processando = aprovando || reprovando;
+  const { mutateAsync: solicitarRevisao, isPending: revisando } = useSolicitarRevisaoSme();
+  const processando = aprovando || reprovando || revisando;
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["solicitacoes-manutencao", "detalhe", uuid],
@@ -42,21 +45,25 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
     setErroEnvio("");
     try {
       const dados = { uuid, observacoes, data_alteracao: dataDecisao };
-      const resultado = reprovacao
-        ? await reprovar({ ...dados, decisao: "reprovada_gme_sme" })
-        : await aprovar({ ...dados, decisao: "aprovada_gme_sme" });
-      if (!resultado.success) {
+      const resultado = revisao
+        ? await solicitarRevisao({ ...dados, decisao: "necessidade_revisao_dre" })
+        : reprovacao
+          ? await reprovar({ ...dados, decisao: "reprovada_gme_sme" })
+          : await aprovar({ ...dados, decisao: "aprovada_gme_sme" });
+      if (resultado.success) {
+        toastSucesso({ titulo: "Sucesso!", descricao: resultado.data.detail });
+        setModalAberto(false);
+        router.push("/solicitacao_manutencao");
+      } else {
         setErroEnvio(resultado.message || resultado.title);
-        return;
       }
-      toastSucesso({ titulo: "Sucesso!", descricao: resultado.data.detail });
-      setModalAberto(false);
-      router.push("/solicitacao_manutencao");
     } catch {
       setErroEnvio(
-        reprovacao
-          ? "Não foi possível reprovar a solicitação. Tente novamente."
-          : "Não foi possível aprovar a solicitação. Tente novamente.",
+        revisao
+          ? "Não foi possível solicitar a revisão. Tente novamente."
+          : reprovacao
+            ? "Não foi possível reprovar a solicitação. Tente novamente."
+            : "Não foi possível aprovar a solicitação. Tente novamente.",
       );
     } finally {
       envioEmAndamento.current = false;
@@ -99,6 +106,7 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
       {modalAberto && (
         <ConfirmarDecisaoSmeModal
           reprovacao={reprovacao}
+          revisao={revisao}
           onFechar={() => setModalAberto(false)}
           onConfirmar={confirmarDecisao}
           processando={processando}
