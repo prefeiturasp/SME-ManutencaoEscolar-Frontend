@@ -87,7 +87,7 @@ beforeEach(() => {
     situacao: "necessidade_revisao_ue",
     username: "26755818011",
     nome_usuario: "DRE ADMIN",
-    observacoes: "Deve alterar algo logo",
+    observacoes_ultima_analise: "Deve alterar algo logo",
     tipo_atendimento: "comum",
     informacoes_adicionais: null,
     unidade_educacional: {
@@ -142,6 +142,15 @@ it("exibe a justificativa e o responsável da revisão para a UE", () => {
   mocks.perfil = "DRE";
   rerender(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
   expect(screen.queryByRole("button", { name: "Clique aqui" })).not.toBeInTheDocument();
+});
+
+it("informa quando a justificativa da última análise não está disponível", () => {
+  mocks.consulta.data.observacoes_ultima_analise = null;
+  render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  fireEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
+  expect(screen.getByRole("dialog", { name: "Necessidade de revisão" })).toHaveTextContent(
+    "Justificativa indisponível.",
+  );
 });
 
 it("informa quando o RF e o nome do responsável não estão disponíveis", () => {

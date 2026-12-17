@@ -193,7 +193,7 @@ export type SolicitacaoManutencaoDetalhe = SolicitacaoManutencaoResumo & {
   informacoes_adicionais: string;
   nome_usuario?: string | null;
   username?: string | null;
-  observacoes?: string | null;
+  observacoes_ultima_analise?: string | null;
   servicos: ServicoManutencaoDetalhe[];
 };
 

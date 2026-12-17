@@ -8,17 +8,19 @@ export function JustificativaRevisaoModal({
   aberto,
   onOpenChange,
   justificativa,
+  titulo = "Necessidade de revisão",
 }: Readonly<{
   aberto: boolean;
   onOpenChange: (aberto: boolean) => void;
   justificativa?: string | null;
+  titulo?: string;
 }>) {
   return (
     <Dialog.Root open={aberto} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-70 bg-black/40" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-70 max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 font-normal text-gray shadow-lg">
-          <Dialog.Title className="pr-8 text-lg font-semibold">Necessidade de revisão</Dialog.Title>
+          <Dialog.Title className="pr-8 text-lg font-semibold">{titulo}</Dialog.Title>
           <Dialog.Description className="mt-2 text-sm">
             Confira a justificativa registrada pela Diretoria Regional de Educação.
           </Dialog.Description>
