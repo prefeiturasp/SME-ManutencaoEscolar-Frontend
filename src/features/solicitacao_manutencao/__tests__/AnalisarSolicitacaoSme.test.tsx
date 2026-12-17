@@ -9,10 +9,11 @@ import { AnalisarSolicitacaoManutencaoPage } from "../components/form/sme/Analis
 import { ConfirmarDecisaoSmeModal } from "../components/form/sme/ConfirmarDecisaoSmeModal";
 import { ConfirmDialog } from "@/components/ui/confirmaDialogo";
 
-const { buscar, aprovar, reprovar, push, sucesso } = vi.hoisted(() => ({
+const { buscar, aprovar, reprovar, revisar, push, sucesso } = vi.hoisted(() => ({
   buscar: vi.fn(),
   aprovar: vi.fn(),
   reprovar: vi.fn(),
+  revisar: vi.fn(),
   push: vi.fn(),
   sucesso: vi.fn(),
 }));
@@ -22,6 +23,7 @@ vi.mock("@/components/ui/confirmaDialogo", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/components/ui/confirmaDialogo")>();
   return { ...original, ConfirmDialog: vi.fn(original.ConfirmDialog) };
 });
+vi.mock("../services/solicitarRevisaoSme.api", () => ({ solicitarRevisaoSmeAction: revisar }));
 vi.mock("../services/reprovarSolicitacaoSme.api", () => ({
   reprovarSolicitacaoSmeAction: reprovar,
 }));
@@ -295,4 +297,77 @@ it("mostra erro inesperado ao reprovar e permite tentar novamente", async () => 
   await user.click(screen.getByRole("button", { name: "Reprovar solicitação" }));
   await waitFor(() => expect(reprovar).toHaveBeenCalledTimes(2));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+});
+
+it("solicita revisão para DRE com justificativa", async () => {
+  buscar.mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  aprovar.mockClear();
+  reprovar.mockClear();
+  push.mockClear();
+  revisar.mockReset().mockResolvedValue({ success: true, data: { detail: "Revisão solicitada." } });
+  renderizar("SME");
+  const user = userEvent.setup();
+  await screen.findByRole("heading", { name: "Decisão da GME/SME" });
+  await user.click(screen.getByRole("combobox", { name: "Situação" }));
+  await user.click(screen.getByRole("option", { name: "Necessidade de revisão (DRE)" }));
+  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  expect(screen.getByRole("alertdialog", { name: "Solicitar revisão" })).toHaveTextContent(
+    "A solicitação será devolvida à Diretoria Regional de Educação",
+  );
+  const botao = screen.getByRole("button", { name: "Devolver para DRE" });
+  expect(botao).toBeDisabled();
+  const campo = screen.getByLabelText("Justificativa");
+  expect(campo).toHaveAttribute("placeholder", "Indique o que necessita ser alterado...");
+  await user.type(campo, "  Corrigir os dados  ");
+  await user.click(botao);
+  await waitFor(() =>
+    expect(revisar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        uuid: "sol1",
+        decisao: "necessidade_revisao_dre",
+        observacoes: "Corrigir os dados",
+        data_alteracao: expect.any(String),
+      }),
+      expect.anything(),
+    ),
+  );
+  expect(aprovar).not.toHaveBeenCalled();
+  expect(reprovar).not.toHaveBeenCalled();
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/solicitacao_manutencao"));
+});
+
+it("mantém a revisão aberta após erro e permite tentar novamente", async () => {
+  buscar.mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  revisar
+    .mockReset()
+    .mockResolvedValueOnce({ success: false, title: "Erro", message: "Solicitação indisponível." })
+    .mockResolvedValueOnce({ success: true, data: { detail: "Revisão solicitada." } });
+  renderizar("SME");
+  const user = userEvent.setup();
+  await screen.findByRole("heading", { name: "Decisão da GME/SME" });
+  await user.click(screen.getByRole("combobox", { name: "Situação" }));
+  await user.click(screen.getByRole("option", { name: "Necessidade de revisão (DRE)" }));
+  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  await user.type(screen.getByLabelText("Justificativa"), "Corrigir dados");
+  await user.click(screen.getByRole("button", { name: "Devolver para DRE" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Solicitação indisponível.");
+  expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Devolver para DRE" }));
+  await waitFor(() => expect(revisar).toHaveBeenCalledTimes(2));
+});
+
+it("informa erro inesperado ao solicitar revisão", async () => {
+  buscar.mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  revisar.mockReset().mockRejectedValueOnce(new Error("Falha"));
+  renderizar("SME");
+  const user = userEvent.setup();
+  await screen.findByRole("heading", { name: "Decisão da GME/SME" });
+  await user.click(screen.getByRole("combobox", { name: "Situação" }));
+  await user.click(screen.getByRole("option", { name: "Necessidade de revisão (DRE)" }));
+  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  await user.type(screen.getByLabelText("Justificativa"), "Corrigir dados");
+  await user.click(screen.getByRole("button", { name: "Devolver para DRE" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Não foi possível solicitar a revisão",
+  );
 });
