@@ -1,38 +1,16 @@
 "use server";
 
-import { requisicaoAutenticada } from "@/actions/http/requisicao-autenticada";
-import { obterMensagemErro } from "@/utils/erro";
-import axios from "axios";
+import {
+  enviarAnaliseSolicitacao,
+  type AnaliseSolicitacaoParams,
+  type AnaliseSolicitacaoResultado,
+} from "./analiseSolicitacao.api";
 
-export type RevisaoSmeParams = {
-  uuid: string;
-  decisao: string;
-  observacoes: string;
-  data_alteracao: string;
-};
-export type RevisaoSmeResultado =
-  | { success: true; data: { detail: string } }
-  | { success: false; title: string; message: string; status?: number };
+export type RevisaoSmeParams = AnaliseSolicitacaoParams;
+export type RevisaoSmeResultado = AnaliseSolicitacaoResultado<{ detail: string }>;
 
-export async function solicitarRevisaoSmeAction({
-  uuid,
-  ...dados
-}: RevisaoSmeParams): Promise<RevisaoSmeResultado> {
-  try {
-    const data = await requisicaoAutenticada<{ detail: string }>({
-      method: "PUT",
-      url: `/solicitacoes-manutencao/solicitar-revisao-pela-sme/${encodeURIComponent(uuid)}/`,
-      data: dados,
-    });
-    return { success: true, data };
-  } catch (error) {
-    if (!axios.isAxiosError(error)) throw error;
-    const mensagem = obterMensagemErro(error);
-    return {
-      success: false,
-      title: mensagem.titulo,
-      message: mensagem.descricao,
-      status: mensagem.status,
-    };
-  }
+export async function solicitarRevisaoSmeAction(
+  dados: RevisaoSmeParams,
+): Promise<RevisaoSmeResultado> {
+  return enviarAnaliseSolicitacao("solicitar-revisao-pela-sme", dados, true);
 }
