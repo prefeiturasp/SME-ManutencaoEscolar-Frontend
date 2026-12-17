@@ -11,6 +11,40 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 
+function obterTextos(revisao: boolean, reprovacao: boolean) {
+  if (revisao) {
+    return {
+      titulo: "Solicitar revisão",
+      confirmacao: "Devolver para DRE",
+      carregando: "Enviando...",
+      descricao:
+        "A solicitação será devolvida à Diretoria Regional de Educação para revisão. Utilize o campo de justificativa para indicar o que necessita ser alterado.",
+      campo: "Justificativa",
+      placeholder: "Indique o que necessita ser alterado...",
+    };
+  }
+  if (reprovacao) {
+    return {
+      titulo: "Reprovar solicitação",
+      confirmacao: "Reprovar solicitação",
+      carregando: "Reprovando...",
+      descricao:
+        "A solicitação será encerrada e não poderá ser editada ou reenviada. Informe uma justificativa para a reprovação no campo justificativa.",
+      campo: "Justificativa",
+      placeholder: "Justifique o motivo da reprovação...",
+    };
+  }
+  return {
+    titulo: "Aprovar solicitação",
+    confirmacao: "Aprovar solicitação",
+    carregando: "Aprovando...",
+    descricao:
+      "Adicione um comentário no campo “observações” e confirme a aprovação da solicitação. Após o envio, as informações não poderão mais ser editadas.",
+    campo: "Observações",
+    placeholder: "Digite as considerações...",
+  };
+}
+
 export function ConfirmarDecisaoSmeModal({
   onFechar,
   onConfirmar,
@@ -27,6 +61,7 @@ export function ConfirmarDecisaoSmeModal({
   revisao?: boolean;
 }>) {
   const id = useId();
+  const textos = obterTextos(revisao, reprovacao);
   const {
     register,
     handleSubmit,
@@ -42,18 +77,14 @@ export function ConfirmarDecisaoSmeModal({
       open
       size="md"
       descriptionClassName="w-full"
-      title={
-        revisao ? "Solicitar revisão" : reprovacao ? "Reprovar solicitação" : "Aprovar solicitação"
-      }
+      title={textos.titulo}
       cancelLabel="Voltar e revisar"
       cancelClassName="border-primary-dark text-primary-dark"
-      confirmLabel={
-        revisao ? "Devolver para DRE" : reprovacao ? "Reprovar solicitação" : "Aprovar solicitação"
-      }
+      confirmLabel={textos.confirmacao}
       confirmClassName="disabled:text-[var(--blocked-foreground)] disabled:opacity-100"
       confirmDisabled={!isValid || isSubmitting || processando}
       loading={isSubmitting || processando}
-      loadingLabel={revisao ? "Enviando..." : reprovacao ? "Reprovando..." : "Aprovando..."}
+      loadingLabel={textos.carregando}
       closeOnConfirm={false}
       onOpenChange={(aberto) => {
         if (!aberto && !isSubmitting && !processando) onFechar();
@@ -61,16 +92,10 @@ export function ConfirmarDecisaoSmeModal({
       onConfirm={() => handleSubmit(({ observacoes }) => onConfirmar(observacoes))()}
       description={
         <>
-          <p className="text-gray">
-            {revisao
-              ? "A solicitação será devolvida à Diretoria Regional de Educação para revisão. Utilize o campo de justificativa para indicar o que necessita ser alterado."
-              : reprovacao
-                ? "A solicitação será encerrada e não poderá ser editada ou reenviada. Informe uma justificativa para a reprovação no campo justificativa."
-                : "Adicione um comentário no campo “observações” e confirme a aprovação da solicitação. Após o envio, as informações não poderão mais ser editadas."}
-          </p>
+          <p className="text-gray">{textos.descricao}</p>
           <div className="mt-4 space-y-1">
             <Label htmlFor={`${id}-observacoes`} className="text-sm font-semibold">
-              {reprovacao || revisao ? "Justificativa" : "Observações"}
+              {textos.campo}
             </Label>
             <textarea
               id={`${id}-observacoes`}
@@ -79,13 +104,7 @@ export function ConfirmarDecisaoSmeModal({
                   void trigger("observacoes");
                 },
               })}
-              placeholder={
-                revisao
-                  ? "Indique o que necessita ser alterado..."
-                  : reprovacao
-                    ? "Justifique o motivo da reprovação..."
-                    : "Digite as considerações..."
-              }
+              placeholder={textos.placeholder}
               disabled={processando || isSubmitting}
               aria-invalid={Boolean(errors.observacoes)}
               aria-describedby={errors.observacoes ? `${id}-erro` : undefined}

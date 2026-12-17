@@ -45,11 +45,14 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
     setErroEnvio("");
     try {
       const dados = { uuid, observacoes, data_alteracao: dataDecisao };
-      const resultado = revisao
-        ? await solicitarRevisao({ ...dados, decisao: "necessidade_revisao_dre" })
-        : reprovacao
-          ? await reprovar({ ...dados, decisao: "reprovada_gme_sme" })
-          : await aprovar({ ...dados, decisao: "aprovada_gme_sme" });
+      let resultado;
+      if (revisao) {
+        resultado = await solicitarRevisao({ ...dados, decisao: "necessidade_revisao_dre" });
+      } else if (reprovacao) {
+        resultado = await reprovar({ ...dados, decisao: "reprovada_gme_sme" });
+      } else {
+        resultado = await aprovar({ ...dados, decisao: "aprovada_gme_sme" });
+      }
       if (resultado.success) {
         toastSucesso({ titulo: "Sucesso!", descricao: resultado.data.detail });
         setModalAberto(false);
@@ -58,13 +61,13 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
         setErroEnvio(resultado.message || resultado.title);
       }
     } catch {
-      setErroEnvio(
-        revisao
-          ? "Não foi possível solicitar a revisão. Tente novamente."
-          : reprovacao
-            ? "Não foi possível reprovar a solicitação. Tente novamente."
-            : "Não foi possível aprovar a solicitação. Tente novamente.",
-      );
+      let mensagem = "Não foi possível aprovar a solicitação. Tente novamente.";
+      if (revisao) {
+        mensagem = "Não foi possível solicitar a revisão. Tente novamente.";
+      } else if (reprovacao) {
+        mensagem = "Não foi possível reprovar a solicitação. Tente novamente.";
+      }
+      setErroEnvio(mensagem);
     } finally {
       envioEmAndamento.current = false;
     }
