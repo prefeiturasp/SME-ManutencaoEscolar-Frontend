@@ -37,9 +37,13 @@ describe("Detalhes da solicitação", () => {
   it.each(["UE", "DRE"])("exibe para %s a situação aguardando análise GME/SME", async (perfil) => {
     useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
     buscar.mockResolvedValue({
-      uuid: "s1", situacao: "aguardando_analise_gme_sme", fase: "solicitacao",
-      tipo_atendimento: "comum", unidade_educacional: { nome: "Escola" },
-      informacoes_adicionais: "", servicos: [],
+      uuid: "s1",
+      situacao: "aguardando_analise_gme_sme",
+      fase: "solicitacao",
+      tipo_atendimento: "comum",
+      unidade_educacional: { nome: "Escola" },
+      informacoes_adicionais: "",
+      servicos: [],
     });
     try {
       preparar();
@@ -51,16 +55,22 @@ describe("Detalhes da solicitação", () => {
   it("apresenta os dados em leitura para SME aguardando análise", async () => {
     useUsuarioStore.setState({ usuario: { perfil: { codigo: "SME" } } as LoginUser });
     buscar.mockResolvedValue({
-      uuid: "s1", situacao: "aguardando_analise_gme_sme", fase: "solicitacao",
-      tipo_atendimento: "comum", unidade_educacional: { nome: "Escola" },
-      informacoes_adicionais: "Informações existentes", servicos: [],
+      uuid: "s1",
+      situacao: "aguardando_analise_gme_sme",
+      fase: "solicitacao",
+      tipo_atendimento: "comum",
+      unidade_educacional: { nome: "Escola" },
+      informacoes_adicionais: "Informações existentes",
+      servicos: [],
     });
     try {
       preparar();
       await screen.findByText("Escola");
       expect(screen.getByText("Aguardando análise GME/SME")).toBeInTheDocument();
       expect(screen.getByRole("combobox", { name: "Tipo de atendimento" })).toBeDisabled();
-      expect(screen.getByLabelText("Informações adicionais (opcional)")).toHaveAttribute("readonly");
+      expect(screen.getByLabelText("Informações adicionais (opcional)")).toHaveAttribute(
+        "readonly",
+      );
     } finally {
       useUsuarioStore.setState({ usuario: null });
     }
@@ -387,3 +397,84 @@ describe("Histórico da solicitação", () => {
     expect(await screen.findByText(/Confira o histórico de movimentações/)).toBeInTheDocument();
   });
 });
+
+it("exibe reprovação da DRE e sua justificativa nos detalhes da UE", async () => {
+  useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE" } } as LoginUser });
+  buscar.mockResolvedValue({
+    uuid: "s1",
+    situacao: "reprovada_dre",
+    fase: "solicitacao",
+    tipo_atendimento: "comum",
+    unidade_educacional: { nome: "Escola" },
+    informacoes_adicionais: "",
+    servicos: [],
+    username: "1234567",
+    nome_usuario: "Maria",
+    observacoes: "Observação anterior.",
+    observacoes_ultima_analise: "Fotos insuficientes.",
+  });
+  try {
+    preparar();
+    expect(
+      await screen.findByText(/O usuário RF 1234567 - Maria reprovou essa solicitação/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Reprovada (DRE)")).toHaveClass("bg-[#B40C02]");
+    await userEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
+    const modal = screen.getByRole("dialog", {
+      name: "Solicitação de manutenção reprovada pela DRE",
+    });
+    expect(within(modal).getByText("Fotos insuficientes.")).toBeInTheDocument();
+    await userEvent.click(within(modal).getAllByRole("button", { name: "Fechar" })[1]);
+    expect(
+      screen.queryByRole("dialog", { name: "Solicitação de manutenção reprovada pela DRE" }),
+    ).not.toBeInTheDocument();
+  } finally {
+    useUsuarioStore.setState({ usuario: null });
+  }
+});
+
+it("não exibe o aviso de reprovação da UE para outros perfis", async () => {
+  useUsuarioStore.setState({ usuario: { perfil: { codigo: "DRE" } } as LoginUser });
+  buscar.mockResolvedValue({
+    uuid: "s1",
+    situacao: "reprovada_dre",
+    fase: "solicitacao",
+    tipo_atendimento: "comum",
+    unidade_educacional: { nome: "Escola" },
+    informacoes_adicionais: "",
+    servicos: [],
+  });
+  try {
+    preparar();
+    await screen.findByText("Escola");
+    expect(screen.queryByRole("button", { name: "Clique aqui" })).not.toBeInTheDocument();
+  } finally {
+    useUsuarioStore.setState({ usuario: null });
+  }
+});
+
+it.each([null, "  ", undefined])(
+  "informa quando a justificativa da última análise está indisponível: %s",
+  async (observacoes) => {
+    useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE" } } as LoginUser });
+    buscar.mockResolvedValue({
+      uuid: "s1",
+      situacao: "reprovada_dre",
+      fase: "solicitacao",
+      tipo_atendimento: "comum",
+      unidade_educacional: { nome: "Escola" },
+      informacoes_adicionais: "",
+      servicos: [],
+      observacoes_ultima_analise: observacoes,
+    });
+    try {
+      preparar();
+      await userEvent.click(await screen.findByRole("button", { name: "Clique aqui" }));
+      expect(
+        screen.getByRole("dialog", { name: "Solicitação de manutenção reprovada pela DRE" }),
+      ).toHaveTextContent("Justificativa indisponível.");
+    } finally {
+      useUsuarioStore.setState({ usuario: null });
+    }
+  },
+);

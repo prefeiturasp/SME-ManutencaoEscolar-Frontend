@@ -228,7 +228,7 @@ function FormularioEdicao({
       <JustificativaRevisaoModal
         aberto={justificativaAberta}
         onOpenChange={setJustificativaAberta}
-        justificativa={solicitacao.observacoes}
+        justificativa={solicitacao.observacoes_ultima_analise}
       />
       <ConfirmarSolicitacaoManutencaoModal
         aberto={confirmacaoAberta}
