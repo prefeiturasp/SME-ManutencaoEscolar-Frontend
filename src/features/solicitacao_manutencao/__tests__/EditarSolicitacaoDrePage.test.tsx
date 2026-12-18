@@ -480,3 +480,14 @@ describe("EditarSolicitacaoDrePage", () => {
     );
   });
 });
+
+
+it("apresenta a justificativa da SME na edição da solicitação criada pela DRE", () => {
+  mocks.carregando.mockReturnValue(false); mocks.pendente.mockReturnValue(false); mocks.erro.mockReturnValue(false);
+  mocks.usuario.mockReturnValue({ perfil: { codigo: "DRE" }, diretoriaRegional: { id: 3, codigo: "123" } });
+  mocks.pesquisa.mockReturnValue({ isFetching: false, isError: false });
+  mocks.detalhe.mockReturnValue({ uuid: "sol1", criado_por_perfil: "DRE", situacao: "necessidade_revisao_dre", servicos: [], tipo_atendimento: "comum", nome_usuario: "Analista", username: "123", observacoes_ultima_analise: "Corrigir dados." });
+  render(<EditarSolicitacaoDrePage uuid="sol1" />);
+  fireEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
+  expect(screen.getByRole("dialog", { name: "Necessidade de revisão" })).toHaveTextContent("Corrigir dados.");
+});

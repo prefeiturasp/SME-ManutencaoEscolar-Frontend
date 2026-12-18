@@ -132,7 +132,7 @@ describe("Detalhes da solicitação", () => {
           expect(
             screen.queryByRole("button", { name: "Editar solicitação" }),
           ).not.toBeInTheDocument();
-        } else if (perfil === "DRE" && situacao === "necessidade_revisao_dre") {
+        } else if (perfil === "DRE" && solicitante.toUpperCase() === "DRE" && situacao === "necessidade_revisao_dre") {
           expect(analisar).not.toBeInTheDocument();
           expect(screen.getByRole("link", { name: "Editar solicitação" })).toHaveAttribute(
             "href",
@@ -478,3 +478,47 @@ it.each([null, "  ", undefined])(
     }
   },
 );
+
+
+it.each([ ["UE", "UE"], ["DRE", "UE"], ["DRE", "DRE"], ["UE", "DRE"] ])("exibe a revisão da SME para perfil %s com solicitação criada por %s", async (perfil, criador) => {
+  useUsuarioStore.setState({ usuario: { perfil: { codigo: perfil } } as LoginUser });
+  buscar.mockResolvedValue({ uuid: "s1", situacao: "necessidade_revisao_dre", criado_por_perfil: criador, solicitante: criador.toLowerCase(), fase: "solicitacao", tipo_atendimento: "comum", unidade_educacional: { nome: "Escola" }, informacoes_adicionais: "", servicos: [], username: "1234567", nome_usuario: "Maria", observacoes_ultima_analise: "Complementar os dados." });
+  try {
+    preparar();
+    expect(await screen.findByText(/O usuário RF 1234567 - Maria apontou a necessidade de revisão/)).toHaveTextContent("GME/SME");
+    expect(screen.getByText("Necessidade de revisão (DRE)")).toHaveClass("bg-[#F38D1C]");
+    await userEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
+    const modal = screen.getByRole("dialog", { name: "Necessidade de revisão" });
+    expect(modal).toHaveTextContent("Confira a justificativa registrada pela GME/SME.");
+    expect(modal).toHaveTextContent("Complementar os dados.");
+    await userEvent.click(within(modal).getAllByRole("button", { name: "Fechar" })[1]);
+    expect(screen.queryByRole("dialog", { name: "Necessidade de revisão" })).not.toBeInTheDocument();
+  } finally { useUsuarioStore.setState({ usuario: null }); }
+});
+
+
+it("mostra somente edição para a DRE em revisão quando criou solicitação para UE", async () => {
+  useUsuarioStore.setState({ usuario: { perfil: { codigo: "DRE" } } as LoginUser });
+  buscar.mockResolvedValue({ uuid: "s1", criado_por_perfil: "DRE", solicitante: "UE", situacao: "necessidade_revisao_dre", fase: "solicitacao", tipo_atendimento: "comum", unidade_educacional: { nome: "Escola" }, informacoes_adicionais: "", servicos: [] });
+  try {
+    preparar();
+    expect(await screen.findByRole("link", { name: "Editar solicitação" })).toHaveAttribute("href", "/solicitacao_manutencao/s1/editar-dre");
+    expect(screen.queryByRole("link", { name: "Analisar solicitação" })).not.toBeInTheDocument();
+  } finally { useUsuarioStore.setState({ usuario: null }); }
+});
+
+
+it("exibe no detalhamento da UE o aviso e a justificativa de revisão da DRE", async () => {
+  useUsuarioStore.setState({ usuario: { perfil: { codigo: "UE" } } as LoginUser });
+  buscar.mockResolvedValue({ uuid: "s1", criado_por_perfil: "UE", situacao: "necessidade_revisao_ue", fase: "solicitacao", tipo_atendimento: "comum", unidade_educacional: { nome: "Escola" }, informacoes_adicionais: "", servicos: [], username: "1234567", nome_usuario: "Maria", observacoes_ultima_analise: "Corrigir fotos." });
+  try {
+    preparar();
+    expect(await screen.findByText(/O usuário RF 1234567 - Maria apontou a necessidade de revisão/)).toHaveTextContent("mensagem inserida pela DRE");
+    await userEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
+    const modal = screen.getByRole("dialog", { name: "Necessidade de revisão" });
+    expect(modal).toHaveTextContent("Corrigir fotos.");
+    expect(modal).toHaveTextContent("Diretoria Regional de Educação");
+    await userEvent.click(within(modal).getAllByRole("button", { name: "Fechar" })[1]);
+    expect(screen.queryByRole("dialog", { name: "Necessidade de revisão" })).not.toBeInTheDocument();
+  } finally { useUsuarioStore.setState({ usuario: null }); }
+});

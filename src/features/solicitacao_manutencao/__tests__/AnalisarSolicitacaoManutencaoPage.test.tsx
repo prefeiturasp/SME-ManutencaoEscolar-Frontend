@@ -355,3 +355,11 @@ it("informa falha inesperada no envio e permite tentar novamente", async () => {
     log.mockRestore();
   }
 });
+
+
+it("exibe a justificativa da SME na análise de solicitação criada pela UE", async () => {
+  mocks.buscar.mockResolvedValue({ situacao: "necessidade_revisao_dre", solicitante: "ue", nome_usuario: "Analista", username: "123", observacoes_ultima_analise: "Revisar fotos." });
+  preparar();
+  await userEvent.click(await screen.findByRole("button", { name: "Clique aqui" }));
+  expect(screen.getByRole("dialog", { name: "Necessidade de revisão" })).toHaveTextContent("Revisar fotos.");
+});

@@ -29,6 +29,7 @@ import { ConfirmarSolicitacaoManutencaoModal } from "../ue/ConfirmarSolicitacaoM
 import { DadosUnidadeEducacional } from "../ue/DadosUnidadeEducacional";
 import { ExcluirSolicitacaoDreModal } from "./ExcluirSolicitacaoDreModal";
 import { InformacoesDre } from "./InformacoesDre";
+import { AvisoRevisao } from "../compartilhados/AvisoRevisao";
 
 export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
@@ -214,6 +215,9 @@ function FormularioEdicaoDre({
           </Button>
         </div>
       </div>
+      {solicitacao.situacao === "necessidade_revisao_dre" && (
+        <AvisoRevisao solicitacao={solicitacao} />
+      )}
       {servicos.length === 0 && (
         <output className="mt-6 flex items-start gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
           <Info className="size-5 shrink-0" aria-hidden="true" />
@@ -240,6 +244,9 @@ function FormularioEdicaoDre({
       )}
       <FasesSolicitacaoManutencao fase={solicitacao.fase} />
       <DadosSolicitacaoManutencao
+        situacao={
+          solicitacao.situacao === "necessidade_revisao_dre" ? solicitacao.situacao : undefined
+        }
         valor={tipo}
         onChange={setTipo}
         exibirServidorResponsavel={paraUe && Boolean(solicitacao.servidor_responsavel_ue)}
