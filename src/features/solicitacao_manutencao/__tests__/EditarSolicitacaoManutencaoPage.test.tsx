@@ -93,6 +93,9 @@ it("mantém o carregamento após aprovação até sair da edição, sem consulta
     await screen.findByRole("button", { name: "Salvar" });
     buscar.mockResolvedValue({ situacao: "aguardando_analise_dre" });
     const user = userEvent.setup();
+    fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), {
+      target: { value: "Informação alterada" },
+    });
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     await user.click(screen.getByRole("button", { name: "Enviar para aprovação" }));
     await waitFor(() => expect(feedback.replace).toHaveBeenCalledWith("/solicitacao_manutencao"));
@@ -213,7 +216,7 @@ it.each([false, true])(
 it("carrega a edição, permite alterar serviço preservando anexos e cancelar retorna à listagem", async () => {
   preparar("nao_enviado_dre");
   expect(await screen.findByText("Escola da solicitação")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
   expect(screen.getByRole("link", { name: "Cancelar" })).toHaveAttribute(
     "href",
     "/solicitacao_manutencao",
@@ -227,6 +230,7 @@ it("carrega a edição, permite alterar serviço preservando anexos e cancelar r
   await user.click(modal.getByRole("button", { name: "Salvar alterações" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Editar serviço de Quadra" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
 });
 
 it("bloqueia acesso direto à edição em situação não permitida", async () => {
@@ -240,6 +244,11 @@ it.each(["Salvar", "Enviar para DRE"])(
   async (botao) => {
     preparar("nao_enviado_dre");
     await screen.findByText("Escola da solicitação");
+    if (botao === "Salvar") {
+      fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), {
+        target: { value: "Informação alterada" },
+      });
+    }
     await userEvent.setup().click(screen.getByRole("button", { name: botao }));
     if (botao === "Salvar") {
       const modal = within(screen.getByRole("dialog", { name: "Enviar para aprovação?" }));

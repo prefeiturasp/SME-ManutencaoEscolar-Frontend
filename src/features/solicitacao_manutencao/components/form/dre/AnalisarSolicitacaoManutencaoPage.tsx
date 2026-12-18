@@ -18,6 +18,7 @@ import { Controller, useForm } from "react-hook-form";
 import { DecisaoDre } from "./DecisaoDre";
 import { DetalhesSolicitacaoManutencao } from "../compartilhados/DetalhesSolicitacaoManutencao";
 import { EnviarSolicitacaoGmeSmeModal } from "./EnviarSolicitacaoGmeSmeModal";
+import { AvisoRevisao } from "../compartilhados/AvisoRevisao";
 
 export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
   return <AnaliseDre key={uuid} uuid={uuid} />;
@@ -70,6 +71,7 @@ function AnaliseDre({ uuid }: Readonly<{ uuid: string }>) {
       return <p role="alert">Esta solicitação não está disponível para análise da DRE.</p>;
     return (
       <>
+        {data.situacao === "necessidade_revisao_dre" && <AvisoRevisao solicitacao={data} />}
         <DetalhesSolicitacaoManutencao solicitacao={data} exibirSituacao />
         <Controller
           name="situacao"

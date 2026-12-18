@@ -227,6 +227,9 @@ it("impede duas gravações simultâneas e permite tentar novamente após erro d
       }),
   );
   render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), {
+    target: { value: "Dados atualizados" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
   act(() => {
     modal().onEnviar();
@@ -311,4 +314,21 @@ it("bloqueia o envio quando as imagens de serviços diferentes excedem o limite 
   expect(screen.getByText("A soma dos arquivos não pode ultrapassar 10 MB!")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
   expect(mocks.editar).not.toHaveBeenCalled();
+});
+
+
+it("habilita salvar apenas quando há alterações válidas e permite enviar sem alteração", () => {
+  render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  const salvar = screen.getByRole("button", { name: "Salvar" });
+  const campo = screen.getByLabelText("Informações adicionais (opcional)");
+  expect(salvar).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Enviar para DRE" })).toBeEnabled();
+  fireEvent.change(campo, { target: { value: "Texto alterado" } });
+  expect(salvar).toBeEnabled();
+  fireEvent.change(campo, { target: { value: "" } });
+  expect(salvar).toBeDisabled();
+  act(() => itens().onChange([{ ...itens().valor[0], novosArquivos: [new File(["foto"], "nova.jpg", { type: "image/jpeg" })] }]));
+  expect(salvar).toBeEnabled();
+  act(() => itens().onChange([{ ...itens().valor[0], novosArquivos: [] }]));
+  expect(salvar).toBeDisabled();
 });

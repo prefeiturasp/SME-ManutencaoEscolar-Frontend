@@ -13,6 +13,7 @@ import Link from "next/link";
 import { JustificativaRevisaoModal } from "../ue/JustificativaRevisaoModal";
 import { DetalhesSolicitacaoManutencao } from "./DetalhesSolicitacaoManutencao";
 import { HistoricoSolicitacaoManutencao } from "./HistoricoSolicitacaoManutencao";
+import { AvisoRevisao } from "./AvisoRevisao";
 
 export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
   const [historicoAberto, setHistoricoAberto] = useState(false);
@@ -28,6 +29,11 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
   const hrefEditar = podeEditar ? `/solicitacao_manutencao/${uuid}/${rotaEdicao}` : undefined;
   const podeAnalisar = perfil === "DRE" && !isError && !!data && podeAnalisarSolicitacaoDre(data);
   const reprovadaDre = perfil === "UE" && !isError && data?.situacao === "reprovada_dre";
+  const revisaoUe = perfil === "UE" && !isError && data?.situacao === "necessidade_revisao_ue";
+  const revisaoDre =
+    (perfil === "UE" || perfil === "DRE") &&
+    !isError &&
+    data?.situacao === "necessidade_revisao_dre";
 
   return (
     <div className="space-y-4">
@@ -104,12 +110,15 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
           />
         </>
       )}
+      {revisaoDre && data && <AvisoRevisao solicitacao={data} />}
+      {revisaoUe && data && <AvisoRevisao solicitacao={data} origem="DRE" />}
       {data && !isError && (
         <DetalhesSolicitacaoManutencao
           solicitacao={data}
           hrefEditar={hrefEditar}
           exibirSituacao={
             reprovadaDre ||
+            revisaoDre ||
             ((perfil === "DRE" || perfil === "UE") && data.situacao === "aguardando_analise_dre") ||
             ((perfil === "SME" || perfil === "UE" || perfil === "DRE") &&
               data.situacao === "aguardando_analise_gme_sme")

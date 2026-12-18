@@ -155,6 +155,7 @@ function SituacaoSolicitacao({ valor }: Readonly<{ valor: string }>) {
     aguardando_analise_gme_sme: "Aguardando análise GME/SME",
     nao_enviado_dre: "Não enviada para a DRE",
     reprovada_dre: "Reprovada (DRE)",
+    necessidade_revisao_dre: "Necessidade de revisão (DRE)",
   };
   return (
     <span
