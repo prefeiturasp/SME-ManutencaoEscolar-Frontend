@@ -119,6 +119,7 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
           exibirSituacao={
             reprovadaDre ||
             revisaoDre ||
+            revisaoUe ||
             ((perfil === "DRE" || perfil === "UE") && data.situacao === "aguardando_analise_dre") ||
             ((perfil === "SME" || perfil === "UE" || perfil === "DRE") &&
               data.situacao === "aguardando_analise_gme_sme")

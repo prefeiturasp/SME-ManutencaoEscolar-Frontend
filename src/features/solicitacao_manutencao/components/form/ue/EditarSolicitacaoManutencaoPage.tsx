@@ -206,7 +206,12 @@ function FormularioEdicao({
         exibirServidorResponsavel={false}
         valor={tipo}
         onChange={setTipo}
-        situacao={solicitacao.situacao === "nao_enviado_dre" ? solicitacao.situacao : undefined}
+        situacao={
+          solicitacao.situacao === "nao_enviado_dre" ||
+          solicitacao.situacao === "necessidade_revisao_ue"
+            ? solicitacao.situacao
+            : undefined
+        }
       />
       <EditarServicosManutencao valor={servicos} onChange={setServicos} />
       {erroLimiteTotalImagens && <FormError message={erroLimiteTotalImagens} />}
