@@ -514,6 +514,7 @@ it("exibe no detalhamento da UE o aviso e a justificativa de revisão da DRE", a
   try {
     preparar();
     expect(await screen.findByText(/O usuário RF 1234567 - Maria apontou a necessidade de revisão/)).toHaveTextContent("mensagem inserida pela DRE");
+    expect(screen.getByText("Necessidade de revisão (UE)")).toHaveClass("bg-[#F38D1C]");
     await userEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
     const modal = screen.getByRole("dialog", { name: "Necessidade de revisão" });
     expect(modal).toHaveTextContent("Corrigir fotos.");

@@ -156,6 +156,7 @@ function SituacaoSolicitacao({ valor }: Readonly<{ valor: string }>) {
     nao_enviado_dre: "Não enviada para a DRE",
     reprovada_dre: "Reprovada (DRE)",
     necessidade_revisao_dre: "Necessidade de revisão (DRE)",
+    necessidade_revisao_ue: "Necessidade de revisão (UE)",
   };
   return (
     <span
