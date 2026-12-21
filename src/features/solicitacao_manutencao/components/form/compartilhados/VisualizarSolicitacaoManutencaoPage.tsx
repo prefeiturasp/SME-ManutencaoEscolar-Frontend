@@ -27,7 +27,11 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
   const podeEditar = !isError && !!data && podeEditarSolicitacao(data, perfil);
   const rotaEdicao = perfil === "DRE" ? "editar-dre" : "editar";
   const hrefEditar = podeEditar ? `/solicitacao_manutencao/${uuid}/${rotaEdicao}` : undefined;
-  const podeAnalisar = perfil === "DRE" && !isError && !!data && podeAnalisarSolicitacaoDre(data);
+  const podeAnalisar =
+    !isError &&
+    !!data &&
+    ((perfil === "DRE" && podeAnalisarSolicitacaoDre(data)) ||
+      (perfil === "SME" && data.situacao === "aguardando_analise_gme_sme"));
   const reprovadaDre = perfil === "UE" && !isError && data?.situacao === "reprovada_dre";
   const revisaoUe = perfil === "UE" && !isError && data?.situacao === "necessidade_revisao_ue";
   const revisaoDre =

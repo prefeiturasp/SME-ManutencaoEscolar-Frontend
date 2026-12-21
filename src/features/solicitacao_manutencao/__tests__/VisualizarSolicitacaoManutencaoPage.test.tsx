@@ -48,6 +48,7 @@ describe("Detalhes da solicitação", () => {
     try {
       preparar();
       expect(await screen.findByText("Aguardando análise GME/SME")).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Analisar solicitação" })).not.toBeInTheDocument();
     } finally {
       useUsuarioStore.setState({ usuario: null });
     }
@@ -67,6 +68,12 @@ describe("Detalhes da solicitação", () => {
       preparar();
       await screen.findByText("Escola");
       expect(screen.getByText("Aguardando análise GME/SME")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Analisar solicitação" })).toHaveAttribute(
+        "href",
+        "/solicitacao_manutencao/analisar/s1",
+      );
+      expect(screen.queryByRole("button", { name: "Editar solicitação" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Editar solicitação" })).not.toBeInTheDocument();
       expect(screen.getByRole("combobox", { name: "Tipo de atendimento" })).toBeDisabled();
       expect(screen.getByLabelText("Informações adicionais (opcional)")).toHaveAttribute(
         "readonly",
