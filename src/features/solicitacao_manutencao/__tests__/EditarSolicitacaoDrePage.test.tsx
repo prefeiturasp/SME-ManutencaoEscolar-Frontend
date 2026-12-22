@@ -208,6 +208,44 @@ describe("EditarSolicitacaoDrePage", () => {
     render(<EditarSolicitacaoDrePage uuid="sol1" />);
     expect(screen.getByRole("heading", { name: "Editar solicitação" })).toBeInTheDocument();
   });
+  it.each([
+    [false, false],
+    [false, true],
+    [true, false],
+    [true, true],
+  ])("abre o modal de reenvio para UE=%s, com alteração=%s", (paraUe, alterado) => {
+    mocks.detalhe.mockReturnValue({
+      uuid: "sol1",
+      situacao: "necessidade_revisao_dre",
+      tipo_atendimento: "comum",
+      unidade_educacional: paraUe
+        ? { uuid: "ue1", codigo_eol: "123", diretoria_regional: { id: 3 } }
+        : null,
+      servicos: [{
+        uuid: "s1", servico_uuid: "1", local_reparo: "Sala", descricao: "Reparo",
+        arquivos: [{ uuid: "a1", arquivo: "/foto.jpg" }],
+      }],
+    });
+    render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    if (alterado) fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enviar para GME/SME" }));
+    expect(screen.getByRole("alertdialog", { name: "Reenviar solicitação" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Devolutiva da revisão*")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Reenviar solicitação" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Devolutiva da revisão*"), { target: { value: "   " } });
+    expect(screen.getByRole("button", { name: "Reenviar solicitação" })).toBeDisabled();
+    expect(mocks.mutate).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Devolutiva da revisão*"), { target: { value: "  Sem alterações necessárias  " } });
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
+    expect(mocks.mutate).toHaveBeenCalledTimes(1);
+    expect(mocks.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ enviar: true, devolutiva: "Sem alterações necessárias" }),
+      expect.any(Object),
+    );
+    act(() => mocks.mutate.mock.calls[0][1].onSuccess({ success: true, codigo: "123" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
   it("aguarda a busca atualizada antes de preencher o formulário novamente", () => {
     mocks.detalhe.mockReturnValue({
       uuid: "sol1",
