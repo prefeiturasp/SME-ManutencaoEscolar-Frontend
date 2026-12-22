@@ -117,8 +117,7 @@ export type EditarSolicitacaoManutencaoParams = Omit<
 export type EditarSolicitacaoDreParams = Omit<
   EditarSolicitacaoManutencaoParams,
   "unidade_educacional" | "servidor_responsavel_ue"
-> &
-  (
+> & { devolutiva?: string } & (
     | { unidade_educacional: string; servidor_responsavel_ue?: string; diretoria_regional?: never }
     | { unidade_educacional?: never; servidor_responsavel_ue?: never; diretoria_regional: string }
   );
