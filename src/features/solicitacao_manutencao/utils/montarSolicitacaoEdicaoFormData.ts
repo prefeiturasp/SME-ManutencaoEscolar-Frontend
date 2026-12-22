@@ -17,6 +17,8 @@ export function montarSolicitacaoEdicaoFormData(
     payload.append("servidor_responsavel_ue", dados.servidor_responsavel_ue);
   payload.append("tipo_atendimento", dados.tipo_atendimento);
   payload.append("informacoes_adicionais", dados.informacoes_adicionais ?? "");
+  if ("devolutiva" in dados && dados.devolutiva !== undefined)
+    payload.append("devolutiva", dados.devolutiva);
   prepararServicosEdicao(dados.servicos).forEach((servico, indice) => {
     const prefixo = `servicos[${indice}]`;
     if (servico.uuid) payload.append(`${prefixo}uuid`, servico.uuid);
