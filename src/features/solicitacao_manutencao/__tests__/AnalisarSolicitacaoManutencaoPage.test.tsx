@@ -35,6 +35,9 @@ vi.mock("@/stores/useUsuarioStore", () => ({
 vi.mock("../components/form/compartilhados/DetalhesSolicitacaoManutencao", () => ({
   DetalhesSolicitacaoManutencao: () => <p>Dados dos detalhes</p>,
 }));
+vi.mock("../hooks/useHistoricoSolicitacaoManutencao", () => ({
+  useHistoricoSolicitacaoManutencao: () => ({ isPending: false, isError: false, data: [] }),
+}));
 
 function preparar() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -60,6 +63,12 @@ beforeEach(() => {
     title: "Erro",
     message: "Não foi possível enviar a solicitação.",
   });
+});
+
+it("abre o histórico na análise da DRE", async () => {
+  preparar();
+  await userEvent.click(await screen.findByRole("button", { name: "Histórico da solicitação" }));
+  expect(screen.getByText("Esta solicitação ainda não possui histórico.")).toBeInTheDocument();
 });
 
 it("exibe detalhes e permite selecionar as três decisões sem editar a data", async () => {

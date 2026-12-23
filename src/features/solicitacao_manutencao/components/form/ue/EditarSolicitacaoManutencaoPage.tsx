@@ -28,6 +28,7 @@ import { ExcluirSolicitacaoManutencaoModal } from "./ExcluirSolicitacaoManutenca
 import { InformacoesUE } from "./InformacoesUE";
 import { AvisoRevisao } from "../compartilhados/AvisoRevisao";
 import { ReenviarSolicitacaoModal } from "../compartilhados/ReenviarSolicitacaoModal";
+import { BotaoHistoricoSolicitacao } from "../compartilhados/HistoricoSolicitacaoManutencao";
 
 export function EditarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
@@ -186,6 +187,7 @@ function FormularioEdicao({
           <Button asChild variant="outline">
             <Link href={`/solicitacao_manutencao/`}>Cancelar</Link>
           </Button>
+          <BotaoHistoricoSolicitacao uuid={solicitacao.uuid} />
           {ehUe && solicitacao.situacao === "nao_enviado_dre" && (
             <ExcluirSolicitacaoManutencaoModal uuid={solicitacao.uuid} />
           )}

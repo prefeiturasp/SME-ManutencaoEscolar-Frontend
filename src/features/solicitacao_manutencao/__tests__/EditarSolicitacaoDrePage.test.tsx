@@ -130,6 +130,14 @@ describe("EditarSolicitacaoDrePage", () => {
     render(<EditarSolicitacaoDrePage uuid="sol1" />);
     expect(screen.getByRole("alert")).toHaveTextContent("disponível apenas para a DRE");
   });
+  it.each([
+    ["nao_enviado_gme_sme", true],
+    ["necessidade_revisao_dre", true],
+  ])("exibe o histórico na edição da DRE conforme a situação %s", (situacao, visivel) => {
+    mocks.detalhe.mockReturnValue({ uuid: "sol1", situacao, servicos: [], tipo_atendimento: "comum" });
+    render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    expect(Boolean(screen.queryByRole("button", { name: "Histórico da solicitação" }))).toBe(visivel);
+  });
   it("mantém o responsável salvo disponível quando ele não está na lista da unidade", () => {
     mocks.detalhe.mockReturnValue({
       uuid: "sol1", situacao: "nao_enviado_gme_sme", tipo_atendimento: "comum", servicos: [],

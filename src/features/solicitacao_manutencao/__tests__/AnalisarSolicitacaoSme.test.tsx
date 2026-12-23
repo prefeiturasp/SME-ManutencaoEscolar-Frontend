@@ -34,6 +34,9 @@ vi.mock("../services/buscarSolicitacaoManutencao.api", () => ({
 vi.mock("../components/form/compartilhados/DetalhesSolicitacaoManutencao", () => ({
   DetalhesSolicitacaoManutencao: () => <p>Detalhes exibidos</p>,
 }));
+vi.mock("../hooks/useHistoricoSolicitacaoManutencao", () => ({
+  useHistoricoSolicitacaoManutencao: () => ({ isPending: false, isError: false, data: [] }),
+}));
 vi.mock("../components/form/dre/AnalisarSolicitacaoManutencaoPage", () => ({
   AnalisarSolicitacaoManutencaoPage: () => <p>Análise DRE</p>,
 }));
@@ -47,6 +50,12 @@ function renderizar(perfil: string) {
     </QueryClientProvider>,
   );
 }
+it("abre o histórico na análise da SME", async () => {
+  buscar.mockResolvedValue({ situacao: "aguardando_analise_gme_sme" });
+  renderizar("SME");
+  await userEvent.click(await screen.findByRole("button", { name: "Histórico da solicitação" }));
+  expect(screen.getByText("Esta solicitação ainda não possui histórico.")).toBeInTheDocument();
+});
 it("abre a análise da SME e permite selecionar a decisão", async () => {
   buscar.mockResolvedValue({
     situacao: "aguardando_analise_gme_sme",

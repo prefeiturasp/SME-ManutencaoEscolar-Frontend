@@ -31,6 +31,7 @@ import { ExcluirSolicitacaoDreModal } from "./ExcluirSolicitacaoDreModal";
 import { InformacoesDre } from "./InformacoesDre";
 import { AvisoRevisao } from "../compartilhados/AvisoRevisao";
 import { ReenviarSolicitacaoModal } from "../compartilhados/ReenviarSolicitacaoModal";
+import { BotaoHistoricoSolicitacao } from "../compartilhados/HistoricoSolicitacaoManutencao";
 
 export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
@@ -199,6 +200,7 @@ function FormularioEdicaoDre({
           <Button asChild variant="outline">
             <Link href="/solicitacao_manutencao">Voltar</Link>
           </Button>
+          <BotaoHistoricoSolicitacao uuid={solicitacao.uuid} />
           {solicitacao.situacao === "nao_enviado_gme_sme" && (
             <ExcluirSolicitacaoDreModal uuid={solicitacao.uuid} />
           )}

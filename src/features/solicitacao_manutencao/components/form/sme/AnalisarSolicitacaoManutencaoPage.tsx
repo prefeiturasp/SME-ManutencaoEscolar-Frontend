@@ -16,6 +16,7 @@ import { useRef, useState } from "react";
 import { DetalhesSolicitacaoManutencao } from "../compartilhados/DetalhesSolicitacaoManutencao";
 import { DecisaoDre } from "../dre/DecisaoDre";
 import { ConfirmarDecisaoSmeModal } from "./ConfirmarDecisaoSmeModal";
+import { BotaoHistoricoSolicitacao } from "../compartilhados/HistoricoSolicitacaoManutencao";
 
 export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
   const [decisao, setDecisao] = useState("");
@@ -93,6 +94,7 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
           <Button asChild variant="outline" size="big-xxs">
             <Link href="/solicitacao_manutencao">Voltar</Link>
           </Button>
+          <BotaoHistoricoSolicitacao uuid={uuid} />
           <Button
             type="button"
             variant={decisaoDisponivel ? "default" : "blocked"}

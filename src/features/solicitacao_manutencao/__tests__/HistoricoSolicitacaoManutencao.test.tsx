@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { HistoricoSolicitacaoManutencao } from "../components/form/compartilhados/HistoricoSolicitacaoManutencao";
+import { BotaoHistoricoSolicitacao, HistoricoSolicitacaoManutencao } from "../components/form/compartilhados/HistoricoSolicitacaoManutencao";
 
 const hook = vi.hoisted(() => vi.fn());
 const opcoes = vi.hoisted(() => ({ ausentes: false }));
@@ -33,6 +33,16 @@ const registro = {
   registro_funcional: "123",
   observacoes: "Ajustar fotos",
 };
+
+it("abre e fecha o histórico para uma solicitação enviada", async () => {
+  hook.mockReturnValue({ isPending: false, isError: false, data: [registro] });
+  render(<BotaoHistoricoSolicitacao uuid="s1" />);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Histórico da solicitação" }));
+  expect(screen.getByText("Ajustar fotos")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Fechar" }));
+  expect(screen.queryByText("Ajustar fotos")).not.toBeInTheDocument();
+});
 
 function abrir(onAbertoChange = vi.fn(), aberto = true) {
   render(

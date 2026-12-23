@@ -389,6 +389,18 @@ describe("Detalhes da solicitação", () => {
 });
 
 describe("Histórico da solicitação", () => {
+  it.each(["nao_enviado_dre", "nao_enviado_gme_sme"])(
+    "exibe histórico nos detalhes quando a situação é %s",
+    async (situacao) => {
+      buscar.mockResolvedValue({
+        uuid: "s1", situacao, tipo_atendimento: "comum",
+        unidade_educacional: { nome: "Escola" }, informacoes_adicionais: "", servicos: [],
+      });
+      preparar();
+      await screen.findByText("Escola");
+      expect(screen.getByRole("button", { name: "Histórico da solicitação" })).toBeInTheDocument();
+    },
+  );
   it("abre o painel pelo botão do cabeçalho", async () => {
     buscar.mockResolvedValue({
       uuid: "s1",

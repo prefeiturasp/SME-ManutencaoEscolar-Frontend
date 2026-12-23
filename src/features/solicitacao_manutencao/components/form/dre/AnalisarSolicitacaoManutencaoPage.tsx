@@ -19,6 +19,7 @@ import { DecisaoDre } from "./DecisaoDre";
 import { DetalhesSolicitacaoManutencao } from "../compartilhados/DetalhesSolicitacaoManutencao";
 import { EnviarSolicitacaoGmeSmeModal } from "./EnviarSolicitacaoGmeSmeModal";
 import { AvisoRevisao } from "../compartilhados/AvisoRevisao";
+import { BotaoHistoricoSolicitacao } from "../compartilhados/HistoricoSolicitacaoManutencao";
 
 export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
   return <AnaliseDre key={uuid} uuid={uuid} />;
@@ -118,6 +119,9 @@ function AnaliseDre({ uuid }: Readonly<{ uuid: string }>) {
           <Button asChild variant="outline" size="big-xxs">
             <Link href="/solicitacao_manutencao">Voltar</Link>
           </Button>
+          {ehDre && !isPending && !isError && data && podeAnalisarSolicitacaoDre(data) && (
+            <BotaoHistoricoSolicitacao uuid={uuid} />
+          )}
           <Button type="submit" variant={podeSalvar ? "default" : "blocked"} disabled={!podeSalvar}>
             Salvar
           </Button>

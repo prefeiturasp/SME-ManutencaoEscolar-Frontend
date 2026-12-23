@@ -12,11 +12,10 @@ import { CircleAlert } from "lucide-react";
 import Link from "next/link";
 import { JustificativaRevisaoModal } from "../ue/JustificativaRevisaoModal";
 import { DetalhesSolicitacaoManutencao } from "./DetalhesSolicitacaoManutencao";
-import { HistoricoSolicitacaoManutencao } from "./HistoricoSolicitacaoManutencao";
+import { BotaoHistoricoSolicitacao } from "./HistoricoSolicitacaoManutencao";
 import { AvisoRevisao } from "./AvisoRevisao";
 
 export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
-  const [historicoAberto, setHistoricoAberto] = useState(false);
   const [justificativaAberta, setJustificativaAberta] = useState(false);
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
   const { data, isPending, isError, refetch } = useQuery({
@@ -47,15 +46,7 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
           <Button asChild variant="outline" size="big-xxs">
             <Link href="/solicitacao_manutencao">Voltar</Link>
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="big-lg"
-            className="w-[210px]"
-            onClick={() => setHistoricoAberto(true)}
-          >
-            Histórico da solicitação
-          </Button>
+          {data && !isError && <BotaoHistoricoSolicitacao uuid={uuid} />}
           {podeAnalisar && (
             <Button asChild variant="default" size="big-md" className="w-auto px-4">
               <Link
@@ -130,11 +121,6 @@ export function VisualizarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: s
           }
         />
       )}
-      <HistoricoSolicitacaoManutencao
-        uuid={uuid}
-        aberto={historicoAberto}
-        onAbertoChange={setHistoricoAberto}
-      />
     </div>
   );
 }
