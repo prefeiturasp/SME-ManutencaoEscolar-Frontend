@@ -8,10 +8,12 @@ export function ReenviarSolicitacaoModal({
   onFechar,
   onConfirmar,
   processando,
+  destino = "GME/SME",
 }: Readonly<{
   onFechar: () => void;
   onConfirmar: (devolutiva: string) => void;
   processando: boolean;
+  destino?: "DRE" | "GME/SME";
 }>) {
   const id = useId();
   const [devolutiva, setDevolutiva] = useState("");
@@ -37,7 +39,7 @@ export function ReenviarSolicitacaoModal({
       description={
         <>
           <p>
-            Antes de reenviar a solicitação à GME/SME, descreva as alterações realizadas ou
+            Antes de reenviar a solicitação à {destino}, descreva as alterações realizadas ou
             justifique por que não foi necessário alterar as informações.
           </p>
           <div className="mt-4 space-y-1">

@@ -396,3 +396,30 @@ it("mostra o badge de revisão da UE na edição", async () => {
   preparar("necessidade_revisao_ue");
   expect(await screen.findByText("Necessidade de revisão (UE)")).toHaveClass("bg-[#F38D1C]");
 });
+
+
+it.each([false, true])("reenvia revisão da UE com devolutiva, com alteração=%s", async (alterado) => {
+  preparar("necessidade_revisao_ue");
+  await screen.findByText("Escola da solicitação");
+  const user = userEvent.setup();
+  if (alterado) fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), { target: { value: "Atualizada" } });
+  await user.click(screen.getByRole("button", { name: "Enviar para DRE" }));
+  const modal = within(screen.getByRole("alertdialog", { name: "Reenviar solicitação" }));
+  expect(modal.getByText(/Antes de reenviar a solicitação à DRE/)).toBeInTheDocument();
+  const botao = modal.getByRole("button", { name: "Reenviar solicitação" });
+  expect(botao).toBeDisabled();
+  await user.type(modal.getByLabelText("Devolutiva da revisão*"), "  Revisão concluída  ");
+  await user.click(botao);
+  await waitFor(() => expect(editarEEnviarSolicitacaoManutencaoAction).toHaveBeenCalledWith(expect.objectContaining({ devolutiva: "Revisão concluída" })));
+});
+
+it("solicita devolutiva ao reenviar pelo modal de salvar", async () => {
+  preparar("necessidade_revisao_ue");
+  await screen.findByText("Escola da solicitação");
+  fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), { target: { value: "Alterada" } });
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Enviar para aprovação?" })).getByRole("button", { name: "Enviar para aprovação" }));
+  expect(screen.getByRole("alertdialog", { name: "Reenviar solicitação" })).toBeInTheDocument();
+  expect(editarEEnviarSolicitacaoManutencaoAction).not.toHaveBeenCalled();
+});
