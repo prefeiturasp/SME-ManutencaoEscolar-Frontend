@@ -15,6 +15,20 @@ import { useHistoricoSolicitacaoManutencao } from "@/features/solicitacao_manute
 import { useOpcoesSolicitacaoManutencao } from "@/features/solicitacao_manutencao/hooks/useOpcoesSolicitacaoManutencao";
 import type { HistoricoSituacaoSolicitacao } from "@/features/solicitacao_manutencao/types/solicitacaoManutencao.types";
 import { format, isValid, parseISO } from "date-fns";
+import { useState } from "react";
+
+export function BotaoHistoricoSolicitacao({ uuid }: Readonly<{ uuid: string }>) {
+  const [aberto, setAberto] = useState(false);
+
+  return (
+    <>
+      <Button type="button" variant="outline" size="big-lg" onClick={() => setAberto(true)}>
+        Histórico da solicitação
+      </Button>
+      <HistoricoSolicitacaoManutencao uuid={uuid} aberto={aberto} onAbertoChange={setAberto} />
+    </>
+  );
+}
 
 function Campo({
   rotulo,
@@ -122,7 +136,7 @@ export function HistoricoSolicitacaoManutencao({
           <SheetTitle>Histórico da solicitação</SheetTitle>
           <SheetDescription>
             Confira o histórico de movimentações desta solicitação, incluindo aprovações,
-            reprovações e necessidade de revisão realizados pela DRE.
+            reprovações e solicitações de revisão.
           </SheetDescription>
         </SheetHeader>
         <ConteudoHistorico uuid={uuid} />

@@ -87,6 +87,15 @@ function preparar(situacao: string, alteracoes: Record<string, unknown> = {}) {
   return { ...pagina, client };
 }
 
+it.each([
+  ["nao_enviado_dre", true],
+  ["necessidade_revisao_ue", true],
+])("exibe o histórico na edição da UE conforme a situação %s", async (situacao, visivel) => {
+  preparar(situacao);
+  await screen.findByRole("button", { name: "Salvar" });
+  expect(Boolean(screen.queryByRole("button", { name: "Histórico da solicitação" }))).toBe(visivel);
+});
+
 it("mantém o carregamento após aprovação até sair da edição, sem consultar a nova situação", async () => {
   const { client, unmount } = preparar("nao_enviado_dre");
   try {
