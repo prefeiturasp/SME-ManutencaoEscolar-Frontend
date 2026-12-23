@@ -30,7 +30,7 @@ import { DadosUnidadeEducacional } from "../ue/DadosUnidadeEducacional";
 import { ExcluirSolicitacaoDreModal } from "./ExcluirSolicitacaoDreModal";
 import { InformacoesDre } from "./InformacoesDre";
 import { AvisoRevisao } from "../compartilhados/AvisoRevisao";
-import { ReenviarSolicitacaoModal } from "./ReenviarSolicitacaoModal";
+import { ReenviarSolicitacaoModal } from "../compartilhados/ReenviarSolicitacaoModal";
 
 export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);

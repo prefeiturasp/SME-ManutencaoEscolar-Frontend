@@ -233,17 +233,21 @@ it("impede duas gravações simultâneas e permite tentar novamente após erro d
   fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
   act(() => {
     modal().onEnviar();
-    modal().onEnviar();
+  });
+  fireEvent.change(screen.getByLabelText("Devolutiva da revisão*"), { target: { value: "Revisado" } });
+  act(() => {
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
   });
   expect(mocks.editar).toHaveBeenCalledOnce();
   await act(async () => {
     concluir({ success: false, title: "Erro", message: "Inválido" });
   });
-  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(screen.getByRole("alertdialog", { name: "Reenviar solicitação" })).toBeInTheDocument();
   expect(mocks.erro).toHaveBeenCalledWith({ titulo: "Erro", descricao: "Inválido" });
   expect(useSolicitacaoManutencaoEnviadaStore.getState().codigo).toBeNull();
   await act(async () => {
-    modal().onEnviar();
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
   });
   expect(mocks.editar).toHaveBeenCalledTimes(2);
   expect(useSolicitacaoManutencaoEnviadaStore.getState()).toEqual(
@@ -289,6 +293,10 @@ it("envia serviço novo com arquivo sem exigir uma lista de anexos existentes", 
   );
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Enviar para DRE" }));
+  });
+  fireEvent.change(screen.getByLabelText("Devolutiva da revisão*"), { target: { value: "Arquivo adicionado" } });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
   });
   expect(mocks.editar).toHaveBeenCalledWith(
     expect.objectContaining({
