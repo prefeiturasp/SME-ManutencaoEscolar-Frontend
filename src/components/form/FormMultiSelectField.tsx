@@ -2,12 +2,7 @@
 
 import { Check, ChevronDown, X } from "lucide-react";
 import { useState } from "react";
-import {
-  FieldPath,
-  FieldValues,
-  useController,
-  useFormContext,
-} from "react-hook-form";
+import { FieldPath, FieldValues, useController, useFormContext } from "react-hook-form";
 
 import { Opcao } from "@/components/types/opcao.types";
 import { Badge } from "@/components/ui/badge";
@@ -20,11 +15,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Label } from "@/components/ui/label";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { FormError } from "./FormError";
 
@@ -54,21 +45,15 @@ export function FormMultiSelectField<T extends FieldValues>({
     control,
   });
 
-  const valoresSelecionados: string[] = Array.isArray(field.value)
-    ? field.value
-    : [];
+  const valoresSelecionados: string[] = Array.isArray(field.value) ? field.value : [];
 
-  const opcoesSelecionadas = options.filter((option) =>
-    valoresSelecionados.includes(option.value),
-  );
+  const opcoesSelecionadas = options.filter((option) => valoresSelecionados.includes(option.value));
 
   function alterarSelecao(value: string) {
     const estaSelecionado = valoresSelecionados.includes(value);
 
     const novosValores = estaSelecionado
-      ? valoresSelecionados.filter(
-          (valorSelecionado) => valorSelecionado !== value,
-        )
+      ? valoresSelecionados.filter((valorSelecionado) => valorSelecionado !== value)
       : [...valoresSelecionados, value];
 
     field.onChange(novosValores);
@@ -96,7 +81,7 @@ export function FormMultiSelectField<T extends FieldValues>({
           className={cn(
             "relative flex min-h-10 w-full max-w-none",
             "flex-wrap items-center gap-1 rounded-md border",
-            "border-input bg-[#FFFFFF] px-2 py-1 text-sm",
+            "border-input bg-white px-2 py-1 text-sm",
             error
               ? "border-destructive ring-[3px] ring-destructive/20"
               : aberto && "border-ring ring-[3px] ring-ring/50",
@@ -129,9 +114,9 @@ export function FormMultiSelectField<T extends FieldValues>({
                   variant="secondary"
                   className={cn(
                     "flex h-7 max-w-full items-center gap-1",
-                    "rounded-md border-0 bg-[#EEEEEE]",
+                    "rounded-md border-0 bg-surface-muted",
                     "px-2 py-1 font-normal text-[var(--gray)]",
-                    "hover:bg-[#EEEEEE]",
+                    "hover:bg-surface-muted",
                   )}
                 >
                   <span className="max-w-[250px] truncate">{option.label}</span>
@@ -143,7 +128,7 @@ export function FormMultiSelectField<T extends FieldValues>({
                       "pointer-events-auto flex size-4 shrink-0",
                       "items-center justify-center rounded-sm",
                       "border-0 bg-transparent text-[var(--gray)]",
-                      "hover:bg-[#D9D9D9] hover:text-[var(--gray)]",
+                      "hover:bg-gray-medium hover:text-[var(--gray)]",
                       "focus-visible:outline-none",
                       "focus-visible:ring-1",
                       "focus-visible:ring-[#06366B]",
@@ -167,10 +152,7 @@ export function FormMultiSelectField<T extends FieldValues>({
             )}
           </div>
 
-          <ChevronDown
-            className="ml-2 size-4 shrink-0 text-[var(--gray)]"
-            aria-hidden="true"
-          />
+          <ChevronDown className="ml-2 size-4 shrink-0 text-[var(--gray)]" aria-hidden="true" />
         </div>
 
         <PopoverContent
@@ -185,10 +167,7 @@ export function FormMultiSelectField<T extends FieldValues>({
           <Command className="rounded-md">
             <CommandInput
               placeholder="Pesquisar..."
-              className={cn(
-                "text-[var(--gray)]",
-                "placeholder:text-[var(--gray)]",
-              )}
+              className={cn("text-[var(--gray)]", "placeholder:text-[var(--gray)]")}
             />
 
             <CommandList>
@@ -198,9 +177,7 @@ export function FormMultiSelectField<T extends FieldValues>({
 
               <CommandGroup>
                 {options.map((option) => {
-                  const selecionado = valoresSelecionados.includes(
-                    option.value,
-                  );
+                  const selecionado = valoresSelecionados.includes(option.value);
 
                   return (
                     <CommandItem
@@ -211,9 +188,7 @@ export function FormMultiSelectField<T extends FieldValues>({
                         alterarSelecao(option.value);
                       }}
                     >
-                      <span className="flex-1 text-[var(--gray)]">
-                        {option.label}
-                      </span>
+                      <span className="flex-1 text-[var(--gray)]">{option.label}</span>
 
                       <Check
                         className={cn(

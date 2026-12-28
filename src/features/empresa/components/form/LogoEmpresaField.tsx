@@ -139,7 +139,7 @@ function LogoEmpresaConteudo({
       )}
 
       {logo && previaUrl && !erro && (
-        <div className="flex items-center gap-3 rounded-md bg-[#E8F0FF] p-2 text-sm text-gray">
+        <div className="flex items-center gap-3 rounded-md bg-blue-light p-2 text-sm text-gray">
           <img
             src={previaUrl}
             alt={`Prévia da logo ${nome}`}

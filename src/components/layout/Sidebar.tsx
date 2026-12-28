@@ -70,7 +70,7 @@ export function Sidebar({ open, onToggle }: Readonly<SidebarProps>) {
 
       <aside
         className={`
-          fixed inset-y-0 left-0 z-[60] bg-[#06366B]
+          fixed inset-y-0 left-0 z-[60] bg-primary-deep
           transition-[width] duration-300
           ${open ? "w-[260px]" : "w-[80px]"}
         `}
@@ -158,7 +158,7 @@ export function Sidebar({ open, onToggle }: Readonly<SidebarProps>) {
                         className={`
                     flex w-full cursor-pointer items-center justify-between
                     py-3 pl-9 pr-4 text-sm font-medium transition-colors
-                    hover:bg-[#F5F6F8] hover:text-secondary
+                    hover:bg-surface-subtle hover:text-secondary
                     ${empresasOpen ? "text-secondary" : "text-gray"}
                   `}
                       >
@@ -181,7 +181,7 @@ export function Sidebar({ open, onToggle }: Readonly<SidebarProps>) {
                               className="
                           block py-3 pl-12 pr-4 text-sm font-medium text-gray
                           transition-colors
-                          hover:bg-[#F5F6F8] hover:text-secondary
+                          hover:bg-surface-subtle hover:text-secondary
                         "
                             >
                               {item.label}
@@ -198,7 +198,7 @@ export function Sidebar({ open, onToggle }: Readonly<SidebarProps>) {
                       className="
                       block px-9 py-3 text-sm font-medium text-gray
                       transition-colors
-                      hover:bg-[#F5F6F8] hover:text-secondary
+                      hover:bg-surface-subtle hover:text-secondary
                     "
                     >
                       {item.label}
@@ -217,7 +217,7 @@ export function Sidebar({ open, onToggle }: Readonly<SidebarProps>) {
               className={`
                 flex w-full items-center rounded-[4px] bg-white not-first:mt-2
                 font-medium text-secondary transition-colors duration-200
-                hover:bg-[#F5F6F8]
+                hover:bg-surface-subtle
                 ${
                   open
                     ? "h-12 gap-3 px-4 text-sm"

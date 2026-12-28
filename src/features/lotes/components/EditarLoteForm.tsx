@@ -118,7 +118,7 @@ export function EditarLoteForm({ uuid, lote }: EditarLoteFormProps) {
                 className={[
                   "absolute right-6 top-6",
                   "inline-flex h-6 items-center gap-2",
-                  "rounded-lg bg-[#FBE7E7] px-2",
+                  "rounded-lg bg-red-light px-2",
                   "text-xs font-normal text-[#B40C02]",
                 ].join(" ")}
               >

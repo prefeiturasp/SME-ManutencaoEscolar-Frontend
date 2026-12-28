@@ -437,7 +437,7 @@ it("exibe reprovação da DRE e sua justificativa nos detalhes da UE", async () 
     expect(
       await screen.findByText(/O usuário RF 1234567 - Maria reprovou essa solicitação/),
     ).toBeInTheDocument();
-    expect(screen.getByText("Reprovada (DRE)")).toHaveClass("bg-[#B40C02]");
+    expect(screen.getByText("Reprovada (DRE)")).toHaveClass("bg-trash-color");
     await userEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
     const modal = screen.getByRole("dialog", {
       name: "Solicitação de manutenção reprovada pela DRE",
@@ -505,7 +505,7 @@ it.each([ ["UE", "UE"], ["DRE", "UE"], ["DRE", "DRE"], ["UE", "DRE"] ])("exibe a
   try {
     preparar();
     expect(await screen.findByText(/O usuário RF 1234567 - Maria apontou a necessidade de revisão/)).toHaveTextContent("GME/SME");
-    expect(screen.getByText("Necessidade de revisão (DRE)")).toHaveClass("bg-[#F38D1C]");
+    expect(screen.getByText("Necessidade de revisão (DRE)")).toHaveClass("bg-secondary");
     await userEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
     const modal = screen.getByRole("dialog", { name: "Necessidade de revisão" });
     expect(modal).toHaveTextContent("Confira a justificativa registrada pela GME/SME.");
@@ -533,7 +533,7 @@ it("exibe no detalhamento da UE o aviso e a justificativa de revisão da DRE", a
   try {
     preparar();
     expect(await screen.findByText(/O usuário RF 1234567 - Maria apontou a necessidade de revisão/)).toHaveTextContent("mensagem inserida pela DRE");
-    expect(screen.getByText("Necessidade de revisão (UE)")).toHaveClass("bg-[#F38D1C]");
+    expect(screen.getByText("Necessidade de revisão (UE)")).toHaveClass("bg-secondary");
     await userEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
     const modal = screen.getByRole("dialog", { name: "Necessidade de revisão" });
     expect(modal).toHaveTextContent("Corrigir fotos.");

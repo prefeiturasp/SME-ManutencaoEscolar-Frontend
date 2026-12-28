@@ -4,21 +4,10 @@ import { SuccessCircleIcon } from "@/components/icons/SimboloAprovado";
 import { WarningCircleIcon } from "@/components/icons/WarningCircleIcon";
 import type { ColunaTabela } from "@/components/shared/TabelaDeDados/types/TabelaDeDados.type";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import type {
-  CriarColunasLoteParams,
-  Lote,
-} from "@/features/lotes/types/lotes.types";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import type { CriarColunasLoteParams, Lote } from "@/features/lotes/types/lotes.types";
 
-import {
-  calcularDiasParaVencimento,
-  deveExibirAvisoVencimento,
-} from "@/utils/vencimentoLote";
+import { calcularDiasParaVencimento, deveExibirAvisoVencimento } from "@/utils/vencimentoLote";
 
 function formatarData(data?: string | null): string {
   if (!data) {
@@ -37,13 +26,9 @@ function renderizarPeriodo(lote: Lote) {
 
   const diasParaVencimento = calcularDiasParaVencimento(lote.periodo_final);
 
-  const mostrarAviso =
-    lote.status && deveExibirAvisoVencimento(diasParaVencimento);
+  const mostrarAviso = lote.status && deveExibirAvisoVencimento(diasParaVencimento);
 
-  const mensagem =
-    diasParaVencimento === null
-      ? ""
-      : obterMensagemVencimento(diasParaVencimento);
+  const mensagem = diasParaVencimento === null ? "" : obterMensagemVencimento(diasParaVencimento);
 
   return (
     <div className="flex h-8 w-fit items-center gap-2 whitespace-nowrap">
@@ -76,7 +61,6 @@ function renderizarPeriodo(lote: Lote) {
               sideOffset={0}
               className={[
                 "h-[59px] w-[172px]",
-                "rounded-lg bg-[#262626]",
                 "px-2 py-2",
                 "text-sm leading-[21px]",
                 "font-normal text-white",
@@ -84,9 +68,10 @@ function renderizarPeriodo(lote: Lote) {
                 "[&_svg]:!-translate-x-1",
                 "[&_svg]:!h-[7px]",
                 "[&_svg]:!w-[14px]",
-                "[&_svg]:!bg-[#262626]",
-                "[&_svg]:!fill-[#262626]",
-                "[&_svg]:!text-[#262626]",
+                "rounded-lg bg-gray-charcoal",
+                "[&_svg]:!bg-gray-charcoal",
+                "[&_svg]:!fill-gray-charcoal",
+                "[&_svg]:!text-gray-charcoal",
               ].join(" ")}
             >
               <p className="w-full  text-center">{mensagem}</p>
@@ -105,18 +90,14 @@ function obterMensagemVencimento(dias: number): string {
   return `Faltam ${dias} dias para o\nvencimento da licitação.`;
 }
 
-export function criarColunasLote({
-  onEditar,
-}: CriarColunasLoteParams): ColunaTabela<Lote>[] {
+export function criarColunasLote({ onEditar }: CriarColunasLoteParams): ColunaTabela<Lote>[] {
   return [
     {
       id: "codigo_cadastro",
       titulo: "Código de cadastro",
       classNameCabecalho: "text-left font-bold",
       classNameCelula: (lote) =>
-        lote.status
-          ? "whitespace-nowrap text-gray"
-          : "whitespace-nowrap text-blocked-foreground",
+        lote.status ? "whitespace-nowrap text-gray" : "whitespace-nowrap text-blocked-foreground",
       renderizar: (lote) => lote.codigo_cadastro ?? "-",
     },
     {
@@ -134,9 +115,7 @@ export function criarColunasLote({
       titulo: "DREs",
       classNameCabecalho: "border-l px-2 text-left font-bold",
       classNameCelula: (lote) =>
-        lote.status
-          ? "border-l px-2 text-gray"
-          : "border-l px-2 text-blocked-foreground",
+        lote.status ? "border-l px-2 text-gray" : "border-l px-2 text-blocked-foreground",
       renderizar: (lote) => {
         const diretoriasRegionais = lote.diretorias_regionais ?? [];
 
@@ -151,11 +130,9 @@ export function criarColunasLote({
                 key={diretoria.id}
                 className={[
                   "inline-flex items-center whitespace-nowrap",
-                  "rounded-md bg-[#EEEEEE] px-2 py-1",
+                  "rounded-md bg-surface-muted px-2 py-1",
                   "text-sm font-normal",
-                  lote.status
-                    ? "text-[var(--gray)]"
-                    : "text-blocked-foreground",
+                  lote.status ? "text-[var(--gray)]" : "text-blocked-foreground",
                 ].join(" ")}
               >
                 {diretoria.nome_curto || diretoria.nome}
@@ -170,9 +147,7 @@ export function criarColunasLote({
       titulo: "Status",
       classNameCabecalho: "border-l px-2 text-left font-bold",
       classNameCelula: (lote) =>
-        lote.status
-          ? "border-l px-2 text-gray"
-          : "border-l px-2 text-blocked-foreground",
+        lote.status ? "border-l px-2 text-gray" : "border-l px-2 text-blocked-foreground",
       renderizar: (lote) => (
         <div className="flex items-center gap-1 whitespace-nowrap">
           {lote.status ? (
@@ -190,9 +165,7 @@ export function criarColunasLote({
       titulo: "Empresa",
       classNameCabecalho: "border-l px-2 text-left font-bold",
       classNameCelula: (lote) =>
-        lote.status
-          ? "border-l px-2 text-gray"
-          : "border-l px-2 text-blocked-foreground",
+        lote.status ? "border-l px-2 text-gray" : "border-l px-2 text-blocked-foreground",
       renderizar: (lote) => lote.empresa?.nome ?? "-",
     },
     {

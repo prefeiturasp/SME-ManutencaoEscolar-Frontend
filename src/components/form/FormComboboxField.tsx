@@ -103,7 +103,7 @@ export function FormComboboxField<T extends FieldValues>({
                 side="right"
                 align="center"
                 sideOffset={1}
-                className="max-w-[220px] bg-[#454B4F] px-3 py-2 text-xs text-white"
+                className="max-w-[220px] bg-gray-slate px-3 py-2 text-xs text-white"
               >
                 <p>{tooltip}</p>
               </TooltipContent>

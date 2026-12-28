@@ -1,5 +1,6 @@
 "use client";
 
+import type { Opcao } from "@/components/types/opcao.types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -7,7 +8,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { ChevronDown, X } from "lucide-react";
 import { useRef, useState } from "react";
-import type { Opcao } from "@/components/types/opcao.types";
 
 export type FiltroMultiSelectFieldProps = Readonly<{
   id: string;
@@ -84,7 +84,7 @@ export function FiltroMultiSelectField({
                 <Badge
                   key={opcao.value}
                   variant="secondary"
-                  className="h-7 max-w-full gap-1 rounded-md bg-[#EEEEEE] px-2 font-normal text-gray"
+                  className="h-7 max-w-full gap-1 rounded-md bg-surface-muted px-2 font-normal text-gray"
                 >
                   <span className="truncate">{opcao.label}</span>
                   <button

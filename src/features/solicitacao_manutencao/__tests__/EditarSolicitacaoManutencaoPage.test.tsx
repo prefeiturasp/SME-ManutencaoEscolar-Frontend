@@ -403,7 +403,7 @@ it("deve exibir erro quando os arquivos adicionados ultrapassarem o limite total
 
 it("mostra o badge de revisão da UE na edição", async () => {
   preparar("necessidade_revisao_ue");
-  expect(await screen.findByText("Necessidade de revisão (UE)")).toHaveClass("bg-[#F38D1C]");
+  expect(await screen.findByText("Necessidade de revisão (UE)")).toHaveClass("bg-secondary");
 });
 
 
