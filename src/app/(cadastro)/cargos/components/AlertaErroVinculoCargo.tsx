@@ -47,7 +47,7 @@ export function AlertaErroVinculoCargo({
                 text-[var(--gray)]
               "
             >
-              <thead className="bg-[#FAFAFA]">
+              <thead className="bg-white-smoke">
                 <tr>
                   <th scope="col" className="w-1/2 p-2 font-bold">
                     CPF
@@ -61,7 +61,7 @@ export function AlertaErroVinculoCargo({
 
               <tbody>
                 {vinculados.map(({ cpf, nome }) => (
-                  <tr key={cpf} className="even:bg-[#FAFAFA]">
+                  <tr key={cpf} className="even:bg-white-smoke">
                     <td className="p-2">{formatarCpf(cpf)}</td>
                     <td className="break-words p-2">{nome}</td>
                   </tr>

@@ -33,20 +33,17 @@ export function ResultadoRecuperacaoSenha({
         aria-live="polite"
         className={
           sucesso
-            ? "flex gap-3 rounded-md bg-[#297805]/10 p-4  text-[var(--background-gray)]"
+            ? "flex gap-3 rounded-md bg-aproved-background/10 p-4  text-[var(--background-gray)]"
             : "flex gap-3 rounded-md bg-red-50 p-4 font-bold text-[var(--background-gray)]"
         }
       >
         {sucesso ? (
           <CircleCheck
-            className="mt-0.5 size-[22px] shrink-0 text-[#297805]"
+            className="mt-0.5 size-[22px] shrink-0 text-aproved-background"
             aria-hidden="true"
           />
         ) : (
-          <CircleX
-            className="mt-0.5 size-[22px] text-red-800 shrink-0"
-            aria-hidden="true"
-          />
+          <CircleX className="mt-0.5 size-[22px] text-red-800 shrink-0" aria-hidden="true" />
         )}
 
         <div>
@@ -60,18 +57,11 @@ export function ResultadoRecuperacaoSenha({
             {titulo}
           </p>
 
-          <p className="mt-2 text-sm text-[var(--background-gray)]">
-            {detalhe}
-          </p>
+          <p className="mt-2 text-sm text-[var(--background-gray)]">{detalhe}</p>
         </div>
       </output>
 
-      <Button
-        type="button"
-        size="lg"
-        className="bg-[var(--primary-dark)]"
-        onClick={onContinuar}
-      >
+      <Button type="button" size="lg" className="bg-[var(--primary-dark)]" onClick={onContinuar}>
         Continuar
       </Button>
     </section>

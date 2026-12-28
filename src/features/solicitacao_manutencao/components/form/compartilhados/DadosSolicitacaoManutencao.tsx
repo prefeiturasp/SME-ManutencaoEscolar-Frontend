@@ -160,7 +160,7 @@ function SituacaoSolicitacao({ valor }: Readonly<{ valor: string }>) {
   };
   return (
     <span
-      className={`rounded-md px-2 py-1 text-xs font-medium text-white ${valor === "reprovada_dre" ? "bg-[#B40C02]" : "bg-[#F38D1C]"}`}
+      className={`rounded-md px-2 py-1 text-xs font-medium text-white ${valor === "reprovada_dre" ? "bg-trash-color" : "bg-secondary"}`}
     >
       {rotulo ?? rotulosPadrao[valor] ?? valor}
     </span>

@@ -163,11 +163,11 @@ export function DateRangeField({
           >
             <span className="flex-1">{formatarData(dataInicialConvertida)}</span>
 
-            <ArrowRight className="mx-3 size-4 shrink-0 text-[#BDBDBD]" aria-hidden="true" />
+            <ArrowRight className="mx-3 size-4 shrink-0 text-gray-soft" aria-hidden="true" />
 
             <span className="flex-1">{formatarData(dataFinalConvertida)}</span>
 
-            <CalendarDays className="ml-3 size-5 shrink-0 text-[#9E9E9E]" aria-hidden="true" />
+            <CalendarDays className="ml-3 size-5 shrink-0 text-gray-neutral" aria-hidden="true" />
           </button>
         </PopoverTrigger>
 
@@ -194,7 +194,7 @@ export function DateRangeField({
               <button
                 type="button"
                 aria-label="Voltar um mês"
-                className="flex size-8 items-center justify-center text-[#D0D0D0] hover:text-[var(--gray)]"
+                className="flex size-8 items-center justify-center text-gray-silver hover:text-[var(--gray)]"
                 onClick={() => {
                   setMesExibido((mesAtual) => subMonths(mesAtual, 1));
                 }}
@@ -213,7 +213,7 @@ export function DateRangeField({
               <button
                 type="button"
                 aria-label="Avançar um mês"
-                className="flex size-8 items-center justify-center text-[#D0D0D0] hover:text-[var(--gray)]"
+                className="flex size-8 items-center justify-center text-gray-silver hover:text-[var(--gray)]"
                 onClick={() => {
                   setMesExibido((mesAtual) => addMonths(mesAtual, 1));
                 }}
@@ -224,7 +224,7 @@ export function DateRangeField({
               <button
                 type="button"
                 aria-label="Avançar um ano"
-                className="flex size-8 items-center justify-center text-[#D0D0D0] hover:text-[var(--gray)]"
+                className="flex size-8 items-center justify-center text-gray-silver hover:text-[var(--gray)]"
                 onClick={() => {
                   setMesExibido((mesAtual) => addYears(mesAtual, 1));
                 }}
@@ -265,27 +265,27 @@ export function DateRangeField({
                 "hover:text-[var(--gray)]",
                 "focus-visible:outline-none",
                 "focus-visible:ring-2",
-                "focus-visible:ring-[#022B5D]",
+                "focus-visible:ring-primary-dark",
               ),
               today: "font-semibold",
               selected: "",
               range_start: cn(
-                "rounded-md bg-[#022B5D]",
+                "rounded-md bg-primary-dark",
                 "[&>button]:text-white",
                 "[&>button:hover]:text-white",
               ),
               range_middle: cn(
-                "bg-[#E6EEF7]",
+                "bg-blue-soft",
                 "[&>button]:text-[var(--gray)]",
                 "[&>button:hover]:text-[var(--gray)]",
               ),
               range_end: cn(
-                "rounded-md bg-[#022B5D]",
+                "rounded-md bg-primary-dark",
                 "[&>button]:text-white",
                 "[&>button:hover]:text-white",
               ),
-              outside: "text-[#BDBDBD]",
-              disabled: "text-[#BDBDBD] opacity-50",
+              outside: "text-gray-soft",
+              disabled: "text-gray-soft opacity-50",
               hidden: "invisible",
             }}
           />

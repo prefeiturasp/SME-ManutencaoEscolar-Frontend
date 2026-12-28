@@ -91,7 +91,7 @@ export function DecisaoDre({
               value={dataAlteracao}
               placeholder="00/00/0000"
               readOnly
-              className="bg-[#f5f5f5]"
+              className="bg-background"
             />
           </div>
         </div>

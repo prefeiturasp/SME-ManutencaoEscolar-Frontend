@@ -51,7 +51,7 @@ export function criarColunasProfissional({
             {profissional.funcoes.map((funcao) => (
               <span
                 key={funcao.uuid}
-                className="inline-flex items-center whitespace-nowrap rounded-md bg-[#EEEEEE] px-2 py-1 text-sm font-normal"
+                className="inline-flex items-center whitespace-nowrap rounded-md bg-surface-muted px-2 py-1 text-sm font-normal"
               >
                 {funcao.nome}
               </span>
