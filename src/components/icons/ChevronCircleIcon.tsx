@@ -13,7 +13,7 @@ export function ChevronCircleIcon(props: Readonly<SVGProps<SVGSVGElement>>) {
 
       <path
         d="M10 8L14 12L10 16"
-        stroke={props.stroke || "#FFFFFF"}
+        stroke={props.stroke || "var(--white)"}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"

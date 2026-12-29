@@ -119,7 +119,7 @@ export function EditarLoteForm({ uuid, lote }: EditarLoteFormProps) {
                   "absolute right-6 top-6",
                   "inline-flex h-6 items-center gap-2",
                   "rounded-lg bg-red-light px-2",
-                  "text-xs font-normal text-[#B40C02]",
+                  "text-xs font-normal text-trash-color",
                 ].join(" ")}
               >
                 <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
