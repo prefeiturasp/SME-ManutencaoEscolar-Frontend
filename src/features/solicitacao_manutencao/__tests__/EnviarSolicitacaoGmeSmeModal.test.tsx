@@ -47,7 +47,7 @@ function preparar() {
   render(
     <EnviarSolicitacaoGmeSmeModal
       uuid="sol1"
-      decisao="aprovada_dre"
+      situacao="aprovada_dre"
       dataAlteracao="data"
       onFechar={mocks.fechar}
     />,
@@ -72,7 +72,7 @@ it("informa falha inesperada ao reprovar a solicitação", async () => {
   render(
     <EnviarSolicitacaoGmeSmeModal
       uuid="sol1"
-      decisao="reprovada_dre"
+      situacao="reprovada_dre"
       dataAlteracao="data"
       onFechar={mocks.fechar}
     />,

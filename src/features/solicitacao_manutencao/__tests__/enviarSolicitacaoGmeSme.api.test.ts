@@ -10,7 +10,7 @@ vi.mock("@/actions/http/requisicao-autenticada", () => ({ requisicaoAutenticada:
 const requisicao = vi.mocked(requisicaoAutenticada);
 const dados: EnviarSolicitacaoGmeSmeParams = {
   uuid: "sol/1",
-  decisao: "aprovada_dre",
+  situacao: "aprovada_dre",
   observacoes: "Serviço necessário.",
   data_alteracao: "2026-11-18T12:00:00.000Z",
 };
@@ -18,12 +18,12 @@ beforeEach(() => vi.clearAllMocks());
 
 it("envia a revisão para o endpoint de revisão", async () => {
   requisicao.mockResolvedValue({ detail: "Solicitação devolvida." });
-  await revisarSolicitacaoDreAction({ ...dados, decisao: "necessidade_revisao_ue" });
+  await revisarSolicitacaoDreAction({ ...dados, situacao: "necessidade_revisao_ue" });
   expect(requisicao).toHaveBeenCalledWith({
     method: "PUT",
     url: "/solicitacoes-manutencao/solicitar-revisao-pela-dre/sol%2F1",
     data: {
-      decisao: "necessidade_revisao_ue",
+      situacao: "necessidade_revisao_ue",
       observacoes: dados.observacoes,
       data_alteracao: dados.data_alteracao,
     },
@@ -35,7 +35,7 @@ it("envia a aprovação por PUT com UUID codificado", async () => {
     dados: {
       uuid: "analise1",
       perfil: "dre",
-      decisao: "aprovada_dre",
+      situacao: "aprovada_dre",
       observacoes: dados.observacoes,
       data_alteracao: dados.data_alteracao,
     },
@@ -47,7 +47,7 @@ it("envia a aprovação por PUT com UUID codificado", async () => {
     method: "PUT",
     url: "/solicitacoes-manutencao/aprovar-solicitacao-pela-dre/sol%2F1",
     data: {
-      decisao: "aprovada_dre",
+      situacao: "aprovada_dre",
       observacoes: dados.observacoes,
       data_alteracao: dados.data_alteracao,
     },
@@ -56,12 +56,12 @@ it("envia a aprovação por PUT com UUID codificado", async () => {
 
 it("envia a reprovação para o endpoint de reprovação", async () => {
   requisicao.mockResolvedValue({ detail: "Solicitação reprovada." });
-  await reprovarSolicitacaoDreAction({ ...dados, decisao: "reprovada_dre" });
+  await reprovarSolicitacaoDreAction({ ...dados, situacao: "reprovada_dre" });
   expect(requisicao).toHaveBeenCalledWith({
     method: "PUT",
     url: "/solicitacoes-manutencao/reprovar-solicitacao-pela-dre/sol%2F1",
     data: {
-      decisao: "reprovada_dre",
+      situacao: "reprovada_dre",
       observacoes: dados.observacoes,
       data_alteracao: dados.data_alteracao,
     },
@@ -91,7 +91,7 @@ it("retorna os detalhes de erro da API ao reprovar", async () => {
     config: { headers: new (await import("axios")).AxiosHeaders() },
   });
   requisicao.mockRejectedValue(erro);
-  expect(await reprovarSolicitacaoDreAction({ ...dados, decisao: "reprovada_dre" })).toEqual({
+  expect(await reprovarSolicitacaoDreAction({ ...dados, situacao: "reprovada_dre" })).toEqual({
     success: false,
     error: "api-error",
     title: "Reprovação recusada",
@@ -103,7 +103,7 @@ it("retorna os detalhes de erro da API ao reprovar", async () => {
 it("propaga erros inesperados ao reprovar", async () => {
   const erro = new Error("Sessão expirada");
   requisicao.mockRejectedValue(erro);
-  await expect(reprovarSolicitacaoDreAction({ ...dados, decisao: "reprovada_dre" })).rejects.toBe(
+  await expect(reprovarSolicitacaoDreAction({ ...dados, situacao: "reprovada_dre" })).rejects.toBe(
     erro,
   );
 });
