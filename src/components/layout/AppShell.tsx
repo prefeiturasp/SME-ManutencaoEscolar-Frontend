@@ -45,7 +45,7 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
           right: 20,
         }}
         icons={{
-          close: <X className="mt-6 size-6 text-[#4B5052]" strokeWidth={2.5} />,
+          close: <X className="mt-6 size-6 text-gray-icon" strokeWidth={2.5} />,
         }}
       />
     </div>

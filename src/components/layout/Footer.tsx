@@ -4,7 +4,7 @@ import Image from "next/image";
 export function Footer() {
   return (
     <footer className="w-full shrink-0 px-8">
-      <div className="flex h-20 items-center justify-between border-t border-[#BFBFBF] py-6">
+      <div className="flex h-20 items-center justify-between border-t border-gray-divider py-6">
         <div className="relative h-8 w-[100px] shrink-0">
           <Image
             src={logoPrefeituraPreto}

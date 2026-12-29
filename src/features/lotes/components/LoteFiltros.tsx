@@ -195,7 +195,7 @@ export function LoteFiltros({
                           "hover:bg-gray-medium",
                           "focus-visible:outline-none",
                           "focus-visible:ring-1",
-                          "focus-visible:ring-[#06366B]",
+                          "focus-visible:ring-primary-deep",
                         )}
                         onPointerDown={(event) => {
                           event.preventDefault();

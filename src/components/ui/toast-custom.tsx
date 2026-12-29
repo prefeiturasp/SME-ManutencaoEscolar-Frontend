@@ -13,7 +13,7 @@ export function toastSucesso({ titulo, descricao }: ToastPersonalizadoProps) {
   return toast.success(titulo, {
     description: descricao,
 
-    icon: <SuccessCircleIcon className="size-[21px] text-[#8DC773] mt-2" />,
+    icon: <SuccessCircleIcon className="size-[21px] text-status-success mt-2" />,
 
     closeButton: true,
     duration: 4000,
@@ -35,8 +35,8 @@ export function toastSucesso({ titulo, descricao }: ToastPersonalizadoProps) {
       closeButton:
         "!absolute !right-4 !top-4 !left-auto !m-0 !size-6 " +
         "!translate-x-0 !translate-y-0 !border-0 !bg-transparent " +
-        "!p-0 !text-[#4B5052] hover:!bg-transparent " +
-        "hover:!text-[#606668]",
+        "!p-0 !text-gray-icon hover:!bg-transparent " +
+        "hover:!text-gray-icon-hover",
     },
   });
 }
@@ -45,7 +45,7 @@ export function toastErro({ titulo, descricao }: ToastPersonalizadoProps) {
   return toast.error(titulo, {
     description: descricao,
 
-    icon: <ErrorCircleIcon className="size-[21px] text-[#FD756D] mt-2" />,
+    icon: <ErrorCircleIcon className="size-[21px] text-status-error mt-2" />,
 
     closeButton: true,
     duration: 4000,
@@ -67,8 +67,8 @@ export function toastErro({ titulo, descricao }: ToastPersonalizadoProps) {
       closeButton:
         "!absolute !right-4 !top-4 !left-auto !m-0 !size-6 " +
         "!translate-x-0 !translate-y-0 !border-0 !bg-transparent " +
-        "!p-0 !text-[#4B5052] hover:!bg-transparent " +
-        "hover:!text-[#606668]",
+        "!p-0 !text-gray-icon hover:!bg-transparent " +
+        "hover:!text-gray-icon-hover",
     },
   });
 }

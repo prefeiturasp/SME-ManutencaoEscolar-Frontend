@@ -176,7 +176,7 @@ describe("criarColunasEmpresa", () => {
     expect(screen.getByText("Ativo")).toBeInTheDocument();
     expect(screen.getByTestId("icone-ativo")).toHaveClass(
       "size-4",
-      "text-[#8DC773]",
+      "text-status-success",
     );
     expect(screen.queryByTestId("icone-inativo")).not.toBeInTheDocument();
   });
@@ -189,7 +189,7 @@ describe("criarColunasEmpresa", () => {
     expect(screen.getByText("Inativo")).toBeInTheDocument();
     expect(screen.getByTestId("icone-inativo")).toHaveClass(
       "size-4",
-      "text-[#FD756D]",
+      "text-status-error",
     );
     expect(screen.queryByTestId("icone-ativo")).not.toBeInTheDocument();
   });

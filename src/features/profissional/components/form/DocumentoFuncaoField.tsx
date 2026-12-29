@@ -148,7 +148,7 @@ export function DocumentoFuncaoField({
                     <Paperclip className="size-4 text-blocked-foreground" aria-hidden="true" />
                   </span>
 
-                  <span className="text-[#BFBFC2]">Selecione um arquivo</span>
+                  <span className="text-gray-placeholder">Selecione um arquivo</span>
                 </div>
               )}
 

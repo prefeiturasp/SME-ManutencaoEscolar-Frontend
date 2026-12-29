@@ -32,9 +32,9 @@ export function criarColunasServico({
       renderizar: (servico) => (
         <div className="flex items-center gap-1">
           {servico.status ? (
-            <SuccessCircleIcon className="size-4 text-[#8DC773]" />
+            <SuccessCircleIcon className="size-4 text-status-success" />
           ) : (
-            <ErrorCircleIcon className="size-4 text-[#FD756D]" />
+            <ErrorCircleIcon className="size-4 text-status-error" />
           )}
 
           {servico.status ? "Ativo" : "Inativo"}

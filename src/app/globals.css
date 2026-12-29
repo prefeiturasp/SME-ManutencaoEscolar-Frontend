@@ -62,6 +62,15 @@
   --color-gray-charcoal: var(--gray-charcoal);
   --color-red-light: var(--red-light);
   --color-secondary-tint: var(--secondary-tint);
+  --color-status-success: var(--status-success);
+  --color-status-error: var(--status-error);
+  --color-gray-icon: var(--gray-icon);
+  --color-gray-icon-hover: var(--gray-icon-hover);
+  --color-gray-disabled: var(--gray-disabled);
+  --color-gray-placeholder: var(--gray-placeholder);
+  --color-gray-divider: var(--gray-divider);
+  --color-gray-inactive: var(--gray-inactive);
+  --color-blue-focus: var(--blue-focus);
 }
 
 :root {
@@ -121,6 +130,15 @@
   --gray-charcoal: #262626;
   --red-light: #fbe7e7;
   --secondary-tint: #f38d1c1a;
+  --status-success: #8dc773;
+  --status-error: #fd756d;
+  --gray-icon: #4b5052;
+  --gray-icon-hover: #606668;
+  --gray-disabled: #8f8f8f;
+  --gray-placeholder: #bfbfc2;
+  --gray-divider: #bfbfbf;
+  --gray-inactive: #a3a3a3;
+  --blue-focus: #004d99;
 }
 
 @layer base {
@@ -148,22 +166,22 @@
   .disabled-input:disabled {
     pointer-events: none;
     cursor: not-allowed;
-    background-color: #f5f5f5 !important;
-    color: #525252 !important;
-    border: 1px solid #dadada !important;
+    background-color: var(--background) !important;
+    color: var(--blocked-foreground) !important;
+    border: 1px solid var(--input) !important;
     opacity: 1 !important;
   }
   .disabled-input:disabled > *,
   .disabled-input:disabled > * * {
-    color: #525252 !important;
+    color: var(--blocked-foreground) !important;
     opacity: 1 !important;
   }
 
   .disabled-button:disabled {
     pointer-events: none;
-    color: #525252;
-    background-color: #e3e3e3 !important;
-    border: 1px solid #e3e3e3;
+    color: var(--blocked-foreground);
+    background-color: var(--blocked) !important;
+    border: 1px solid var(--blocked);
     opacity: 1 !important;
   }
 }

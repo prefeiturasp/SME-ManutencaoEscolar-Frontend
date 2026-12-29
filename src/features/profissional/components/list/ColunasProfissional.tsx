@@ -69,9 +69,9 @@ export function criarColunasProfissional({
       renderizar: (profissional) => (
         <div className="flex items-center gap-1">
           {profissional.status ? (
-            <SuccessCircleIcon className="size-4 text-[#8DC773]" />
+            <SuccessCircleIcon className="size-4 text-status-success" />
           ) : (
-            <ErrorCircleIcon className="size-4 text-[#FD756D]" />
+            <ErrorCircleIcon className="size-4 text-status-error" />
           )}
 
           {profissional.status ? "Ativo" : "Inativo"}

@@ -83,7 +83,7 @@ describe("Footer", () => {
       "items-center",
       "justify-between",
       "border-t",
-      "border-[#BFBFBF]",
+      "border-gray-divider",
       "py-6",
     );
   });

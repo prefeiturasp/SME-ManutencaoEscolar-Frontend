@@ -57,7 +57,7 @@ export function PageHeader({ abrirSidebar }: PageHeaderProps) {
 
       <div className="ml-auto flex h-full items-center">
         {/* Dados do usuário */}
-        <div className=" bg-surface-subtle flex h-[56px] w-[245px] flex-col justify-center rounded-[3px] border-[1px] border-[#02408B] px-2 text-[14px] leading-[13px] text-zinc-600 mr-8">
+        <div className=" bg-surface-subtle flex h-[56px] w-[245px] flex-col justify-center rounded-[3px] border-[1px] border-primary px-2 text-[14px] leading-[13px] text-zinc-600 mr-8">
           <p className="font-semibold text-zinc-700 pb-0.5">
             {obterIdentificacaoUsuario(usuario?.codigoRfOuCpf)}
           </p>

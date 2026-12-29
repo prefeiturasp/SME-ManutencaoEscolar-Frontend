@@ -380,7 +380,7 @@ describe("FormComboboxField", () => {
 
     expect(campo).toHaveAttribute("aria-invalid", "true");
     expect(campo).toHaveClass("border-destructive");
-    expect(campo).not.toHaveClass("border-[#D9D9D9]");
+    expect(campo).not.toHaveClass("border-gray-medium");
   });
 
   it("aplica o estado inválido mesmo quando o erro não possui mensagem", async () => {

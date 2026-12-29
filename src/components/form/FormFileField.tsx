@@ -104,7 +104,7 @@ export function FormFileField<T extends FieldValues>({
                   <span className="flex size-8 shrink-0 items-center justify-center rounded bg-blocked">
                     <Paperclip className="size-4 text-blocked-foreground" aria-hidden="true" />
                   </span>
-                  <span className="text-[#BFBFC2]">Selecione um arquivo</span>
+                  <span className="text-gray-placeholder">Selecione um arquivo</span>
                 </div>
               )}
 

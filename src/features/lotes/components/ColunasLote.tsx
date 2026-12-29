@@ -48,7 +48,7 @@ function renderizarPeriodo(lote: Lote) {
                 className={[
                   "inline-flex size-7 shrink-0",
                   "items-center justify-center",
-                  "text-[#B40C02]",
+                  "text-trash-color",
                 ].join(" ")}
               >
                 <WarningCircleIcon className="size-5" />
@@ -151,9 +151,9 @@ export function criarColunasLote({ onEditar }: CriarColunasLoteParams): ColunaTa
       renderizar: (lote) => (
         <div className="flex items-center gap-1 whitespace-nowrap">
           {lote.status ? (
-            <SuccessCircleIcon className="size-4 text-[#8DC773]" />
+            <SuccessCircleIcon className="size-4 text-status-success" />
           ) : (
-            <ErrorCircleIcon className="size-4 text-[#FD756D]" />
+            <ErrorCircleIcon className="size-4 text-status-error" />
           )}
 
           {lote.status ? "Ativo" : "Inativo"}

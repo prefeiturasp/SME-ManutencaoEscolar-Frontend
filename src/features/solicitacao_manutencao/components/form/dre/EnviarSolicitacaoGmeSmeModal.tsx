@@ -121,7 +121,7 @@ export function EnviarSolicitacaoGmeSmeModal({
       title={textosDecisao[decisao].titulo}
       cancelLabel="Voltar e revisar"
       confirmLabel={textosDecisao[decisao].confirmacao}
-      confirmClassName="disabled:text-[#525252] disabled:opacity-100"
+      confirmClassName="disabled:text-blocked-foreground disabled:opacity-100"
       confirmDisabled={!isValid || isSubmitting || isPending}
       loading={isPending || isSubmitting}
       loadingLabel={reprovada ? "Reprovando..." : "Enviando..."}

@@ -36,7 +36,7 @@ export function ArquivosCard({ anexos, onRemover, erros, erroTotal }: ArquivosCa
                 <p className="truncate text-sm font-bold text-gray">{anexo.nome}</p>
 
                 {(anexo.anexado_por || anexo.anexado_em) && (
-                  <div className="mt-2 flex items-start justify-between gap-3 text-xs leading-4 text-[#BFBFC2]">
+                  <div className="mt-2 flex items-start justify-between gap-3 text-xs leading-4 text-gray-placeholder">
                     {anexo.anexado_por && (
                       <p className="min-w-0">Anexado por: {anexo.anexado_por}</p>
                     )}

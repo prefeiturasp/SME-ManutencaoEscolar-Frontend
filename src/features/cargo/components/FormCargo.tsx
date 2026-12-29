@@ -148,7 +148,7 @@ export function FormCargo() {
                 variant="outline"
                 className="
                   mt-4 h-10 w-14 min-w-14 rounded-lg
-                  border-[#02408B] p-0 text-[#02408B]
+                  border-primary p-0 text-primary
                 "
                 aria-label="Adicionar documento"
                 onClick={() => void adicionarDocumento()}
