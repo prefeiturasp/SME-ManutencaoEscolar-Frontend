@@ -15,7 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { DecisaoDre } from "./DecisaoDre";
+import { DecisaoAnalise } from "../compartilhados/DecisaoAnalise";
 import { DetalhesSolicitacaoManutencao } from "../compartilhados/DetalhesSolicitacaoManutencao";
 import { EnviarSolicitacaoGmeSmeModal } from "./EnviarSolicitacaoGmeSmeModal";
 import { AvisoRevisao } from "../compartilhados/AvisoRevisao";
@@ -78,7 +78,7 @@ function AnaliseDre({ uuid }: Readonly<{ uuid: string }>) {
           name="situacao"
           control={control}
           render={({ field, fieldState }) => (
-            <DecisaoDre
+            <DecisaoAnalise
               situacao={field.value ?? ""}
               onBlur={() => {
                 field.onBlur();

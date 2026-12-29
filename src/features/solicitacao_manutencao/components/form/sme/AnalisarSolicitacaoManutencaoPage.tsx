@@ -14,7 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { DetalhesSolicitacaoManutencao } from "../compartilhados/DetalhesSolicitacaoManutencao";
-import { DecisaoDre } from "../dre/DecisaoDre";
+import { DecisaoAnalise } from "../compartilhados/DecisaoAnalise";
 import { ConfirmarDecisaoSmeModal } from "./ConfirmarDecisaoSmeModal";
 import { BotaoHistoricoSolicitacao } from "../compartilhados/HistoricoSolicitacaoManutencao";
 
@@ -119,7 +119,7 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
         />
       )}
       <DetalhesSolicitacaoManutencao solicitacao={data} exibirSituacao />
-      <DecisaoDre
+      <DecisaoAnalise
         titulo="Decisão da GME/SME"
         opcoes={[
           { value: "Aprovado GME/SME", label: "Aprovado GME/SME" },

@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { useId } from "react";
 
-export function DecisaoDre({
+export function DecisaoAnalise({
   situacao,
   dataAlteracao,
   onChange,
@@ -42,7 +42,7 @@ export function DecisaoDre({
           <h2 id={`${id}-titulo`} className="text-lg font-semibold">
             {titulo}
           </h2>
-          <p className="text-sm">
+          <p>
             Selecione o resultado da análise da solicitação. A data da decisão será registrada
             automaticamente.
           </p>
