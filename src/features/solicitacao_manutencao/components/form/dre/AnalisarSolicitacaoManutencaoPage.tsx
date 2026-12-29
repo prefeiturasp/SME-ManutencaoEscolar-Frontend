@@ -96,7 +96,7 @@ function AnaliseDre({ uuid }: Readonly<{ uuid: string }>) {
         {modalAberto && (
           <EnviarSolicitacaoGmeSmeModal
             uuid={uuid}
-            decisao={getValues("situacao")}
+            situacao={getValues("situacao")}
             dataAlteracao={dataAlteracao}
             onFechar={() => setModalAberto(false)}
           />
