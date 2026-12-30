@@ -11,18 +11,57 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 
-export function ConfirmarAprovacaoSmeModal({
+function obterTextos(revisao: boolean, reprovacao: boolean) {
+  if (revisao) {
+    return {
+      titulo: "Solicitar revisão",
+      confirmacao: "Devolver para DRE",
+      carregando: "Enviando...",
+      descricao:
+        "A solicitação será devolvida à Diretoria Regional de Educação para revisão. Utilize o campo de justificativa para indicar o que necessita ser alterado.",
+      campo: "Justificativa",
+      placeholder: "Indique o que necessita ser alterado...",
+    };
+  }
+  if (reprovacao) {
+    return {
+      titulo: "Reprovar solicitação",
+      confirmacao: "Reprovar solicitação",
+      carregando: "Reprovando...",
+      descricao:
+        "A solicitação será encerrada e não poderá ser editada ou reenviada. Informe uma justificativa para a reprovação no campo justificativa.",
+      campo: "Justificativa",
+      placeholder: "Justifique o motivo da reprovação...",
+    };
+  }
+  return {
+    titulo: "Aprovar solicitação",
+    confirmacao: "Aprovar solicitação",
+    carregando: "Aprovando...",
+    descricao:
+      "Adicione um comentário no campo “observações” e confirme a aprovação da solicitação. Após o envio, as informações não poderão mais ser editadas.",
+    campo: "Observações",
+    placeholder: "Digite as considerações...",
+  };
+}
+
+export function ConfirmarDecisaoSmeModal({
   onFechar,
   onConfirmar,
   processando,
   erro,
+  reprovacao = false,
+  revisao = false,
 }: Readonly<{
   onFechar: () => void;
   onConfirmar: (observacoes: string) => Promise<void>;
   processando: boolean;
   erro: string;
+  reprovacao?: boolean;
+  revisao?: boolean;
 }>) {
   const id = useId();
+  const textos = obterTextos(revisao, reprovacao);
   const {
     register,
     handleSubmit,
@@ -38,14 +77,14 @@ export function ConfirmarAprovacaoSmeModal({
       open
       size="md"
       descriptionClassName="w-full"
-      title="Aprovar solicitação"
+      title={textos.titulo}
       cancelLabel="Voltar e revisar"
       cancelClassName="border-primary-dark text-primary-dark"
-      confirmLabel="Aprovar solicitação"
+      confirmLabel={textos.confirmacao}
       confirmClassName="disabled:text-[var(--blocked-foreground)] disabled:opacity-100"
       confirmDisabled={!isValid || isSubmitting || processando}
       loading={isSubmitting || processando}
-      loadingLabel="Aprovando..."
+      loadingLabel={textos.carregando}
       closeOnConfirm={false}
       onOpenChange={(aberto) => {
         if (!aberto && !isSubmitting && !processando) onFechar();
@@ -53,13 +92,10 @@ export function ConfirmarAprovacaoSmeModal({
       onConfirm={() => handleSubmit(({ observacoes }) => onConfirmar(observacoes))()}
       description={
         <>
-          <p className="text-gray">
-            Adicione um comentário no campo “observações” e confirme a aprovação da solicitação.
-            Após o envio, as informações não poderão mais ser editadas.
-          </p>
+          <p className="text-gray">{textos.descricao}</p>
           <div className="mt-4 space-y-1">
             <Label htmlFor={`${id}-observacoes`} className="text-sm font-semibold">
-              Observações
+              {textos.campo}
             </Label>
             <textarea
               id={`${id}-observacoes`}
@@ -68,7 +104,7 @@ export function ConfirmarAprovacaoSmeModal({
                   void trigger("observacoes");
                 },
               })}
-              placeholder="Digite as considerações..."
+              placeholder={textos.placeholder}
               disabled={processando || isSubmitting}
               aria-invalid={Boolean(errors.observacoes)}
               aria-describedby={errors.observacoes ? `${id}-erro` : undefined}

@@ -3,18 +3,15 @@
 import Image from "next/image";
 
 import logo from "@/assets/images/logo.png";
-import { BotaoNotificacoes } from "@/features/notificacoes/components/BotaoNotificacoes";
 import { PowerIcon } from "@/components/icons/PowerIcon";
+import { BotaoNotificacoes } from "@/features/notificacoes/components/BotaoNotificacoes";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
-import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 
-import { logout } from "@/features/login/hooks/logout";
-import {
-  obterIdentificacaoUsuario,
-  obterNomePerfil,
-} from "@/features/login/utils/exibirUsuario";
 import { USUARIO_AUTENTICADO_QUERY_KEY } from "@/features/login/constants/usuarioQueryKey";
+import { logout } from "@/features/login/hooks/logout";
+import { obterIdentificacaoUsuario, obterNomePerfil } from "@/features/login/utils/exibirUsuario";
 
 type PageHeaderProps = {
   readonly abrirSidebar: boolean;
@@ -60,7 +57,7 @@ export function PageHeader({ abrirSidebar }: PageHeaderProps) {
 
       <div className="ml-auto flex h-full items-center">
         {/* Dados do usuário */}
-        <div className=" bg-[#F5F6F8] flex h-[56px] w-[245px] flex-col justify-center rounded-[3px] border-[1px] border-[#02408B] px-2 text-[14px] leading-[13px] text-zinc-600 mr-8">
+        <div className=" bg-surface-subtle flex h-[56px] w-[245px] flex-col justify-center rounded-[3px] border-[1px] border-primary px-2 text-[14px] leading-[13px] text-zinc-600 mr-8">
           <p className="font-semibold text-zinc-700 pb-0.5">
             {obterIdentificacaoUsuario(usuario?.codigoRfOuCpf)}
           </p>

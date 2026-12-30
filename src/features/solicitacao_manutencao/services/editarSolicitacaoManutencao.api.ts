@@ -30,6 +30,7 @@ async function editarSolicitacao(
   payload.append("unidade_educacional", dados.unidade_educacional);
   payload.append("tipo_atendimento", dados.tipo_atendimento);
   payload.append("informacoes_adicionais", dados.informacoes_adicionais ?? "");
+  if (dados.devolutiva !== undefined) payload.append("devolutiva", dados.devolutiva);
 
   prepararServicosEdicao(dados.servicos).forEach((servico, indice) => {
     const prefixo = `servicos[${indice}]`;

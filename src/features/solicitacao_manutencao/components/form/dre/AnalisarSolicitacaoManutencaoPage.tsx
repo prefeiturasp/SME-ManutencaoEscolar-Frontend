@@ -15,9 +15,11 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { DecisaoDre } from "./DecisaoDre";
+import { DecisaoAnalise } from "../compartilhados/DecisaoAnalise";
 import { DetalhesSolicitacaoManutencao } from "../compartilhados/DetalhesSolicitacaoManutencao";
 import { EnviarSolicitacaoGmeSmeModal } from "./EnviarSolicitacaoGmeSmeModal";
+import { AvisoRevisao } from "../compartilhados/AvisoRevisao";
+import { BotaoHistoricoSolicitacao } from "../compartilhados/HistoricoSolicitacaoManutencao";
 
 export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
   return <AnaliseDre key={uuid} uuid={uuid} />;
@@ -70,12 +72,13 @@ function AnaliseDre({ uuid }: Readonly<{ uuid: string }>) {
       return <p role="alert">Esta solicitação não está disponível para análise da DRE.</p>;
     return (
       <>
+        {data.situacao === "necessidade_revisao_dre" && <AvisoRevisao solicitacao={data} />}
         <DetalhesSolicitacaoManutencao solicitacao={data} exibirSituacao />
         <Controller
           name="situacao"
           control={control}
           render={({ field, fieldState }) => (
-            <DecisaoDre
+            <DecisaoAnalise
               situacao={field.value ?? ""}
               onBlur={() => {
                 field.onBlur();
@@ -93,7 +96,7 @@ function AnaliseDre({ uuid }: Readonly<{ uuid: string }>) {
         {modalAberto && (
           <EnviarSolicitacaoGmeSmeModal
             uuid={uuid}
-            decisao={getValues("situacao")}
+            situacao={getValues("situacao")}
             dataAlteracao={dataAlteracao}
             onFechar={() => setModalAberto(false)}
           />
@@ -116,6 +119,9 @@ function AnaliseDre({ uuid }: Readonly<{ uuid: string }>) {
           <Button asChild variant="outline" size="big-xxs">
             <Link href="/solicitacao_manutencao">Voltar</Link>
           </Button>
+          {ehDre && !isPending && !isError && data && podeAnalisarSolicitacaoDre(data) && (
+            <BotaoHistoricoSolicitacao uuid={uuid} />
+          )}
           <Button type="submit" variant={podeSalvar ? "default" : "blocked"} disabled={!podeSalvar}>
             Salvar
           </Button>

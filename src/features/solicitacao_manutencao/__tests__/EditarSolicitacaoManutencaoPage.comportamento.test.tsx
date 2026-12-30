@@ -87,7 +87,7 @@ beforeEach(() => {
     situacao: "necessidade_revisao_ue",
     username: "26755818011",
     nome_usuario: "DRE ADMIN",
-    observacoes: "Deve alterar algo logo",
+    observacoes_ultima_analise: "Deve alterar algo logo",
     tipo_atendimento: "comum",
     informacoes_adicionais: null,
     unidade_educacional: {
@@ -142,6 +142,15 @@ it("exibe a justificativa e o responsável da revisão para a UE", () => {
   mocks.perfil = "DRE";
   rerender(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
   expect(screen.queryByRole("button", { name: "Clique aqui" })).not.toBeInTheDocument();
+});
+
+it("informa quando a justificativa da última análise não está disponível", () => {
+  mocks.consulta.data.observacoes_ultima_analise = null;
+  render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  fireEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
+  expect(screen.getByRole("dialog", { name: "Necessidade de revisão" })).toHaveTextContent(
+    "Justificativa indisponível.",
+  );
 });
 
 it("informa quando o RF e o nome do responsável não estão disponíveis", () => {
@@ -218,20 +227,27 @@ it("impede duas gravações simultâneas e permite tentar novamente após erro d
       }),
   );
   render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), {
+    target: { value: "Dados atualizados" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
   act(() => {
     modal().onEnviar();
-    modal().onEnviar();
+  });
+  fireEvent.change(screen.getByLabelText("Devolutiva da revisão*"), { target: { value: "Revisado" } });
+  act(() => {
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
   });
   expect(mocks.editar).toHaveBeenCalledOnce();
   await act(async () => {
     concluir({ success: false, title: "Erro", message: "Inválido" });
   });
-  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(screen.getByRole("alertdialog", { name: "Reenviar solicitação" })).toBeInTheDocument();
   expect(mocks.erro).toHaveBeenCalledWith({ titulo: "Erro", descricao: "Inválido" });
   expect(useSolicitacaoManutencaoEnviadaStore.getState().codigo).toBeNull();
   await act(async () => {
-    modal().onEnviar();
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
   });
   expect(mocks.editar).toHaveBeenCalledTimes(2);
   expect(useSolicitacaoManutencaoEnviadaStore.getState()).toEqual(
@@ -278,9 +294,49 @@ it("envia serviço novo com arquivo sem exigir uma lista de anexos existentes", 
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Enviar para DRE" }));
   });
+  fireEvent.change(screen.getByLabelText("Devolutiva da revisão*"), { target: { value: "Arquivo adicionado" } });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
+  });
   expect(mocks.editar).toHaveBeenCalledWith(
     expect.objectContaining({
       servicos: [expect.objectContaining({ arquivos: [{ arquivo: [novo] }] })],
     }),
   );
+});
+
+it("bloqueia o envio quando as imagens de serviços diferentes excedem o limite total", () => {
+  render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  const arquivos = Array.from(
+    { length: 6 },
+    (_, indice) =>
+      new File([new Uint8Array(2 * 1024 * 1024)], `foto-${indice}.jpg`, { type: "image/jpeg" }),
+  );
+  const primeiro = itens().valor[0];
+  act(() =>
+    itens().onChange([
+      { ...primeiro, novosArquivos: arquivos.slice(0, 3) },
+      { ...primeiro, chave: "item2", novosArquivos: arquivos.slice(3) },
+    ]),
+  );
+  expect(screen.getByText("A soma dos arquivos não pode ultrapassar 10 MB!")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
+  expect(mocks.editar).not.toHaveBeenCalled();
+});
+
+
+it("habilita salvar apenas quando há alterações válidas e permite enviar sem alteração", () => {
+  render(<EditarSolicitacaoManutencaoPage uuid="sol1" />);
+  const salvar = screen.getByRole("button", { name: "Salvar" });
+  const campo = screen.getByLabelText("Informações adicionais (opcional)");
+  expect(salvar).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Enviar para DRE" })).toBeEnabled();
+  fireEvent.change(campo, { target: { value: "Texto alterado" } });
+  expect(salvar).toBeEnabled();
+  fireEvent.change(campo, { target: { value: "" } });
+  expect(salvar).toBeDisabled();
+  act(() => itens().onChange([{ ...itens().valor[0], novosArquivos: [new File(["foto"], "nova.jpg", { type: "image/jpeg" })] }]));
+  expect(salvar).toBeEnabled();
+  act(() => itens().onChange([{ ...itens().valor[0], novosArquivos: [] }]));
+  expect(salvar).toBeDisabled();
 });

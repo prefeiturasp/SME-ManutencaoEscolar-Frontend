@@ -29,6 +29,9 @@ import { ConfirmarSolicitacaoManutencaoModal } from "../ue/ConfirmarSolicitacaoM
 import { DadosUnidadeEducacional } from "../ue/DadosUnidadeEducacional";
 import { ExcluirSolicitacaoDreModal } from "./ExcluirSolicitacaoDreModal";
 import { InformacoesDre } from "./InformacoesDre";
+import { AvisoRevisao } from "../compartilhados/AvisoRevisao";
+import { ReenviarSolicitacaoModal } from "../compartilhados/ReenviarSolicitacaoModal";
+import { BotaoHistoricoSolicitacao } from "../compartilhados/HistoricoSolicitacaoManutencao";
 
 export function EditarSolicitacaoDrePage({ uuid }: Readonly<{ uuid: string }>) {
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
@@ -71,6 +74,7 @@ function FormularioEdicaoDre({
   const [tipo, setTipo] = useState(solicitacao.tipo_atendimento);
   const [informacoes, setInformacoes] = useState(solicitacao.informacoes_adicionais ?? "");
   const [confirmacaoAberta, setConfirmacaoAberta] = useState(false);
+  const [reenvioAberto, setReenvioAberto] = useState(false);
   const envioEmAndamento = useRef(false);
   const enviando = useRef(false);
   const { mutate, isPending } = useEditarSolicitacaoDre();
@@ -134,7 +138,7 @@ function FormularioEdicaoDre({
     !pesquisa.isFetching &&
     !isPending;
 
-  function confirmar(enviar: boolean) {
+  function confirmar(enviar: boolean, devolutiva?: string) {
     if (!validacao.success || !valido || envioEmAndamento.current) return;
     const dados = validacao.data;
     const uuidsExistentes = new Set(
@@ -167,16 +171,19 @@ function FormularioEdicaoDre({
         informacoes_adicionais: dados.informacoes_adicionais,
         servicos: servicosEditados,
         enviar,
+        ...(devolutiva ? { devolutiva } : {}),
       },
       {
         onSuccess: (resultado) => {
           setConfirmacaoAberta(false);
+          setReenvioAberto(false);
           if (resultado.success)
             useSolicitacaoManutencaoEnviadaStore.getState().abrir(resultado.codigo, enviar, true);
           tratarResultado(resultado);
         },
         onError: (error) => {
           setConfirmacaoAberta(false);
+          setReenvioAberto(false);
           tratarErroInesperado(error);
         },
         onSettled: () => {
@@ -193,6 +200,7 @@ function FormularioEdicaoDre({
           <Button asChild variant="outline">
             <Link href="/solicitacao_manutencao">Voltar</Link>
           </Button>
+          <BotaoHistoricoSolicitacao uuid={solicitacao.uuid} />
           {solicitacao.situacao === "nao_enviado_gme_sme" && (
             <ExcluirSolicitacaoDreModal uuid={solicitacao.uuid} />
           )}
@@ -208,12 +216,28 @@ function FormularioEdicaoDre({
             type="button"
             disabled={!valido}
             variant={valido ? "default" : "blocked"}
-            onClick={() => confirmar(true)}
+            onClick={() => {
+              if (solicitacao.situacao === "necessidade_revisao_dre") {
+                setReenvioAberto(true);
+              } else {
+                confirmar(true);
+              }
+            }}
           >
             Enviar para GME/SME
           </Button>
         </div>
       </div>
+      {solicitacao.situacao === "necessidade_revisao_dre" && (
+        <AvisoRevisao solicitacao={solicitacao} />
+      )}
+      {reenvioAberto && (
+        <ReenviarSolicitacaoModal
+          onFechar={() => setReenvioAberto(false)}
+          onConfirmar={(devolutiva) => confirmar(true, devolutiva)}
+          processando={isPending}
+        />
+      )}
       {servicos.length === 0 && (
         <output className="mt-6 flex items-start gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
           <Info className="size-5 shrink-0" aria-hidden="true" />
@@ -240,6 +264,9 @@ function FormularioEdicaoDre({
       )}
       <FasesSolicitacaoManutencao fase={solicitacao.fase} />
       <DadosSolicitacaoManutencao
+        situacao={
+          solicitacao.situacao === "necessidade_revisao_dre" ? solicitacao.situacao : undefined
+        }
         valor={tipo}
         onChange={setTipo}
         exibirServidorResponsavel={paraUe && Boolean(solicitacao.servidor_responsavel_ue)}

@@ -6,7 +6,7 @@ import { aprovarSolicitacaoSmeAction } from "../services/aprovarSolicitacaoSme.a
 vi.mock("@/actions/http/requisicao-autenticada", () => ({ requisicaoAutenticada: vi.fn() }));
 const dados = {
   uuid: "sol/1",
-  decisao: "aprovada_gme_sme",
+  situacao: "aprovada_gme_sme",
   observacoes: "Conferido",
   data_alteracao: "2026-12-10T12:00:00.000Z",
 };
@@ -20,7 +20,7 @@ it("envia a aprovação para a SME por PUT", async () => {
     method: "PUT",
     url: "/solicitacoes-manutencao/aprovar-solicitacao-pela-sme/sol%2F1",
     data: {
-      decisao: dados.decisao,
+      situacao: dados.situacao,
       observacoes: dados.observacoes,
       data_alteracao: dados.data_alteracao,
     },

@@ -89,9 +89,9 @@ export function FormComboboxField<T extends FieldValues>({
                   aria-label={`Informações sobre ${label}`}
                   className="
       inline-flex size-[14.5px] shrink-0
-      items-center justify-center rounded-full text-[#004D99]
+      items-center justify-center rounded-full text-blue-focus
       focus-visible:outline-none
-      focus-visible:ring-2 focus-visible:ring-[#004D99]
+      focus-visible:ring-2 focus-visible:ring-blue-focus
       focus-visible:ring-offset-2
     "
                 >
@@ -103,7 +103,7 @@ export function FormComboboxField<T extends FieldValues>({
                 side="right"
                 align="center"
                 sideOffset={1}
-                className="max-w-[220px] bg-[#454B4F] px-3 py-2 text-xs text-white"
+                className="max-w-[220px] bg-gray-slate px-3 py-2 text-xs text-white"
               >
                 <p>{tooltip}</p>
               </TooltipContent>
@@ -147,7 +147,7 @@ export function FormComboboxField<T extends FieldValues>({
               "data-[state=open]:ring-[3px]",
               "data-[state=open]:ring-ring/50",
               "disabled-input",
-              !error && "border-[#D9D9D9] hover:border-[#D9D9D9]",
+              !error && "border-gray-medium hover:border-gray-medium",
               error && "border-destructive hover:border-destructive",
             )}
           >

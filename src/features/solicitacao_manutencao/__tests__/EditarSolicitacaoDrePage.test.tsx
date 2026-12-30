@@ -130,6 +130,14 @@ describe("EditarSolicitacaoDrePage", () => {
     render(<EditarSolicitacaoDrePage uuid="sol1" />);
     expect(screen.getByRole("alert")).toHaveTextContent("disponível apenas para a DRE");
   });
+  it.each([
+    ["nao_enviado_gme_sme", true],
+    ["necessidade_revisao_dre", true],
+  ])("exibe o histórico na edição da DRE conforme a situação %s", (situacao, visivel) => {
+    mocks.detalhe.mockReturnValue({ uuid: "sol1", situacao, servicos: [], tipo_atendimento: "comum" });
+    render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    expect(Boolean(screen.queryByRole("button", { name: "Histórico da solicitação" }))).toBe(visivel);
+  });
   it("mantém o responsável salvo disponível quando ele não está na lista da unidade", () => {
     mocks.detalhe.mockReturnValue({
       uuid: "sol1", situacao: "nao_enviado_gme_sme", tipo_atendimento: "comum", servicos: [],
@@ -207,6 +215,44 @@ describe("EditarSolicitacaoDrePage", () => {
     });
     render(<EditarSolicitacaoDrePage uuid="sol1" />);
     expect(screen.getByRole("heading", { name: "Editar solicitação" })).toBeInTheDocument();
+  });
+  it.each([
+    [false, false],
+    [false, true],
+    [true, false],
+    [true, true],
+  ])("abre o modal de reenvio para UE=%s, com alteração=%s", (paraUe, alterado) => {
+    mocks.detalhe.mockReturnValue({
+      uuid: "sol1",
+      situacao: "necessidade_revisao_dre",
+      tipo_atendimento: "comum",
+      unidade_educacional: paraUe
+        ? { uuid: "ue1", codigo_eol: "123", diretoria_regional: { id: 3 } }
+        : null,
+      servicos: [{
+        uuid: "s1", servico_uuid: "1", local_reparo: "Sala", descricao: "Reparo",
+        arquivos: [{ uuid: "a1", arquivo: "/foto.jpg" }],
+      }],
+    });
+    render(<EditarSolicitacaoDrePage uuid="sol1" />);
+    if (alterado) fireEvent.click(screen.getByRole("button", { name: "Adicionar serviço" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enviar para GME/SME" }));
+    expect(screen.getByRole("alertdialog", { name: "Reenviar solicitação" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Devolutiva da revisão*")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Reenviar solicitação" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Devolutiva da revisão*"), { target: { value: "   " } });
+    expect(screen.getByRole("button", { name: "Reenviar solicitação" })).toBeDisabled();
+    expect(mocks.mutate).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Devolutiva da revisão*"), { target: { value: "  Sem alterações necessárias  " } });
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reenviar solicitação" }));
+    expect(mocks.mutate).toHaveBeenCalledTimes(1);
+    expect(mocks.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ enviar: true, devolutiva: "Sem alterações necessárias" }),
+      expect.any(Object),
+    );
+    act(() => mocks.mutate.mock.calls[0][1].onSuccess({ success: true, codigo: "123" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
   it("aguarda a busca atualizada antes de preencher o formulário novamente", () => {
     mocks.detalhe.mockReturnValue({
@@ -479,4 +525,15 @@ describe("EditarSolicitacaoDrePage", () => {
       expect.any(Object),
     );
   });
+});
+
+
+it("apresenta a justificativa da SME na edição da solicitação criada pela DRE", () => {
+  mocks.carregando.mockReturnValue(false); mocks.pendente.mockReturnValue(false); mocks.erro.mockReturnValue(false);
+  mocks.usuario.mockReturnValue({ perfil: { codigo: "DRE" }, diretoriaRegional: { id: 3, codigo: "123" } });
+  mocks.pesquisa.mockReturnValue({ isFetching: false, isError: false });
+  mocks.detalhe.mockReturnValue({ uuid: "sol1", criado_por_perfil: "DRE", situacao: "necessidade_revisao_dre", servicos: [], tipo_atendimento: "comum", nome_usuario: "Analista", username: "123", observacoes_ultima_analise: "Corrigir dados." });
+  render(<EditarSolicitacaoDrePage uuid="sol1" />);
+  fireEvent.click(screen.getByRole("button", { name: "Clique aqui" }));
+  expect(screen.getByRole("dialog", { name: "Necessidade de revisão" })).toHaveTextContent("Corrigir dados.");
 });

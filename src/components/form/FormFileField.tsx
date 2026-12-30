@@ -77,7 +77,7 @@ export function FormFileField<T extends FieldValues>({
           return (
             <div className={cn("flex", documento && "flex flex-1 flex-col gap-6")}>
               {documento && temArquivo && (
-                <div className="flex min-w-0 items-center gap-2 rounded-md bg-[#E8F0FF] p-2 text-sm text-gray">
+                <div className="flex min-w-0 items-center gap-2 rounded-md bg-blue-light p-2 text-sm text-gray">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded bg-white text-primary">
                     <Paperclip className="size-4" />
                   </span>
@@ -104,7 +104,7 @@ export function FormFileField<T extends FieldValues>({
                   <span className="flex size-8 shrink-0 items-center justify-center rounded bg-blocked">
                     <Paperclip className="size-4 text-blocked-foreground" aria-hidden="true" />
                   </span>
-                  <span className="text-[#BFBFC2]">Selecione um arquivo</span>
+                  <span className="text-gray-placeholder">Selecione um arquivo</span>
                 </div>
               )}
 

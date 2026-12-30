@@ -69,7 +69,10 @@ export function ProfissionalFuncaoCard({
         />
 
         {cargoAlterado && (
-          <div role="alert" className="flex items-center gap-3 rounded-md bg-[#F38D1C1A] px-3 py-2">
+          <div
+            role="alert"
+            className="flex items-center gap-3 rounded-md bg-secondary-tint px-3 py-2"
+          >
             <CircleAlert className="size-5 shrink-0 text-secondary" />
             <p className="text-sm text-gray-500">
               <strong className="block font-bold text-gray-700">
@@ -95,7 +98,7 @@ export function ProfissionalFuncaoCard({
               ))}
             </div>
 
-            <div className="flex items-center gap-3 rounded-md bg-[#F38D1C1A] px-3 py-2">
+            <div className="flex items-center gap-3 rounded-md bg-secondary-tint px-3 py-2">
               <CircleAlert className="size-5 shrink-0 text-secondary" />
               <p className="text-sm text-gray-500">
                 Anexe os documentos obrigatórios deste cargo. Cada arquivo deve corresponder ao

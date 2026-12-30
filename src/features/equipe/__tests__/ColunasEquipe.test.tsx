@@ -47,7 +47,7 @@ describe("ColunasEquipe", () => {
         expect(celula).toHaveClass(situacao ? "text-gray" : "text-blocked-foreground");
       }
       expect(screen.getByText(situacao ? "Ativo" : "Inativo").querySelector("svg")).toHaveClass(
-        situacao ? "text-[#8DC773]" : "text-[#FD756D]",
+        situacao ? "text-status-success" : "text-status-error",
       );
       fireEvent.click(screen.getByRole("button", { name: "Editar Equipe Norte" }));
       expect(onEditar).toHaveBeenCalledExactlyOnceWith(equipe);

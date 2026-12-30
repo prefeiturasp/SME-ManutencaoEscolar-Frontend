@@ -38,11 +38,19 @@ it.each([false, true])("edita solicitação para UE com envio=%s", async (enviar
   const corpo = chamada.data as FormData;
   expect(corpo.get("unidade_educacional")).toBe("ue1");
   expect(corpo.get("servidor_responsavel_ue")).toBe("responsavel1");
+  expect(corpo.has("devolutiva")).toBe(false);
   expect(corpo.get("servicos[0]uuid")).toBe("servico1");
   expect(corpo.get("servicos[0]servico")).toBe("");
   expect(corpo.get("servicos[0]servico_especifico")).toBe("Reparo");
   expect(corpo.get("servicos[0]arquivos[0]uuid")).toBe("anexo1");
   expect((corpo.get("servicos[0]arquivos[1]arquivo") as File).name).toBe("foto.jpg");
+});
+it("inclui a devolutiva no formulário de reenvio da DRE", async () => {
+  await editarSolicitacaoDreAction({ ...dados, enviar: true, devolutiva: "Revisão concluída" });
+  const chamada = requisicao.mock.calls[0][0];
+  expect(chamada.url).toBe("/solicitacoes-manutencao/editar-solicitacao-dre/s%2F1/?enviar=true");
+  expect((chamada.data as FormData).get("devolutiva")).toBe("Revisão concluída");
+  expect((chamada.data as FormData).has("justificativa")).toBe(false);
 });
 it("envia dados da DRE sem unidade", async () => {
   await editarSolicitacaoDreAction({

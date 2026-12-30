@@ -118,11 +118,7 @@ export function DadosSolicitacaoManutencao({
                 Servidor responsável pelo cadastro
               </Label>
               {somenteLeitura ? (
-                <Input
-                  id={`${id}-servidor`}
-                  value={nomeServidorResponsavel ?? ""}
-                  disabled
-                />
+                <Input id={`${id}-servidor`} value={nomeServidorResponsavel ?? ""} disabled />
               ) : (
                 <Select
                   disabled={somenteLeitura || servidoresResponsaveis.length === 0}
@@ -158,9 +154,14 @@ function SituacaoSolicitacao({ valor }: Readonly<{ valor: string }>) {
     aguardando_analise_dre: "Aguardando análise da DRE",
     aguardando_analise_gme_sme: "Aguardando análise GME/SME",
     nao_enviado_dre: "Não enviada para a DRE",
+    reprovada_dre: "Reprovada (DRE)",
+    necessidade_revisao_dre: "Necessidade de revisão (DRE)",
+    necessidade_revisao_ue: "Necessidade de revisão (UE)",
   };
   return (
-    <span className="rounded-md bg-[#F38D1C] px-2 py-1 text-xs font-medium text-white">
+    <span
+      className={`rounded-md px-2 py-1 text-xs font-medium text-white ${valor === "reprovada_dre" ? "bg-trash-color" : "bg-secondary"}`}
+    >
       {rotulo ?? rotulosPadrao[valor] ?? valor}
     </span>
   );

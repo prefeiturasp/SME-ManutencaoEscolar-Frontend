@@ -53,9 +53,9 @@ export function criarColunasEmpresa({
       renderizar: (empresa) => (
         <div className="flex items-center gap-1">
           {empresa.status ? (
-            <SuccessCircleIcon className="size-4 text-[#8DC773]" />
+            <SuccessCircleIcon className="size-4 text-status-success" />
           ) : (
-            <ErrorCircleIcon className="size-4 text-[#FD756D]" />
+            <ErrorCircleIcon className="size-4 text-status-error" />
           )}
 
           {empresa.status ? "Ativo" : "Inativo"}

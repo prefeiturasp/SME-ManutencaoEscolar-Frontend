@@ -9,7 +9,7 @@ vi.mock("../services/revisarSolicitacaoDre.api", () => ({ revisarSolicitacaoDreA
 
 const dados = {
   uuid: "sol1",
-  decisao: "necessidade_revisao_ue" as const,
+  situacao: "necessidade_revisao_ue" as const,
   observacoes: "Detalhar o reparo.",
   data_alteracao: "2026-11-23T12:00:00.000Z",
 };
@@ -30,7 +30,7 @@ it("invalida a listagem quando a devolução é realizada", async () => {
       dados: {
         uuid: "analise1",
         perfil: "dre",
-        decisao: dados.decisao,
+        situacao: dados.situacao,
         observacoes: dados.observacoes,
         data_alteracao: dados.data_alteracao,
       },

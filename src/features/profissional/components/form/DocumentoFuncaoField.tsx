@@ -78,7 +78,7 @@ export function DocumentoFuncaoField({
           return (
             <div className="flex flex-1 flex-col gap-6">
               {nomeExibido ? (
-                <div className="flex min-w-0 items-center gap-2 rounded-md bg-[#E8F0FF] p-2 text-sm text-gray">
+                <div className="flex min-w-0 items-center gap-2 rounded-md bg-blue-light p-2 text-sm text-gray">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded bg-white text-primary">
                     <Paperclip className="size-4" />
                   </span>
@@ -148,7 +148,7 @@ export function DocumentoFuncaoField({
                     <Paperclip className="size-4 text-blocked-foreground" aria-hidden="true" />
                   </span>
 
-                  <span className="text-[#BFBFC2]">Selecione um arquivo</span>
+                  <span className="text-gray-placeholder">Selecione um arquivo</span>
                 </div>
               )}
 

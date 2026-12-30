@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -15,12 +14,7 @@ interface ArquivosCardProps {
   readonly erroTotal?: string;
 }
 
-export function ArquivosCard({
-  anexos,
-  onRemover,
-  erros,
-  erroTotal,
-}: ArquivosCardProps) {
+export function ArquivosCard({ anexos, onRemover, erros, erroTotal }: ArquivosCardProps) {
   if (!anexos || anexos.length === 0) {
     return null;
   }
@@ -34,28 +28,21 @@ export function ArquivosCard({
         >
           <div className="flex flex-col gap-2">
             <div className="flex items-start gap-3">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded bg-[#E8F0FE] text-primary">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded bg-blue-light text-primary">
                 <Paperclip className="size-4" aria-hidden="true" />
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-gray">
-                  {anexo.nome}
-                </p>
+                <p className="truncate text-sm font-bold text-gray">{anexo.nome}</p>
 
                 {(anexo.anexado_por || anexo.anexado_em) && (
-                  <div className="mt-2 flex items-start justify-between gap-3 text-xs leading-4 text-[#BFBFC2]">
+                  <div className="mt-2 flex items-start justify-between gap-3 text-xs leading-4 text-gray-placeholder">
                     {anexo.anexado_por && (
-                      <p className="min-w-0">
-                        Anexado por: {anexo.anexado_por}
-                      </p>
+                      <p className="min-w-0">Anexado por: {anexo.anexado_por}</p>
                     )}
 
                     {anexo.anexado_em && (
-                      <time
-                        className="shrink-0 whitespace-nowrap"
-                        dateTime={anexo.anexado_em}
-                      >
+                      <time className="shrink-0 whitespace-nowrap" dateTime={anexo.anexado_em}>
                         {formatarDataHora(anexo.anexado_em)}
                       </time>
                     )}
@@ -95,11 +82,7 @@ export function ArquivosCard({
             </Button>
 
             {anexo.arquivo_url && (
-              <Button
-                asChild
-                variant="outline"
-                className="h-10 w-full bg-white"
-              >
+              <Button asChild variant="outline" className="h-10 w-full bg-white">
                 <a
                   href={anexo.arquivo_url}
                   download={anexo.nome}

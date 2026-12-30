@@ -87,12 +87,24 @@ function preparar(situacao: string, alteracoes: Record<string, unknown> = {}) {
   return { ...pagina, client };
 }
 
+it.each([
+  ["nao_enviado_dre", true],
+  ["necessidade_revisao_ue", true],
+])("exibe o histórico na edição da UE conforme a situação %s", async (situacao, visivel) => {
+  preparar(situacao);
+  await screen.findByRole("button", { name: "Salvar" });
+  expect(Boolean(screen.queryByRole("button", { name: "Histórico da solicitação" }))).toBe(visivel);
+});
+
 it("mantém o carregamento após aprovação até sair da edição, sem consultar a nova situação", async () => {
   const { client, unmount } = preparar("nao_enviado_dre");
   try {
     await screen.findByRole("button", { name: "Salvar" });
     buscar.mockResolvedValue({ situacao: "aguardando_analise_dre" });
     const user = userEvent.setup();
+    fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), {
+      target: { value: "Informação alterada" },
+    });
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     await user.click(screen.getByRole("button", { name: "Enviar para aprovação" }));
     await waitFor(() => expect(feedback.replace).toHaveBeenCalledWith("/solicitacao_manutencao"));
@@ -213,7 +225,7 @@ it.each([false, true])(
 it("carrega a edição, permite alterar serviço preservando anexos e cancelar retorna à listagem", async () => {
   preparar("nao_enviado_dre");
   expect(await screen.findByText("Escola da solicitação")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
   expect(screen.getByRole("link", { name: "Cancelar" })).toHaveAttribute(
     "href",
     "/solicitacao_manutencao",
@@ -227,6 +239,7 @@ it("carrega a edição, permite alterar serviço preservando anexos e cancelar r
   await user.click(modal.getByRole("button", { name: "Salvar alterações" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Editar serviço de Quadra" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
 });
 
 it("bloqueia acesso direto à edição em situação não permitida", async () => {
@@ -240,6 +253,11 @@ it.each(["Salvar", "Enviar para DRE"])(
   async (botao) => {
     preparar("nao_enviado_dre");
     await screen.findByText("Escola da solicitação");
+    if (botao === "Salvar") {
+      fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), {
+        target: { value: "Informação alterada" },
+      });
+    }
     await userEvent.setup().click(screen.getByRole("button", { name: botao }));
     if (botao === "Salvar") {
       const modal = within(screen.getByRole("dialog", { name: "Enviar para aprovação?" }));
@@ -380,4 +398,37 @@ it("deve exibir erro quando os arquivos adicionados ultrapassarem o limite total
   expect(await screen.findByText(/10 MB/i)).toBeInTheDocument();
 
   expect(screen.getByRole("button", { name: "Salvar alterações" })).toBeDisabled();
+});
+
+
+it("mostra o badge de revisão da UE na edição", async () => {
+  preparar("necessidade_revisao_ue");
+  expect(await screen.findByText("Necessidade de revisão (UE)")).toHaveClass("bg-secondary");
+});
+
+
+it.each([false, true])("reenvia revisão da UE com devolutiva, com alteração=%s", async (alterado) => {
+  preparar("necessidade_revisao_ue");
+  await screen.findByText("Escola da solicitação");
+  const user = userEvent.setup();
+  if (alterado) fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), { target: { value: "Atualizada" } });
+  await user.click(screen.getByRole("button", { name: "Enviar para DRE" }));
+  const modal = within(screen.getByRole("alertdialog", { name: "Reenviar solicitação" }));
+  expect(modal.getByText(/Antes de reenviar a solicitação à DRE/)).toBeInTheDocument();
+  const botao = modal.getByRole("button", { name: "Reenviar solicitação" });
+  expect(botao).toBeDisabled();
+  await user.type(modal.getByLabelText("Devolutiva da revisão*"), "  Revisão concluída  ");
+  await user.click(botao);
+  await waitFor(() => expect(editarEEnviarSolicitacaoManutencaoAction).toHaveBeenCalledWith(expect.objectContaining({ devolutiva: "Revisão concluída" })));
+});
+
+it("solicita devolutiva ao reenviar pelo modal de salvar", async () => {
+  preparar("necessidade_revisao_ue");
+  await screen.findByText("Escola da solicitação");
+  fireEvent.change(screen.getByLabelText("Informações adicionais (opcional)"), { target: { value: "Alterada" } });
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Enviar para aprovação?" })).getByRole("button", { name: "Enviar para aprovação" }));
+  expect(screen.getByRole("alertdialog", { name: "Reenviar solicitação" })).toBeInTheDocument();
+  expect(editarEEnviarSolicitacaoManutencaoAction).not.toHaveBeenCalled();
 });

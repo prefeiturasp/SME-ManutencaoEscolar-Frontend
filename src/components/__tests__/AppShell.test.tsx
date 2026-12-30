@@ -202,7 +202,7 @@ describe("AppShell", () => {
     const icone = containerIcone.querySelector("svg");
 
     expect(icone).toBeInTheDocument();
-    expect(icone).toHaveClass("mt-6", "size-6", "text-[#4B5052]");
+    expect(icone).toHaveClass("mt-6", "size-6", "text-gray-icon");
 
     expect(icone).toHaveAttribute("stroke-width", "2.5");
   });

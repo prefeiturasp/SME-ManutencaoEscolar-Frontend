@@ -52,6 +52,7 @@ describe("editarSolicitacaoManutencaoAction", () => {
       expect(chamada.headers).toEqual({ "Content-Type": "multipart/form-data" });
       const payload = chamada.data as FormData;
       expect(payload.has("enviar")).toBe(false);
+      expect(payload.has("devolutiva")).toBe(false);
       expect(payload.get("unidade_educacional")).toBe("ue1");
       expect(payload.get("tipo_atendimento")).toBe("comum");
       expect(payload.get("informacoes_adicionais")).toBe("");
@@ -68,6 +69,12 @@ describe("editarSolicitacaoManutencaoAction", () => {
       expect(requisicao).toHaveBeenCalledTimes(1);
     },
   );
+  it("envia a devolutiva no PUT de reenvio para a DRE", async () => {
+    await editarEEnviarSolicitacaoManutencaoAction({ ...dados(), devolutiva: "Fotos atualizadas" });
+    const chamada = requisicao.mock.calls[0][0];
+    expect(chamada.url).toBe("/solicitacoes-manutencao/editar-solicitacao-ue/s%2F1/?enviar=true");
+    expect((chamada.data as FormData).get("devolutiva")).toBe("Fotos atualizadas");
+  });
   it("usa salvar sem envio por padrão e preserva os textos informados", async () => {
     const parametros = dados();
     parametros.informacoes_adicionais = "Observação";

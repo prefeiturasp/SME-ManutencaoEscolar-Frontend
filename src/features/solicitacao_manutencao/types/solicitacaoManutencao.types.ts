@@ -108,6 +108,7 @@ export type EditarSolicitacaoManutencaoParams = Omit<
   "servicos"
 > & {
   uuid: string;
+  devolutiva?: string;
   servicos: (Omit<CriarSolicitacaoManutencaoParams["servicos"][number], "arquivos"> & {
     uuid?: string;
     arquivos: ({ uuid: string } | { arquivo: [File] })[];
@@ -193,7 +194,7 @@ export type SolicitacaoManutencaoDetalhe = SolicitacaoManutencaoResumo & {
   informacoes_adicionais: string;
   nome_usuario?: string | null;
   username?: string | null;
-  observacoes?: string | null;
+  observacoes_ultima_analise?: string | null;
   servicos: ServicoManutencaoDetalhe[];
 };
 

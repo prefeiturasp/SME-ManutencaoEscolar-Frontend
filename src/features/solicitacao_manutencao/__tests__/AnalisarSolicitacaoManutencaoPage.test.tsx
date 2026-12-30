@@ -35,6 +35,9 @@ vi.mock("@/stores/useUsuarioStore", () => ({
 vi.mock("../components/form/compartilhados/DetalhesSolicitacaoManutencao", () => ({
   DetalhesSolicitacaoManutencao: () => <p>Dados dos detalhes</p>,
 }));
+vi.mock("../hooks/useHistoricoSolicitacaoManutencao", () => ({
+  useHistoricoSolicitacaoManutencao: () => ({ isPending: false, isError: false, data: [] }),
+}));
 
 function preparar() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -60,6 +63,12 @@ beforeEach(() => {
     title: "Erro",
     message: "Não foi possível enviar a solicitação.",
   });
+});
+
+it("abre o histórico na análise da DRE", async () => {
+  preparar();
+  await userEvent.click(await screen.findByRole("button", { name: "Histórico da solicitação" }));
+  expect(screen.getByText("Esta solicitação ainda não possui histórico.")).toBeInTheDocument();
 });
 
 it("exibe detalhes e permite selecionar as três decisões sem editar a data", async () => {
@@ -144,11 +153,11 @@ it.each([
   ["Necessidade de revisão (UE)", "necessidade_revisao_ue"],
 ])(
   "envia a decisão %s com observações e data ISO e atualiza a listagem",
-  async (rotulo, decisao) => {
+  async (rotulo, situacao) => {
     const acao =
-      decisao === "reprovada_dre"
+      situacao === "reprovada_dre"
         ? mocks.reprovar
-        : decisao === "necessidade_revisao_ue"
+        : situacao === "necessidade_revisao_ue"
           ? mocks.revisar
           : mocks.enviar;
     acao.mockResolvedValue({
@@ -157,7 +166,7 @@ it.each([
         dados: {
           uuid: "analise1",
           perfil: "dre",
-          decisao,
+          situacao,
           observacoes: "Observação",
           data_alteracao: null,
         },
@@ -173,16 +182,16 @@ it.each([
     await usuario.click(screen.getByRole("button", { name: "Salvar" }));
     await usuario.type(
       screen.getByRole("textbox", {
-        name: decisao === "aprovada_dre" ? "Observações" : "Justificativa",
+        name: situacao === "aprovada_dre" ? "Observações" : "Justificativa",
       }),
       "  Análise concluída.  ",
     );
     await usuario.click(
       screen.getByRole("button", {
         name:
-          decisao === "reprovada_dre"
+          situacao === "reprovada_dre"
             ? "Reprovar solicitação"
-            : decisao === "necessidade_revisao_ue"
+            : situacao === "necessidade_revisao_ue"
               ? "Devolver para UE"
               : "Enviar para GME/SME",
       }),
@@ -190,13 +199,13 @@ it.each([
     expect(acao).toHaveBeenCalledWith(
       {
         uuid: "sol1",
-        decisao,
+        situacao,
         observacoes: "Análise concluída.",
         data_alteracao: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
       },
       expect.anything(),
     );
-    expect(decisao === "reprovada_dre" ? mocks.enviar : mocks.reprovar).not.toHaveBeenCalled();
+    expect(situacao === "reprovada_dre" ? mocks.enviar : mocks.reprovar).not.toHaveBeenCalled();
     expect(invalidar).toHaveBeenCalledWith({
       queryKey: ["solicitacoes-manutencao"],
       refetchType: "none",
@@ -354,4 +363,12 @@ it("informa falha inesperada no envio e permite tentar novamente", async () => {
   } finally {
     log.mockRestore();
   }
+});
+
+
+it("exibe a justificativa da SME na análise de solicitação criada pela UE", async () => {
+  mocks.buscar.mockResolvedValue({ situacao: "necessidade_revisao_dre", solicitante: "ue", nome_usuario: "Analista", username: "123", observacoes_ultima_analise: "Revisar fotos." });
+  preparar();
+  await userEvent.click(await screen.findByRole("button", { name: "Clique aqui" }));
+  expect(screen.getByRole("dialog", { name: "Necessidade de revisão" })).toHaveTextContent("Revisar fotos.");
 });

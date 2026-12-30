@@ -45,7 +45,7 @@ export function SelecionarSolicitanteModal({
             ).map(({ valor, titulo, Icone }) => (
               <label
                 key={valor}
-                className={`flex min-h-28 cursor-pointer flex-col items-start justify-center gap-3 rounded-lg border p-4 text-left has-[:focus-visible]:outline-2 ${selecionado === valor ? "border-[#F38D1C] font-semibold" : "border-input"}`}
+                className={`flex min-h-28 cursor-pointer flex-col items-start justify-center gap-3 rounded-lg border p-4 text-left has-[:focus-visible]:outline-2 ${selecionado === valor ? "border-secondary font-semibold" : "border-input"}`}
               >
                 <input
                   type="radio"

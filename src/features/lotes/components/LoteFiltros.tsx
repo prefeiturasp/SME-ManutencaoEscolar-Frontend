@@ -13,11 +13,7 @@ import {
 } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -29,10 +25,7 @@ import { cn } from "@/lib/utils";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { useState } from "react";
 
-import type {
-  OpcaoFiltroLote,
-  StatusFiltroLote,
-} from "@/features/lotes/types/lotes.types";
+import type { OpcaoFiltroLote, StatusFiltroLote } from "@/features/lotes/types/lotes.types";
 
 interface LoteFiltrosProps {
   readonly codigoCadastro: string;
@@ -81,13 +74,11 @@ export function LoteFiltros({
 
   const [empresaAberta, setEmpresaAberta] = useState(false);
 
-  const opcoesDiretoriasSelecionadas = opcoesDiretoriasRegionais.filter(
-    (opcao) => diretoriasRegionais.includes(opcao.value),
+  const opcoesDiretoriasSelecionadas = opcoesDiretoriasRegionais.filter((opcao) =>
+    diretoriasRegionais.includes(opcao.value),
   );
 
-  const empresaSelecionada = opcoesEmpresas.find(
-    (opcao) => opcao.value === empresa,
-  );
+  const empresaSelecionada = opcoesEmpresas.find((opcao) => opcao.value === empresa);
 
   function alternarDiretoriaRegional(value: string) {
     const selecionada = diretoriasRegionais.includes(value);
@@ -104,9 +95,7 @@ export function LoteFiltros({
   }
 
   function removerDiretoriaRegional(value: string) {
-    onMudarDiretoriasRegionais(
-      diretoriasRegionais.filter((diretoriaId) => diretoriaId !== value),
-    );
+    onMudarDiretoriasRegionais(diretoriasRegionais.filter((diretoriaId) => diretoriaId !== value));
   }
 
   return (
@@ -131,10 +120,7 @@ export function LoteFiltros({
         </div>
 
         <div className="flex flex-col gap-1">
-          <Label
-            htmlFor="nome"
-            className="text-sm font-bold text-[var(--background-gray)]"
-          >
+          <Label htmlFor="nome" className="text-sm font-bold text-[var(--background-gray)]">
             Nome
           </Label>
 
@@ -160,7 +146,7 @@ export function LoteFiltros({
             <div
               className={cn(
                 "relative flex h-10 w-full max-w-none items-center gap-1 rounded-md border",
-                "border-input bg-[#FFFFFF] px-2 py-1 text-sm",
+                "border-input bg-white px-2 py-1 text-sm",
                 dreAberta && "border-ring ring-[3px] ring-ring/50",
               )}
             >
@@ -190,15 +176,13 @@ export function LoteFiltros({
                       variant="secondary"
                       className={cn(
                         "flex h-7 max-w-full items-center gap-1",
-                        "rounded-md border-0 bg-[#EEEEEE]",
+                        "rounded-md border-0 bg-surface-muted",
                         "px-2 py-1 font-normal",
                         "text-[var(--gray)]",
-                        "hover:bg-[#EEEEEE]",
+                        "hover:bg-surface-muted",
                       )}
                     >
-                      <span className="max-w-[250px] truncate">
-                        {opcao.label}
-                      </span>
+                      <span className="max-w-[250px] truncate">{opcao.label}</span>
 
                       <button
                         type="button"
@@ -208,10 +192,10 @@ export function LoteFiltros({
                           "items-center justify-center rounded-sm",
                           "border-0 bg-transparent",
                           "text-[var(--gray)]",
-                          "hover:bg-[#D9D9D9]",
+                          "hover:bg-gray-medium",
                           "focus-visible:outline-none",
                           "focus-visible:ring-1",
-                          "focus-visible:ring-[#06366B]",
+                          "focus-visible:ring-primary-deep",
                         )}
                         onPointerDown={(event) => {
                           event.preventDefault();
@@ -229,9 +213,7 @@ export function LoteFiltros({
                     </Badge>
                   ))
                 ) : (
-                  <span className="px-1 text-[var(--gray)]">
-                    Selecione uma ou mais opções
-                  </span>
+                  <span className="px-1 text-[var(--gray)]">Selecione uma ou mais opções</span>
                 )}
               </div>
 
@@ -257,10 +239,7 @@ export function LoteFiltros({
               <Command className="rounded-md">
                 <CommandInput
                   placeholder="Pesquisar DRE..."
-                  className={cn(
-                    "text-[var(--gray)]",
-                    "placeholder:text-[var(--gray)]",
-                  )}
+                  className={cn("text-[var(--gray)]", "placeholder:text-[var(--gray)]")}
                 />
 
                 <CommandList>
@@ -270,9 +249,7 @@ export function LoteFiltros({
 
                   <CommandGroup>
                     {opcoesDiretoriasRegionais.map((opcao) => {
-                      const selecionada = diretoriasRegionais.includes(
-                        opcao.value,
-                      );
+                      const selecionada = diretoriasRegionais.includes(opcao.value);
 
                       return (
                         <CommandItem
@@ -283,9 +260,7 @@ export function LoteFiltros({
                             alternarDiretoriaRegional(opcao.value);
                           }}
                         >
-                          <span className="flex-1 text-[var(--gray)]">
-                            {opcao.label}
-                          </span>
+                          <span className="flex-1 text-[var(--gray)]">{opcao.label}</span>
 
                           <Check
                             className={cn(
@@ -306,10 +281,7 @@ export function LoteFiltros({
         </div>
 
         <div className="flex flex-col gap-1">
-          <Label
-            htmlFor="status"
-            className="text-sm font-bold text-[var(--background-gray)]"
-          >
+          <Label htmlFor="status" className="text-sm font-bold text-[var(--background-gray)]">
             Status
           </Label>
 
@@ -342,9 +314,7 @@ export function LoteFiltros({
         </div>
 
         <div className="flex w-full min-w-0 flex-col gap-1">
-          <Label className="text-sm font-bold text-[var(--background-gray)]">
-            Empresa
-          </Label>
+          <Label className="text-sm font-bold text-[var(--background-gray)]">Empresa</Label>
 
           <Popover open={empresaAberta} onOpenChange={setEmpresaAberta}>
             <PopoverTrigger asChild>
@@ -356,10 +326,10 @@ export function LoteFiltros({
                 className={cn(
                   "h-10 !w-full min-w-0 max-w-none",
                   "justify-between rounded-md",
-                  "border border-input bg-[#FFFFFF] px-3",
+                  "border border-input bg-white px-3",
                   "font-normal text-[var(--gray)] shadow-xs",
 
-                  "hover:bg-[#FFFFFF]",
+                  "hover:bg-white",
                   "hover:text-[var(--gray)]",
 
                   "focus-visible:border-ring",
@@ -367,7 +337,7 @@ export function LoteFiltros({
                   "focus-visible:ring-ring/50",
 
                   "data-[state=open]:border-ring",
-                  "data-[state=open]:bg-[#FFFFFF]",
+                  "data-[state=open]:bg-white",
                   "data-[state=open]:ring-[3px]",
                   "data-[state=open]:ring-ring/50",
                 )}
@@ -375,9 +345,7 @@ export function LoteFiltros({
                 <span
                   className={cn(
                     "min-w-0 flex-1 truncate text-left",
-                    empresaSelecionada
-                      ? "text-[var(--gray)]"
-                      : "text-muted-foreground",
+                    empresaSelecionada ? "text-[var(--gray)]" : "text-muted-foreground",
                   )}
                 >
                   {empresaSelecionada?.label ?? "Digite o nome da empresa..."}
@@ -407,10 +375,7 @@ export function LoteFiltros({
               <Command className="rounded-md text-[var(--gray)]">
                 <CommandInput
                   placeholder="Digite o CNPJ ou nome da empresa..."
-                  className={cn(
-                    "text-[var(--gray)]",
-                    "placeholder:text-[var(--gray)]",
-                  )}
+                  className={cn("text-[var(--gray)]", "placeholder:text-[var(--gray)]")}
                 />
 
                 <CommandList className="text-[var(--gray)]">
@@ -426,18 +391,13 @@ export function LoteFiltros({
                         <CommandItem
                           key={opcao.value}
                           value={[opcao.label, opcao.value].join(" ")}
-                          className={cn(
-                            "text-[var(--gray)]",
-                            selecionada && "bg-[#EEEEEE]",
-                          )}
+                          className={cn("text-[var(--gray)]", selecionada && "bg-surface-muted")}
                           onSelect={() => {
                             onMudarEmpresa(opcao.value);
                             setEmpresaAberta(false);
                           }}
                         >
-                          <span className="flex-1 text-[var(--gray)]">
-                            {opcao.label}
-                          </span>
+                          <span className="flex-1 text-[var(--gray)]">{opcao.label}</span>
 
                           <Check
                             className={cn(

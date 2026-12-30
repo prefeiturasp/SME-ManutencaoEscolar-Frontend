@@ -51,7 +51,7 @@ export function FasesSolicitacaoManutencao({
                     "flex h-14 w-[196px] items-start gap-2 rounded-lg border p-2 text-left text-xs",
                     selecionada && "border-primary bg-primary/10 text-primary",
                     acessivel && !selecionada && "border-gray-light bg-white text-primary",
-                    !acessivel && "border-gray-light text-[#a3a3a3]",
+                    !acessivel && "border-gray-light text-gray-inactive",
                     disponivel && !selecionada && "hover:bg-primary/10",
                     disponivel ? "cursor-pointer" : "cursor-default",
                   )}

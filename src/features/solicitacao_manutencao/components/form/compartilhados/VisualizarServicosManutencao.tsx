@@ -180,7 +180,7 @@ function VisualizarServicoModal({
                   id={`${id}-descricao`}
                   value={servico.descricao}
                   readOnly
-                  className="min-h-48 w-full flex-1 resize-none overflow-y-auto rounded-md border border-[#dadada] bg-[#f5f5f5] p-3 text-sm text-[#525252]"
+                  className="min-h-48 w-full flex-1 resize-none overflow-y-auto rounded-md border border-input bg-background p-3 text-sm text-blocked-foreground"
                 />
               </div>
             </div>

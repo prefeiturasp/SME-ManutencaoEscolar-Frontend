@@ -51,7 +51,7 @@ export function criarColunasProfissional({
             {profissional.funcoes.map((funcao) => (
               <span
                 key={funcao.uuid}
-                className="inline-flex items-center whitespace-nowrap rounded-md bg-[#EEEEEE] px-2 py-1 text-sm font-normal"
+                className="inline-flex items-center whitespace-nowrap rounded-md bg-surface-muted px-2 py-1 text-sm font-normal"
               >
                 {funcao.nome}
               </span>
@@ -69,9 +69,9 @@ export function criarColunasProfissional({
       renderizar: (profissional) => (
         <div className="flex items-center gap-1">
           {profissional.status ? (
-            <SuccessCircleIcon className="size-4 text-[#8DC773]" />
+            <SuccessCircleIcon className="size-4 text-status-success" />
           ) : (
-            <ErrorCircleIcon className="size-4 text-[#FD756D]" />
+            <ErrorCircleIcon className="size-4 text-status-error" />
           )}
 
           {profissional.status ? "Ativo" : "Inativo"}

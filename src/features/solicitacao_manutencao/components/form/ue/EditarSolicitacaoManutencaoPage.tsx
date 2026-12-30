@@ -16,7 +16,6 @@ import { podeEditarSolicitacao } from "@/features/solicitacao_manutencao/utils/p
 import { useFeedbackEntidade } from "@/hooks/useFeedbackEntidade";
 import { useUsuarioStore } from "@/stores/useUsuarioStore";
 import { useQuery } from "@tanstack/react-query";
-import { CircleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -27,7 +26,9 @@ import { ConfirmarSolicitacaoManutencaoModal } from "./ConfirmarSolicitacaoManut
 import { EditarServicosManutencao, type ServicoEmEdicao } from "./EditarServicosManutencao";
 import { ExcluirSolicitacaoManutencaoModal } from "./ExcluirSolicitacaoManutencaoModal";
 import { InformacoesUE } from "./InformacoesUE";
-import { JustificativaRevisaoModal } from "./JustificativaRevisaoModal";
+import { AvisoRevisao } from "../compartilhados/AvisoRevisao";
+import { ReenviarSolicitacaoModal } from "../compartilhados/ReenviarSolicitacaoModal";
+import { BotaoHistoricoSolicitacao } from "../compartilhados/HistoricoSolicitacaoManutencao";
 
 export function EditarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
   const perfil = useUsuarioStore((state) => state.usuario?.perfil?.codigo);
@@ -80,7 +81,7 @@ function FormularioEdicao({
     redirecionarEmErro: true,
   });
   const [confirmacaoAberta, setConfirmacaoAberta] = useState(false);
-  const [justificativaAberta, setJustificativaAberta] = useState(false);
+  const [reenvioAberto, setReenvioAberto] = useState(false);
   const [redirecionando, setRedirecionando] = useState(false);
   const [informacoes, setInformacoes] = useState(solicitacao.informacoes_adicionais ?? "");
   const [servicos, setServicos] = useState<ServicoEmEdicao[]>(() =>
@@ -90,6 +91,10 @@ function FormularioEdicao({
       novosArquivos: [],
     })),
   );
+  const [dadosIniciais] = useState(() => JSON.stringify({ tipo, informacoes, servicos }));
+  const alterado =
+    JSON.stringify({ tipo, informacoes, servicos }) !== dadosIniciais ||
+    servicos.some((servico) => servico.novosArquivos.length > 0);
   const ue = solicitacao.unidade_educacional;
   const validacao = solicitacaoManutencaoSchema.safeParse({
     unidade_educacional: ue?.uuid ?? "",
@@ -111,12 +116,13 @@ function FormularioEdicao({
         ?.message;
   const botaoDesabilitado = !validacao.success || isPending;
 
-  async function salvar(enviar: boolean) {
+  async function salvar(enviar: boolean, devolutiva?: string) {
     if (!validacao.success || envioEmAndamento.current) return;
     const dados = validacao.data;
     const payload: EditarSolicitacaoManutencaoParams = {
       uuid: solicitacao.uuid,
       enviar,
+      ...(devolutiva ? { devolutiva } : {}),
       unidade_educacional: dados.unidade_educacional,
       tipo_atendimento: dados.tipo_atendimento,
       informacoes_adicionais: dados.informacoes_adicionais,
@@ -149,6 +155,14 @@ function FormularioEdicao({
       envioEmAndamento.current = false;
     }
   }
+  function solicitarEnvio() {
+    if (solicitacao.situacao === "necessidade_revisao_ue") {
+      setConfirmacaoAberta(false);
+      setReenvioAberto(true);
+    } else {
+      void salvar(true);
+    }
+  }
   if (redirecionando)
     return (
       <LoadingGlobal
@@ -164,7 +178,7 @@ function FormularioEdicao({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (validacao.success && !isPending) setConfirmacaoAberta(true);
+        if (validacao.success && !isPending && alterado) setConfirmacaoAberta(true);
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -173,20 +187,21 @@ function FormularioEdicao({
           <Button asChild variant="outline">
             <Link href={`/solicitacao_manutencao/`}>Cancelar</Link>
           </Button>
+          <BotaoHistoricoSolicitacao uuid={solicitacao.uuid} />
           {ehUe && solicitacao.situacao === "nao_enviado_dre" && (
             <ExcluirSolicitacaoManutencaoModal uuid={solicitacao.uuid} />
           )}
           <Button
             type="submit"
-            disabled={botaoDesabilitado}
-            variant={botaoDesabilitado ? "blocked" : "default"}
+            disabled={botaoDesabilitado || !alterado}
+            variant={botaoDesabilitado || !alterado ? "blocked" : "default"}
             className="disabled:pointer-events-auto disabled:cursor-not-allowed"
           >
             Salvar
           </Button>
           <Button
             type="button"
-            onClick={() => void salvar(true)}
+            onClick={solicitarEnvio}
             disabled={botaoDesabilitado}
             variant={botaoDesabilitado ? "blocked" : "default"}
             className="disabled:pointer-events-auto disabled:cursor-not-allowed"
@@ -196,22 +211,15 @@ function FormularioEdicao({
         </div>
       </div>
       {ehUe && solicitacao.situacao === "necessidade_revisao_ue" && (
-        <div className="flex items-start gap-2 rounded-md bg-orange-100 px-4 py-3 text-sm font-bold text-primary">
-          <CircleAlert aria-hidden="true" className="size-5 shrink-0" strokeWidth={3} />
-          <p>
-            O usuário RF {solicitacao.username?.trim() || "não informado"} -{" "}
-            {solicitacao.nome_usuario?.trim() || "Nome não informado"} apontou a necessidade de
-            revisão para essa solicitação.{" "}
-            <button
-              type="button"
-              onClick={() => setJustificativaAberta(true)}
-              className="cursor-pointer text-orange-600 underline focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              Clique aqui
-            </button>{" "}
-            para exibir a mensagem inserida pela DRE.
-          </p>
-        </div>
+        <AvisoRevisao solicitacao={solicitacao} origem="DRE" />
+      )}
+      {reenvioAberto && (
+        <ReenviarSolicitacaoModal
+          destino="DRE"
+          onFechar={() => setReenvioAberto(false)}
+          onConfirmar={(devolutiva) => void salvar(true, devolutiva)}
+          processando={isPending}
+        />
       )}
       <InformacoesUE unidade={ue} />
       <FasesSolicitacaoManutencao fase={solicitacao.fase} />
@@ -219,22 +227,22 @@ function FormularioEdicao({
         exibirServidorResponsavel={false}
         valor={tipo}
         onChange={setTipo}
-        situacao={solicitacao.situacao === "nao_enviado_dre" ? solicitacao.situacao : undefined}
+        situacao={
+          solicitacao.situacao === "nao_enviado_dre" ||
+          solicitacao.situacao === "necessidade_revisao_ue"
+            ? solicitacao.situacao
+            : undefined
+        }
       />
       <EditarServicosManutencao valor={servicos} onChange={setServicos} />
       {erroLimiteTotalImagens && <FormError message={erroLimiteTotalImagens} />}
       {servicos.length === 0 && <FormError message="Adicione pelo menos um serviço." />}
       <InformacoesAdicionais valor={informacoes} onChange={setInformacoes} />
-      <JustificativaRevisaoModal
-        aberto={justificativaAberta}
-        onOpenChange={setJustificativaAberta}
-        justificativa={solicitacao.observacoes}
-      />
       <ConfirmarSolicitacaoManutencaoModal
         aberto={confirmacaoAberta}
         onOpenChange={setConfirmacaoAberta}
         onSalvar={() => void salvar(false)}
-        onEnviar={() => void salvar(true)}
+        onEnviar={solicitarEnvio}
         processando={isPending}
       />
     </form>
