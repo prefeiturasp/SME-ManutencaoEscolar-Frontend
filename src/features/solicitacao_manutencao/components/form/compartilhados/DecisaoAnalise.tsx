@@ -42,7 +42,7 @@ export function DecisaoAnalise({
           <h2 id={`${id}-titulo`} className="text-lg font-semibold">
             {titulo}
           </h2>
-          <p>
+          <p className="text-sm">
             Selecione o resultado da análise da solicitação. A data da decisão será registrada
             automaticamente.
           </p>
