@@ -11,7 +11,7 @@ vi.mock("../services/reprovarSolicitacaoDre.api", () => ({
 
 const dados = {
   uuid: "sol1",
-  decisao: "reprovada_dre" as const,
+  situacao: "reprovada_dre" as const,
   observacoes: "Justificativa",
   data_alteracao: "2026-11-23T12:00:00.000Z",
 };

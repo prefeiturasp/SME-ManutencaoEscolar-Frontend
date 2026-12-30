@@ -11,14 +11,14 @@ import {
   enviarSolicitacaoGmeSmeSchema,
   type EnviarSolicitacaoGmeSmeFormData,
 } from "@/features/solicitacao_manutencao/schemas/analiseDreSchema";
-import type { DecisaoDre } from "@/features/solicitacao_manutencao/types/analiseDre.types";
+import type { SituacaoDre } from "@/features/solicitacao_manutencao/types/analiseDre.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 const textosDecisao: Record<
-  DecisaoDre,
+  SituacaoDre,
   { titulo: string; confirmacao: string; descricao: string; placeholder: string; erro: string }
 > = {
   aprovada_dre: {
@@ -49,13 +49,13 @@ const textosDecisao: Record<
 
 export function EnviarSolicitacaoGmeSmeModal({
   uuid,
-  decisao,
+  situacao,
   dataAlteracao,
   onFechar,
-}: Readonly<{ uuid: string; decisao: DecisaoDre; dataAlteracao: string; onFechar: () => void }>) {
+}: Readonly<{ uuid: string; situacao: SituacaoDre; dataAlteracao: string; onFechar: () => void }>) {
   const id = useId();
-  const reprovada = decisao === "reprovada_dre";
-  const revisao = decisao === "necessidade_revisao_ue";
+  const reprovada = situacao === "reprovada_dre";
+  const revisao = situacao === "necessidade_revisao_ue";
   const router = useRouter();
   const { mutateAsync: enviarSolicitacao, isPending: enviando } = useEnviarSolicitacaoGmeSme();
   const { mutateAsync: reprovarSolicitacao, isPending: reprovando } = useReprovarSolicitacaoDre();
@@ -81,12 +81,12 @@ export function EnviarSolicitacaoGmeSmeModal({
     try {
       const dadosEnvio = {
         uuid,
-        decisao,
+        situacao,
         observacoes: dados.observacoes,
         data_alteracao: dataAlteracao,
       };
       let resultado;
-      switch (decisao) {
+      switch (situacao) {
         case "aprovada_dre":
           resultado = await enviarSolicitacao(dadosEnvio);
           break;
@@ -108,7 +108,7 @@ export function EnviarSolicitacaoGmeSmeModal({
       router.push("/solicitacao_manutencao");
       onFechar();
     } catch {
-      setErro(textosDecisao[decisao].erro);
+      setErro(textosDecisao[situacao].erro);
     } finally {
       envioEmAndamento.current = false;
     }
@@ -118,9 +118,9 @@ export function EnviarSolicitacaoGmeSmeModal({
     <ConfirmDialog
       open
       size="md"
-      title={textosDecisao[decisao].titulo}
+      title={textosDecisao[situacao].titulo}
       cancelLabel="Voltar e revisar"
-      confirmLabel={textosDecisao[decisao].confirmacao}
+      confirmLabel={textosDecisao[situacao].confirmacao}
       confirmClassName="disabled:text-blocked-foreground disabled:opacity-100"
       confirmDisabled={!isValid || isSubmitting || isPending}
       loading={isPending || isSubmitting}
@@ -132,7 +132,7 @@ export function EnviarSolicitacaoGmeSmeModal({
       onConfirm={() => handleSubmit(enviar)()}
       description={
         <>
-          <p className="text-[var(--gray)]">{textosDecisao[decisao].descricao}</p>
+          <p className="text-gray">{textosDecisao[situacao].descricao}</p>
           <div className="mt-4 space-y-1">
             <Label htmlFor={`${id}-observacoes`} className="text-sm font-semibold">
               {reprovada || revisao ? "Justificativa" : "Observações"}
@@ -145,7 +145,7 @@ export function EnviarSolicitacaoGmeSmeModal({
                   void trigger("observacoes");
                 },
               })}
-              placeholder={textosDecisao[decisao].placeholder}
+              placeholder={textosDecisao[situacao].placeholder}
               disabled={isPending || isSubmitting}
               aria-invalid={Boolean(errors.observacoes)}
               aria-describedby={errors.observacoes ? `${id}-observacoes-erro` : undefined}

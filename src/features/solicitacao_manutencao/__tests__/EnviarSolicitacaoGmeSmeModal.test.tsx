@@ -21,14 +21,23 @@ vi.mock("@/components/ui/confirmaDialogo", () => ({
     description,
     onConfirm,
     onOpenChange,
+    confirmClassName,
+    confirmDisabled,
   }: {
     description: ReactNode;
     onConfirm: () => void;
     onOpenChange: (open: boolean) => void;
+    confirmClassName?: string;
+    confirmDisabled?: boolean;
   }) => (
     <div>
       {description}
-      <button type="button" onClick={onConfirm}>
+      <button
+        type="button"
+        className={confirmClassName}
+        disabled={confirmDisabled}
+        onClick={onConfirm}
+      >
         Confirmar teste
       </button>
       <button type="button" onClick={() => onOpenChange(true)}>
@@ -47,12 +56,19 @@ function preparar() {
   render(
     <EnviarSolicitacaoGmeSmeModal
       uuid="sol1"
-      decisao="aprovada_dre"
+      situacao="aprovada_dre"
       dataAlteracao="data"
       onFechar={mocks.fechar}
     />,
   );
 }
+
+it("aplica o estilo de texto desabilitado ao botão de confirmação", () => {
+  preparar();
+  const botao = screen.getByRole("button", { name: "Confirmar teste" });
+  expect(botao).toBeDisabled();
+  expect(botao).toHaveClass("disabled:text-blocked-foreground", "disabled:opacity-100");
+});
 
 it("usa o título do erro quando a mensagem está vazia", async () => {
   mocks.enviar.mockResolvedValue({
@@ -72,7 +88,7 @@ it("informa falha inesperada ao reprovar a solicitação", async () => {
   render(
     <EnviarSolicitacaoGmeSmeModal
       uuid="sol1"
-      decisao="reprovada_dre"
+      situacao="reprovada_dre"
       dataAlteracao="data"
       onFechar={mocks.fechar}
     />,

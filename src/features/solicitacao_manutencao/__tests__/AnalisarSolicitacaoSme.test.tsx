@@ -98,7 +98,7 @@ it("aprova com observações após confirmação", async () => {
   expect(aprovar).toHaveBeenCalledWith(
     expect.objectContaining({
       uuid: "sol1",
-      decisao: "aprovada_gme_sme",
+      situacao: "aprovada_gme_sme",
       observacoes: "Aprovação conferida",
       data_alteracao: expect.any(String),
     }),
@@ -258,7 +258,7 @@ it("reprova com justificativa e redireciona após confirmação", async () => {
     expect(reprovar).toHaveBeenCalledWith(
       expect.objectContaining({
         uuid: "sol1",
-        decisao: "reprovada_gme_sme",
+        situacao: "reprovada_gme_sme",
         observacoes: "Dados insuficientes",
         data_alteracao: expect.any(String),
       }),
@@ -333,7 +333,7 @@ it("solicita revisão para DRE com justificativa", async () => {
     expect(revisar).toHaveBeenCalledWith(
       expect.objectContaining({
         uuid: "sol1",
-        decisao: "necessidade_revisao_dre",
+        situacao: "necessidade_revisao_dre",
         observacoes: "Corrigir os dados",
         data_alteracao: expect.any(String),
       }),

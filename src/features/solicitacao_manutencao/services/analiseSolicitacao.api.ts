@@ -6,7 +6,7 @@ import axios from "axios";
 
 export type AnaliseSolicitacaoParams = {
   uuid: string;
-  decisao: string;
+  situacao: string;
   observacoes: string;
   data_alteracao: string;
 };

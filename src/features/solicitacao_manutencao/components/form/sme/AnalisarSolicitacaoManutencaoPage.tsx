@@ -14,16 +14,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { DetalhesSolicitacaoManutencao } from "../compartilhados/DetalhesSolicitacaoManutencao";
-import { DecisaoDre } from "../dre/DecisaoDre";
+import { DecisaoAnalise } from "../compartilhados/DecisaoAnalise";
 import { ConfirmarDecisaoSmeModal } from "./ConfirmarDecisaoSmeModal";
 import { BotaoHistoricoSolicitacao } from "../compartilhados/HistoricoSolicitacaoManutencao";
 
 export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: string }>) {
-  const [decisao, setDecisao] = useState("");
+  const [situacao, setSituacao] = useState("");
   const [dataDecisao, setDataDecisao] = useState("");
-  const reprovacao = decisao === "Reprovado GME/SME";
-  const revisao = decisao === "Necessidade de revisão (DRE)";
-  const decisaoDisponivel = decisao === "Aprovado GME/SME" || reprovacao || revisao;
+  const reprovacao = situacao === "Reprovado GME/SME";
+  const revisao = situacao === "Necessidade de revisão (DRE)";
+  const situacaoDisponivel = situacao === "Aprovado GME/SME" || reprovacao || revisao;
   const [modalAberto, setModalAberto] = useState(false);
   const [erroEnvio, setErroEnvio] = useState("");
   const envioEmAndamento = useRef(false);
@@ -48,11 +48,11 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
       const dados = { uuid, observacoes, data_alteracao: dataDecisao };
       let resultado;
       if (revisao) {
-        resultado = await solicitarRevisao({ ...dados, decisao: "necessidade_revisao_dre" });
+        resultado = await solicitarRevisao({ ...dados, situacao: "necessidade_revisao_dre" });
       } else if (reprovacao) {
-        resultado = await reprovar({ ...dados, decisao: "reprovada_gme_sme" });
+        resultado = await reprovar({ ...dados, situacao: "reprovada_gme_sme" });
       } else {
-        resultado = await aprovar({ ...dados, decisao: "aprovada_gme_sme" });
+        resultado = await aprovar({ ...dados, situacao: "aprovada_gme_sme" });
       }
       if (resultado.success) {
         toastSucesso({ titulo: "Sucesso!", descricao: resultado.data.detail });
@@ -97,8 +97,8 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
           <BotaoHistoricoSolicitacao uuid={uuid} />
           <Button
             type="button"
-            variant={decisaoDisponivel ? "default" : "blocked"}
-            disabled={!decisaoDisponivel || processando}
+            variant={situacaoDisponivel ? "default" : "blocked"}
+            disabled={!situacaoDisponivel || processando}
             onClick={() => {
               setErroEnvio("");
               setModalAberto(true);
@@ -119,17 +119,17 @@ export function AnalisarSolicitacaoManutencaoPage({ uuid }: Readonly<{ uuid: str
         />
       )}
       <DetalhesSolicitacaoManutencao solicitacao={data} exibirSituacao />
-      <DecisaoDre
+      <DecisaoAnalise
         titulo="Decisão da GME/SME"
         opcoes={[
           { value: "Aprovado GME/SME", label: "Aprovado GME/SME" },
           { value: "Reprovado GME/SME", label: "Reprovado GME/SME" },
           { value: "Necessidade de revisão (DRE)", label: "Necessidade de revisão (DRE)" },
         ]}
-        situacao={decisao}
+        situacao={situacao}
         dataAlteracao={formatarData(dataDecisao)}
         onChange={(valor) => {
-          setDecisao(valor);
+          setSituacao(valor);
           setDataDecisao(new Date().toISOString());
         }}
       />

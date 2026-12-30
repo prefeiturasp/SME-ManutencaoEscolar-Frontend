@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { useId } from "react";
 
-export function DecisaoDre({
+export function DecisaoAnalise({
   situacao,
   dataAlteracao,
   onChange,

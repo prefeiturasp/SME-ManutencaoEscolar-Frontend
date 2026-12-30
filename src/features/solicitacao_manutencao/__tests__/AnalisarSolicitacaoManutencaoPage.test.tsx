@@ -153,11 +153,11 @@ it.each([
   ["Necessidade de revisão (UE)", "necessidade_revisao_ue"],
 ])(
   "envia a decisão %s com observações e data ISO e atualiza a listagem",
-  async (rotulo, decisao) => {
+  async (rotulo, situacao) => {
     const acao =
-      decisao === "reprovada_dre"
+      situacao === "reprovada_dre"
         ? mocks.reprovar
-        : decisao === "necessidade_revisao_ue"
+        : situacao === "necessidade_revisao_ue"
           ? mocks.revisar
           : mocks.enviar;
     acao.mockResolvedValue({
@@ -166,7 +166,7 @@ it.each([
         dados: {
           uuid: "analise1",
           perfil: "dre",
-          decisao,
+          situacao,
           observacoes: "Observação",
           data_alteracao: null,
         },
@@ -182,16 +182,16 @@ it.each([
     await usuario.click(screen.getByRole("button", { name: "Salvar" }));
     await usuario.type(
       screen.getByRole("textbox", {
-        name: decisao === "aprovada_dre" ? "Observações" : "Justificativa",
+        name: situacao === "aprovada_dre" ? "Observações" : "Justificativa",
       }),
       "  Análise concluída.  ",
     );
     await usuario.click(
       screen.getByRole("button", {
         name:
-          decisao === "reprovada_dre"
+          situacao === "reprovada_dre"
             ? "Reprovar solicitação"
-            : decisao === "necessidade_revisao_ue"
+            : situacao === "necessidade_revisao_ue"
               ? "Devolver para UE"
               : "Enviar para GME/SME",
       }),
@@ -199,13 +199,13 @@ it.each([
     expect(acao).toHaveBeenCalledWith(
       {
         uuid: "sol1",
-        decisao,
+        situacao,
         observacoes: "Análise concluída.",
         data_alteracao: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
       },
       expect.anything(),
     );
-    expect(decisao === "reprovada_dre" ? mocks.enviar : mocks.reprovar).not.toHaveBeenCalled();
+    expect(situacao === "reprovada_dre" ? mocks.enviar : mocks.reprovar).not.toHaveBeenCalled();
     expect(invalidar).toHaveBeenCalledWith({
       queryKey: ["solicitacoes-manutencao"],
       refetchType: "none",
